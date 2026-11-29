@@ -1,6 +1,6 @@
 {
- "web": 58,
+ "web": 59,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 58: App Check now uses reCAPTCHA Enterprise (Fraud Defense) provider to match the key created in the new Google Cloud flow."
+ "note": "BUILD 59: App Check key field in Website Settings is now hidden (password-style, with show/hide eye) and has its own Save key button."
 }

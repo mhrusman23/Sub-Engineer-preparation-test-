@@ -5158,7 +5158,25 @@ function buildWebset(){
   hubRow.append(hubCb,el("span","","\u{1F5C2}\uFE0F Auto Papers Hub \u2014 ON: whenever you log in or Publish the bank, the website saves the fresh subjects list by itself and the Papers Hub page updates on its own (new subjects appear with a NEW badge). OFF: the hub keeps its saved list."));
   box.appendChild(hubRow);
   box.appendChild(el("div","label","\u{1F6E1}\uFE0F App Check site key \u2014 website security: sirf asal website/app hi MCQs ki data file le sakegi, bahar ke AI scraper / hacker nahi. Key Firebase Console \u2192 App Check \u2192 Fraud Defense (reCAPTCHA Enterprise) wali site key hai. Khali = band:"));
-  const wack=el("input");wack.id="wsAcKey";wack.placeholder="Paste the reCAPTCHA v3 site key here";wack.style.cssText="width:100%";box.appendChild(wack);
+  const wackRow=el("div");wackRow.style.cssText="display:flex;gap:8px;align-items:center";
+  const wack=el("input");wack.id="wsAcKey";wack.type="password";wack.autocomplete="off";wack.spellcheck=false;wack.placeholder="Paste the Fraud Defense (reCAPTCHA Enterprise) site key";wack.style.cssText="flex:1";
+  const wackEye=el("button","btn","\u{1F441}");wackEye.type="button";wackEye.title="Show / hide key";wackEye.style.cssText="padding:6px 12px";
+  wackEye.onclick=()=>{wack.type=wack.type==="password"?"text":"password"};
+  const wackSave=el("button","btn primary","\u{1F4BE} Save key");wackSave.type="button";wackSave.style.cssText="padding:6px 14px;white-space:nowrap";
+  const wackSt=el("div","label st");
+  wackSave.onclick=async()=>{
+    const v=wack.value.trim();
+    wackSave.disabled=true;wackSt.textContent="Saving\u2026";
+    try{
+      await updateDoc(doc(db,"sitedata","style"),{acKey:v});
+      try{SITE.acKey=v}catch(_){}
+      try{localStorage.setItem("eg23ackey",v)}catch(_){}
+      if(v)acInit(v);
+      wackSt.textContent=v?"\u2713 Key saved \u2014 App Check is ON (monitor mode).":"\u2713 Key cleared \u2014 App Check is OFF.";
+    }catch(e){wackSt.textContent="Save failed ("+((e&&e.code)||"error")+") \u2014 first press the big Save below once, then try again."}
+    wackSave.disabled=false;
+  };
+  wackRow.append(wack,wackEye,wackSave);box.appendChild(wackRow);box.appendChild(wackSt);
   sec("💬 WhatsApp");
   box.appendChild(el("div","label","WhatsApp numbers - the file credits show a WhatsApp icon instead of the number (tap the icon to open a chat):"));
   box.appendChild(el("div","label","WhatsApp - Usman Amjad:"));
@@ -15111,7 +15129,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=58;window.__EG_BUILD=BUILD;
+  var BUILD=59;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
