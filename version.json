@@ -1,6 +1,6 @@
 {
-  "web": 69,
+  "web": 70,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 69: Watermark tiles only over the MCQs area \u2014 not over the name/subject (candidate) box or record header."
+  "note": "BUILD 70: Global Search Folder (searched MCQs permanent, field-wise) + Global Search 5-5 MCQs with More button + new Deep Searching animation + Study Mode fixes (Answers hide, AI Details/Examples, Font+) + ACCA/CA strip Study/Paper fix."
 }

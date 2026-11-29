@@ -2018,6 +2018,16 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +".egsCnt{text-align:center;font-size:11.5px;color:#7A8DB0;padding-bottom:8px}"
 +".hmrow{display:flex;gap:8px;padding:0 12px 12px}"
 +".hmbtn{flex:1}"
++"#egStudy.hideAns .egsOpt.right>span{display:none}"
++"#egStudy.hideAns .egsCard.peek .egsOpt.right>span{display:inline}"
++".egsAiBtn{border:1.5px dashed #C9A227;background:rgba(255,255,255,.5);color:#8A6D1F;font:800 12.5px system-ui,sans-serif;padding:7px 13px;border-radius:99px;cursor:pointer}"
++"#egStudy.night .egsAiBtn{color:#E9C46A;border-color:#E9C46A;background:transparent}"
++"#accaCaCentre.egmStudy .acc-paper-btn{display:none!important}"
++"#accaCaCentre.egmPaper .acc-study-btn{display:none!important}"
++"#homeCards.egmStudyX .hcard .hhead>.btn,#homeCards.egmPaperX .hcard .hhead>.btn{display:none!important}"
++"#homeCards.egmStudyX .hmrow .hmbtn:last-child{display:none!important}"
++"#homeCards.egmPaperX .hmrow .hmbtn:first-child{display:none!important}"
++"#homeCards.egmStudyX .hmrow .hmbtn,#homeCards.egmPaperX .hmrow .hmbtn{padding:13px;font-size:15px}"
 +"#accaCaCentre.egmStudy .acc-btn,#accaCaCentre.egmStudy .acc-exam-btn,#accaCaCentre.egmPaper .acc-btn,#accaCaCentre.egmPaper .acc-exam-btn{display:none!important}"
 +"#accaCaCentre .acViewBar button.onx{background:#0B7C7B;color:#fff}"
 +"#accaCaCentre.egmPaper .acViewBar button.onx{background:#B97E10}"
@@ -2094,9 +2104,21 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     try{var _sv=JSON.parse(localStorage.getItem("eg23study")||"null");if(_sv&&typeof _sv==="object")ST.set={ans:_sv.ans!==false,det:_sv.det!==false,ex:_sv.ex!==false,fs:Math.min(2,Math.max(0,+_sv.fs||0)),night:!!_sv.night}}catch(e){}
     function stSave(){try{localStorage.setItem("eg23study",JSON.stringify(ST.set))}catch(e){}}
     function stDet(q){if(!q.exp)return "";var d=q.exp,ex="",m=/example\s*:/i.exec(d);if(m){ex=d.slice(m.index+m[0].length).trim();d=d.slice(0,m.index).trim()}var h="";if(d)h+='<div class="egsDet">\u{1F4A1} <b>Detail:</b> '+escH(d)+"</div>";if(ex)h+='<div class="egsEx">\u{1F4CC} <b>Example:</b> '+escH(ex)+"</div>";return h}
-    function stCard(q,n){var os=q.opts.map(function(o,j){return '<div class="egsOpt'+(j===q.ans?" right":"")+'"><b>'+(L4[j]||(j+1))+"</b>"+escH(o)+(j===q.ans?' <span>\u2713</span>':"")+"</div>"}).join("");return '<div class="egsCard"><div class="egsTag">Q.'+n+(q.ch?" \u00B7 "+escH(String(q.ch).toUpperCase()):"")+'</div><div class="egsQ">'+escH(q.text)+"</div>"+os+'<div class="egsAns">\u2713 Answer: '+(L4[q.ans]||(q.ans+1))+" \u2014 "+escH(q.opts[q.ans])+"</div>"+stDet(q)+"</div>"}
-    function stMore(){var sent=document.getElementById("egsSent");if(!sent)return;var end=Math.min(ST.shown+50,ST.qs.length),h="";for(var k=ST.shown;k<end;k++)h+=stCard(ST.qs[k],k+1);sent.insertAdjacentHTML("beforebegin",h);ST.shown=end;var c=document.getElementById("egsCnt");if(c)c.textContent="Showing "+ST.shown+" of "+ST.qs.length+" MCQs";sent.textContent=ST.shown>=ST.qs.length?"\u2014 End \u00B7 sare "+ST.qs.length+" MCQs \u2014":"Loading more\u2026"}
-    function stApply(){var ov=document.getElementById("egStudy");if(!ov)return;ov.classList.toggle("hideAns",!ST.set.ans);ov.classList.toggle("hideDet",!ST.set.det);ov.classList.toggle("hideEx",!ST.set.ex);ov.classList.toggle("night",ST.set.night);var w=document.getElementById("egsList");if(w)w.style.fontSize=[15,16.5,18][ST.set.fs]+"px";ov.querySelectorAll(".egsTog").forEach(function(b){var k=b.getAttribute("data-k");b.classList.toggle("on",k==="fs"?ST.set.fs>0:!!ST.set[k])})}
+    window.__egDetC=window.__egDetC||{};
+    function stDetHtml(q,n){if(q.exp)return stDet(q);var i=n-1,c=window.__egDetC,d=c[q.text+"|det"],e=c[q.text+"|ex"],h="";
+      if(d)h+='<div class="egsDet">\u{1F4A1} <b>Detail:</b> '+escH(d)+"</div>";else h+='<div class="egsDet egsAiSlot"><button type="button" class="egsAiBtn" data-k="det" data-i="'+i+'">\u{1F4A1} Detail layein (AI)</button></div>';
+      if(e)h+='<div class="egsEx">\u{1F4CC} <b>Example:</b> '+escH(e)+"</div>";else h+='<div class="egsEx egsAiSlot"><button type="button" class="egsAiBtn" data-k="ex" data-i="'+i+'">\u{1F4CC} Example layein (AI)</button></div>';
+      return h}
+    function stWire(){var w=document.getElementById("egStudy");if(!w)return;w.querySelectorAll(".egsAiBtn").forEach(function(b){if(b._w)return;b._w=1;b.addEventListener("click",function(){stAiGen(b)})})}
+    function stAiGen(b){var i=+b.getAttribute("data-i"),k=b.getAttribute("data-k"),q=ST.qs[i];if(!q)return;
+      if(window.__vipAiGuard&&!window.__vipAiGuard("aiAsk","Ask AI"))return;
+      if(!window.__aiStart||window.__AI_ON===false){b.textContent="AI abhi available nahi hai";b.disabled=true;return}
+      b.disabled=true;b.textContent="\u23F3 AI soch raha hai\u2026";
+      var LT="ABCD",pr=k==="det"?("Explain in 2-3 short lines of simple English why this answer is correct.\nQuestion: "+q.text+"\nOptions: "+q.opts.map(function(o,j){return LT[j]+". "+o}).join(" | ")+"\nCorrect answer: "+LT[q.ans]+". "+q.opts[q.ans]):("Give ONE short real-life example (1-2 lines, simple English) that illustrates this question's concept.\nQuestion: "+q.text+"\nCorrect answer: "+LT[q.ans]+". "+q.opts[q.ans]);
+      window.__aiStart(pr,"askai").then(function(txt){txt=String(txt||"").trim();if(!txt){b.disabled=false;b.textContent="Dobara try karein";return}window.__egDetC[q.text+"|"+k]=txt;b.parentNode.innerHTML=(k==="det"?'\u{1F4A1} <b>Detail:</b> ':'\u{1F4CC} <b>Example:</b> ')+escH(txt)}).catch(function(){b.disabled=false;b.textContent="AI busy hai \u2014 dobara tap karein"})}
+    function stCard(q,n){var os=q.opts.map(function(o,j){return '<div class="egsOpt'+(j===q.ans?" right":"")+'"><b>'+(L4[j]||(j+1))+"</b>"+escH(o)+(j===q.ans?' <span>\u2713</span>':"")+"</div>"}).join("");return '<div class="egsCard"><div class="egsTag">Q.'+n+(q.ch?" \u00B7 "+escH(String(q.ch).toUpperCase()):"")+'</div><div class="egsQ">'+escH(q.text)+"</div>"+os+'<div class="egsAns">\u2713 Answer: '+(L4[q.ans]||(q.ans+1))+" \u2014 "+escH(q.opts[q.ans])+"</div>"+stDetHtml(q,n)+"</div>"}
+    function stMore(){var sent=document.getElementById("egsSent");if(!sent)return;var end=Math.min(ST.shown+50,ST.qs.length),h="";for(var k=ST.shown;k<end;k++)h+=stCard(ST.qs[k],k+1);sent.insertAdjacentHTML("beforebegin",h);ST.shown=end;var c=document.getElementById("egsCnt");if(c)c.textContent="Showing "+ST.shown+" of "+ST.qs.length+" MCQs";sent.textContent=ST.shown>=ST.qs.length?"\u2014 End \u00B7 sare "+ST.qs.length+" MCQs \u2014":"Loading more\u2026";stWire()}
+    function stApply(){var ov=document.getElementById("egStudy");if(!ov)return;ov.classList.toggle("hideAns",!ST.set.ans);ov.classList.toggle("hideDet",!ST.set.det);ov.classList.toggle("hideEx",!ST.set.ex);ov.classList.toggle("night",ST.set.night);ov.style.fontSize=[15,16.5,18][ST.set.fs]+"px";ov.querySelectorAll(".egsTog").forEach(function(b){var k=b.getAttribute("data-k");b.classList.toggle("on",k==="fs"?ST.set.fs>0:!!ST.set[k])})}
     window.__studyGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i))return;var qs=qsOfIdx(i);if(!qs.length){alert("Is subject me abhi apne MCQs nahi hain \u2014 Study Mode ke liye MCQs hona zaroori hain. AI Practice se practice kar sakte hain.");return}
       if(window.__useGate&&!window.__useGate("studyMode","Study Mode"))return;closeModes();ST.qs=qs;ST.shown=0;
       var ov=document.createElement("div");ov.id="egStudy";
@@ -2176,6 +2198,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     window.__paperGoName=function(nm){var i=findIdxByName(nm);if(i>=0)window.__paperGo(i);else alert("Subject nahi mila.")};
     /* ACCA/CA centre cards par Study/Paper buttons (Real Exam wale pattern par) */
     function accEnh(){var c=document.getElementById("accaCaCentre");if(!c)return;
+    var hc0=document.getElementById("homeCards");if(hc0){hc0.classList.toggle("egmStudyX",c.classList.contains("egmStudy")&&!c.hidden);hc0.classList.toggle("egmPaperX",c.classList.contains("egmPaper")&&!c.hidden)}
     var bar=c.querySelector(".acViewBar");
     if(bar&&!bar.querySelector("[data-act]")){
       [["study","\u{1F4D6} Study"],["paper","\u{1F4C4} Paper"]].forEach(function(pr){
@@ -2195,6 +2218,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var b2=document.createElement("button");b2.type="button";b2.className="acc-paper-btn";b2.textContent="\u{1F4C4} Paper Mode";b2.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();window.__paperGoName(nm)});
       anchor.parentNode.insertBefore(b1,anchor.nextSibling);anchor.parentNode.insertBefore(b2,b1.nextSibling)})}
     function accWatch(){var c=document.getElementById("accaCaCentre");if(!c){setTimeout(accWatch,700);return}accEnh();new MutationObserver(function(){accEnh()}).observe(c,{childList:true,subtree:true})}
+    if(!window.__accSyncT){window.__accSyncT=setInterval(function(){var c=document.getElementById("accaCaCentre"),hc=document.getElementById("homeCards");if(!c||!hc)return;var on=!c.hidden;hc.classList.toggle("egmStudyX",on&&c.classList.contains("egmStudy"));hc.classList.toggle("egmPaperX",on&&c.classList.contains("egmPaper"))},900)}
     if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",accWatch);else accWatch();
   })();
 
@@ -7824,6 +7848,33 @@ window.__aiqLive=aiqLive;
 window.__gsearchLive=async function(n,topic){
   window.__AIQ_FEAT="gsearch";
   try{return await aiqLive(n,String(topic||"").slice(0,80))}finally{window.__AIQ_FEAT=""}
+};
+/* BUILD 70: Global Search Folder — searched MCQs ai_pool me "GS: <topic>" subject ke sath permanent save hote hain; aik index doc (question="GSIDX") us topic ki field rakhta hai. Folder inhi docs ko parh kar banta hai. */
+window.__gsFolderSave=async function(topic,field,list){
+  try{
+    topic=String(topic||"").trim().slice(0,52);if(!topic||!list||!list.length)return;
+    var subj="GS: "+topic,uid=(auth.currentUser&&auth.currentUser.uid)||"";
+    try{var iid="gsidx_"+(await sha256hex("gsidx:"+topic.toLowerCase())).slice(0,24);
+      await setDoc(doc(db,"ai_pool",iid),{question:"GSIDX",question_urdu:"",options:[String(field||"General Knowledge").slice(0,60),"","",""],correct:0,explanation:"",subject:subj,by:uid,createdAt:serverTimestamp()});}catch(_){}
+    for(var i=0;i<list.length;i++){var m=list[i];if(!m||!m.question||!m.options)continue;
+      try{var id="gs_"+(await sha256hex("gs:"+topic.toLowerCase()+":"+aiqKey(m))).slice(0,36);
+        await setDoc(doc(db,"ai_pool",id),{question:m.question,question_urdu:"",options:m.options,correct:m.correct,explanation:m.explanation||m.exp||"",subject:subj,by:uid,createdAt:serverTimestamp()});}catch(_){}
+    }
+  }catch(_){}
+};
+var __gsSnapP=null;
+function __gsSnap(){if(!__gsSnapP)__gsSnapP=getDocs(collection(db,"ai_pool"));return __gsSnapP}
+window.__gsFolderList=async function(){
+  var snap=await __gsSnap(),topics={};
+  snap.forEach(function(d){var x=d.data();var s=String(x.subject||"");if(s.indexOf("GS: ")!==0)return;var t=s.slice(4);if(!t)return;
+    if(!topics[t])topics[t]={topic:t,field:"",count:0};
+    if(x.question==="GSIDX"){topics[t].field=(x.options&&x.options[0])||""}else topics[t].count++});
+  return Object.keys(topics).map(function(k){return topics[k]}).filter(function(r){return r.count>0}).sort(function(a,b){return a.topic<b.topic?-1:1});
+};
+window.__gsFolderGet=async function(topic){
+  var snap=await __gsSnap(),out=[];
+  snap.forEach(function(d){var x=d.data();if(x.subject==="GS: "+topic&&x.question!=="GSIDX"&&x.options)out.push({question:x.question,options:x.options,correct:x.correct,explanation:x.explanation||""})});
+  return out;
 };
 function aiqStart(){
   if(!window.__playAi)return;
@@ -15551,7 +15602,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=69;window.__EG_BUILD=BUILD;
+  var BUILD=70;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -15859,26 +15910,96 @@ body.egBarOn #webAssist{bottom:102px}
 .gsGoBtn{display:block;width:100%;margin:10px 0 4px;padding:13px;border-radius:999px;border:2px solid #B97E10;background:linear-gradient(180deg,#F5C542,#E9B93C);color:#4A3503;font:900 15px system-ui,sans-serif;cursor:pointer}
 .gsPracBtn{display:block;width:100%;margin:10px 0 4px;padding:13px;border-radius:999px;border:0;background:#FF5A3C;color:#fff;font:900 15px system-ui,sans-serif;cursor:pointer}
 .gsExp{margin-top:8px;padding:9px 11px;border-radius:10px;background:#FFF7E0;color:#5A4A12;font-size:13.5px;line-height:1.5}
+.gsFoldBtn{display:block;width:100%;margin:8px 0 4px;padding:12px;border-radius:999px;border:2px dashed #3684FF;background:#EFF4FF;color:#1D4ED8;font:900 14.5px system-ui,sans-serif;cursor:pointer}
+#egGsFold{position:fixed;inset:0;z-index:1650;background:#EDF1F8;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#egGsFold[hidden]{display:none!important}
+.gsfHead{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#0B1530,#16295C);color:#fff;padding:16px;box-shadow:0 8px 24px rgba(11,21,48,.25)}
+.gsfKick{font-size:10.5px;letter-spacing:.14em;color:#E9C46A;font-weight:800}
+.gsfTitle{font-size:21px;font-weight:800;margin-top:3px}
+.gsfSub{font-size:12.5px;color:#B9C6E8;margin-top:2px}
+.gsfX{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:17px;cursor:pointer}
+.gsfBody{padding:14px 14px 30px;max-width:760px;margin:0 auto}
+.gsfField{font:900 13px system-ui,sans-serif;color:#0B1530;letter-spacing:.06em;margin:16px 2px 8px;text-transform:uppercase}
+.gsfRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #E1E8F4;border-radius:14px;padding:13px 14px;margin-bottom:8px;cursor:pointer;font:700 15px system-ui,sans-serif;color:#13233F}
+.gsfRow .n{flex:1}
+.gsfRow .c{font:800 12px system-ui,sans-serif;color:#8A6D1F;background:#FFF3D6;border-radius:99px;padding:4px 9px;white-space:nowrap}
+.gsfNote{text-align:center;color:#7A8DB0;font-weight:700;padding:22px 10px;font-size:14px}
+#egGsFold .gsResG li.gs{background:#fff;border:1px solid #E1E8F4;border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+#egGsFold .gsResG .qtext{font-weight:700;color:#13233F}
 #egGsLoad{position:fixed;inset:0;z-index:1700;background:radial-gradient(120% 90% at 50% 0%,#1B2A4A 0%,#0D1730 60%,#081020 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 #egGsLoad[hidden]{display:none!important}
-.gslStage{position:relative;width:180px;height:180px;display:flex;align-items:center;justify-content:center}
-.gslRing{position:absolute;inset:0;border-radius:50%;border:2.5px dashed rgba(233,185,60,.55);animation:gslSpin 9s linear infinite}
+.gslStage{position:relative;width:250px;height:250px;display:flex;align-items:center;justify-content:center}
+.gslRing{position:absolute;inset:14px;border-radius:50%;border:2.5px dashed rgba(233,185,60,.55);animation:gslSpin 10s linear infinite}
 @keyframes gslSpin{to{transform:rotate(360deg)}}
-.gslBeam{position:absolute;left:-6px;right:-6px;top:16px;height:30px;background:linear-gradient(180deg,transparent,rgba(255,236,170,.85) 45%,rgba(255,255,255,.95) 50%,rgba(255,236,170,.85) 55%,transparent);filter:blur(1px);animation:gslSweep 1.6s ease-in-out infinite alternate;pointer-events:none}
-@keyframes gslSweep{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(122px) rotate(-4deg)}}
+.gslProg{position:absolute;inset:44px;border-radius:50%;background:conic-gradient(rgba(245,197,66,.85) 0 40%,rgba(255,255,255,.10) 40% 100%);-webkit-mask:radial-gradient(circle,transparent 63%,#000 64%);mask:radial-gradient(circle,transparent 63%,#000 64%);animation:gslSpin 6s linear infinite}
+.gslChip{position:absolute;background:rgba(255,255,255,.09);border:1.5px solid rgba(245,197,66,.65);color:#FFE9A8;font:700 11.5px system-ui,sans-serif;padding:6px 11px;border-radius:999px;animation:gslFloat 3s ease-in-out infinite;white-space:nowrap}
+.gslChip.b{border-color:rgba(127,212,255,.6);color:#BFE6FF}
+@keyframes gslFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .gslT{color:#fff;font:900 20px system-ui,sans-serif;letter-spacing:3px;margin-top:22px}
 .gslT span{color:#E9B93C}
 .gslS{color:#9FB0D0;font-size:14px;margin-top:9px;line-height:1.55;max-width:300px}
-.gslDots{display:flex;gap:7px;margin-top:20px}
-.gslDots i{width:9px;height:9px;border-radius:50%;background:#E9B93C;animation:gslB 1s infinite}
-.gslDots i:nth-child(2){animation-delay:.15s}
-.gslDots i:nth-child(3){animation-delay:.3s}
-@keyframes gslB{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-6px);opacity:1}}
+.gslBar{width:210px;height:5px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;margin-top:26px}
+.gslBar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#B97E10,#F5C542,#FFE9A8);animation:gslBarA 1.5s ease-in-out infinite}
+@keyframes gslBarA{0%{transform:translateX(-70%)}100%{transform:translateX(290%)}}
 </style>
 <script>
 /* ===== BUILD 66: Global AI Search (mode switch in the search card) ===== */
 (function(){
 "use strict";
+var foldEl=null,foldCache=null;
+var GS_FIELDS=["Civil","Electrical","Mechanical","IT","General Knowledge","ACCA","CA","IELTS & English Tests","NEBOSH","Medical International","PMP & IT","CPA & CMA","GRE & SAT","CSS & PMS"];
+function gsClsLoad(){try{return JSON.parse(localStorage.getItem("eg23gsCls")||"{}")}catch(e){return{}}}
+async function gsClassify(topic){
+  var c=gsClsLoad(),k=topic.toLowerCase();if(c[k])return c[k];
+  var f="General Knowledge";
+  try{if(window.__aiStart&&window.__AI_ON!==false){var t=String(await window.__aiStart("Which ONE field does the study topic \""+topic+"\" belong to? Reply with ONLY the exact field name from this list: "+GS_FIELDS.join(", ")+".","askai")||"").trim();for(var i=0;i<GS_FIELDS.length;i++){if(t.toLowerCase().indexOf(GS_FIELDS[i].toLowerCase())===0){f=GS_FIELDS[i];break}}}}catch(e){}
+  c[k]=f;try{localStorage.setItem("eg23gsCls",JSON.stringify(c))}catch(e){}
+  return f;
+}
+function gsSave(topic,list){if(!list||!list.length||!window.__gsFolderSave)return;gsClassify(topic).then(function(f){try{window.__gsFolderSave(topic,f,list)}catch(e){}}).catch(function(){})}
+function escF(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+async function openFolder(){
+  if(!foldEl)return;foldEl.hidden=false;document.body.style.overflow="hidden";
+  var body=foldEl.querySelector("#gsfBody");
+  body.innerHTML='<div class="gsfNote">\u23F3 Folder load ho raha hai\u2026</div>';
+  if(!window.__gsFolderList){body.innerHTML='<div class="gsfNote">Folder abhi tayyar ho raha hai \u2014 thori dair baad try karein.</div>';return}
+  try{
+    var rows=await window.__gsFolderList();foldCache=rows;
+    if(!rows.length){body.innerHTML='<div class="gsfNote">Abhi folder khaali hai \u2014 pehli Global Search karne par MCQs yahan save ho jayengi.</div>';return}
+    var byF={};rows.forEach(function(r){var f=r.field||"General Knowledge";(byF[f]=byF[f]||[]).push(r)});
+    var h="";Object.keys(byF).sort().forEach(function(f){h+='<div class="gsfField">\u{1F4C2} '+escF(f)+'</div>';byF[f].forEach(function(r){h+='<button type="button" class="gsfRow" data-t="'+encodeURIComponent(r.topic)+'"><span class="n">'+escF(r.topic)+'</span><span class="c">'+r.count+' MCQs</span></button>'})});
+    body.innerHTML=h;
+    body.querySelectorAll(".gsfRow").forEach(function(b){b.addEventListener("click",function(){openTopic(decodeURIComponent(b.getAttribute("data-t")))})});
+  }catch(e){body.innerHTML='<div class="gsfNote">Folder load nahi ho saka \u2014 internet check karke dobara try karein.</div>'}
+}
+async function openTopic(topic){
+  var body=foldEl.querySelector("#gsfBody");
+  body.innerHTML='<div class="gsfNote">\u23F3 MCQs load ho rahe hain\u2026</div>';
+  try{
+    var list=await window.__gsFolderGet(topic);
+    var row=(foldCache||[]).filter(function(r){return r.topic===topic})[0];var field=row?(row.field||"General Knowledge"):"General Knowledge";
+    if(!list.length){body.innerHTML='<div class="gsfNote">Is topic ke MCQs nahi mile.</div>';return}
+    body.innerHTML='<button type="button" class="gsfRow" id="gsfBack"><span class="n">\u2190 Wapas \u2014 sare topics</span></button><div class="gsfField">\u{1F30D} '+escF(topic)+' \u00B7 '+escF(field)+'</div><ul class="res gsResG" style="list-style:none;padding:0;margin:0"></ul><button type="button" class="gsPracBtn" id="gsfPrac">\u25B6 In MCQs ki Practice karein</button>';
+    var ul=body.querySelector("ul");
+    list.forEach(function(m){
+      var li=document.createElement("li");li.className="gs";
+      var qt=document.createElement("div");qt.className="qtext";qt.textContent=m.question;li.appendChild(qt);
+      var det=document.createElement("div");det.className="gsd";det.hidden=true;
+      m.options.forEach(function(o,j){var d=document.createElement("div");d.className="opt"+(j===m.correct?" right":"");d.textContent="ABCD"[j]+". "+o+(j===m.correct?" \u2713":"");det.appendChild(d)});
+      if(m.explanation){var ex=document.createElement("div");ex.className="gsExp";ex.textContent="\u{1F4A1} "+m.explanation;det.appendChild(ex)}
+      li.appendChild(det);
+      li.addEventListener("click",function(){det.hidden=!det.hidden});
+      ul.appendChild(li);
+    });
+    body.querySelector("#gsfBack").addEventListener("click",function(){openFolder()});
+    body.querySelector("#gsfPrac").addEventListener("click",function(){
+      if(!window.__aiPlayBankSub)return;
+      var own=list.map(function(m){return{text:m.question,opts:m.options,ans:m.correct}});
+      foldEl.hidden=true;document.body.style.overflow="";
+      window.__aiPlayBankSub(topic,field,own);
+    });
+  }catch(e){body.innerHTML='<div class="gsfNote">MCQs load nahi ho sake \u2014 dobara try karein.</div>'}
+}
 function init(){
 var card=document.getElementById("gsrch");if(!card||card.querySelector(".gsModeBar"))return;
 var inp=document.getElementById("gsIn"),cntW=document.getElementById("gsCnt"),clr=document.getElementById("gsClr");
@@ -15890,9 +16011,13 @@ var cntG=document.createElement("div");cntG.className="label cnt";cntG.hidden=tr
 var resG=document.createElement("ul");resG.className="res";resG.hidden=true;card.appendChild(resG);
 var goBtn=document.createElement("button");goBtn.type="button";goBtn.className="gsGoBtn";goBtn.textContent="\u{1F30D} Search MCQs \u2014 Global AI";goBtn.hidden=true;card.appendChild(goBtn);
 var pracBtn=document.createElement("button");pracBtn.type="button";pracBtn.className="gsPracBtn";pracBtn.textContent="\u25B6 In MCQs ki Practice karein";pracBtn.hidden=true;card.appendChild(pracBtn);
+var moreBtn=document.createElement("button");moreBtn.type="button";moreBtn.className="gsGoBtn";moreBtn.textContent="\u{1F53D} More MCQs \u2014 aur 5 layein";moreBtn.hidden=true;card.appendChild(moreBtn);
 var nbBtn=document.createElement("button");nbBtn.type="button";nbBtn.className="gsGoBtn";nbBtn.textContent="\u{1F30D} Ye website par nahi \u2014 Global AI Search karein";nbBtn.hidden=true;card.appendChild(nbBtn);
+var foldBtn=document.createElement("button");foldBtn.type="button";foldBtn.className="gsFoldBtn";foldBtn.textContent="\u{1F4C1} Global Search Folder \u2014 sab ki searched MCQs";foldBtn.addEventListener("click",function(){openFolder()});card.appendChild(foldBtn);
+if(!document.getElementById("egGsFold")){var fd=document.createElement("div");fd.id="egGsFold";fd.hidden=true;fd.innerHTML='<div class="gsfHead"><div class="gsfKick">\u{1F30D} GLOBAL SEARCH FOLDER</div><div class="gsfTitle">Searched MCQs</div><div class="gsfSub">Jo MCQs users ne Global AI se search ki \u2014 permanent yahan save hain, field ke hisab se.</div><button type="button" class="gsfX" aria-label="Close">\u2715</button></div><div class="gsfBody" id="gsfBody"></div>';document.body.appendChild(fd);fd.querySelector(".gsfX").addEventListener("click",function(){fd.hidden=true;document.body.style.overflow=""})}
+foldEl=document.getElementById("egGsFold");
 var load=document.createElement("div");load.id="egGsLoad";load.hidden=true;
-load.innerHTML='<div class="gslStage"><div class="gslRing"></div><div>'+LOGO+'</div><div class="gslBeam"></div></div><div class="gslT">DEEP <span>SEARCHING</span></div><div class="gslS">\u{1F30D} Global AI aap ke topic par MCQs talaash raha hai...</div><div class="gslDots"><i></i><i></i><i></i></div>';
+load.innerHTML='<div class="gslStage"><div class="gslRing"></div><div class="gslProg"></div><div>'+LOGO+'</div><span class="gslChip" style="top:6px;left:16px">MCQ \u2713</span><span class="gslChip b" style="top:38px;right:2px;animation-delay:.6s">A \u00B7 B \u00B7 C \u00B7 D</span><span class="gslChip b" style="bottom:30px;left:0;animation-delay:1.2s">Q.1</span><span class="gslChip" style="bottom:4px;right:22px;animation-delay:.3s">\u2713 Answer</span></div><div class="gslT">DEEP <span>SEARCHING</span></div><div class="gslBar"><i></i></div>';
 if(!document.getElementById("egGsLoad"))document.body.appendChild(load);
 var mode="web",cache={},lastList=[],lastTopic="",busy=false;
 function setMode(m){
@@ -15900,8 +16025,8 @@ function setMode(m){
   bar.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-gm")===m)});
   var g=(m==="global");
   card.classList.toggle("gsGMode",g);
-  cntG.hidden=!g;resG.hidden=!g||!lastList.length;goBtn.hidden=!g;pracBtn.hidden=!(g&&lastList.length);
-  if(g){nbBtn.hidden=true;if(!lastList.length)cntG.textContent="Topic likhein aur Search dabayein \u2014 AI duniya ke kisi bhi topic par MCQs banaye ga."}
+  cntG.hidden=!g;resG.hidden=!g||!lastList.length;goBtn.hidden=!g;pracBtn.hidden=!(g&&lastList.length);moreBtn.hidden=!(g&&lastList.length);
+  if(g){nbBtn.hidden=true;if(!lastList.length)cntG.textContent=""}
   else{inp.dispatchEvent(new Event("input",{bubbles:true}))}
 }
 bar.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){setMode(b.getAttribute("data-gm"))})});
@@ -15932,7 +16057,7 @@ function renderG(list,topic){
     resG.appendChild(li);
   });
   cntG.hidden=false;cntG.textContent=list.length+" MCQs mile \u2014 kisi sawal par tap karein, jawab aur details wahin khulengi.";
-  resG.hidden=false;pracBtn.hidden=false;
+  resG.hidden=false;pracBtn.hidden=false;moreBtn.hidden=false;
 }
 async function runGlobal(){
   var topic=(inp.value||"").trim();
@@ -15944,10 +16069,10 @@ async function runGlobal(){
   if(window.__vipAiGuard&&!window.__vipAiGuard("aiSearch","Global AI Search"))return;
   busy=true;load.hidden=false;
   try{
-    var list=await window.__gsearchLive(10,topic);
+    var list=await window.__gsearchLive(5,topic);
     load.hidden=true;
     if(!list||!list.length){cntG.hidden=false;cntG.textContent="Is topic par MCQs nahi ban sake \u2014 dobara try karein ya topic badal kar dekhein.";busy=false;return}
-    cache[key]=list;renderG(list,topic);
+    cache[key]=list;renderG(list,topic);gsSave(topic,list);
   }catch(e){load.hidden=true;cntG.hidden=false;cntG.textContent="Kuch masla ho gaya \u2014 dobara try karein."}
   busy=false;
 }
@@ -15958,8 +16083,22 @@ pracBtn.addEventListener("click",function(){
   var own=lastList.map(function(m){return{text:m.question,opts:m.options,ans:m.correct}});
   window.__aiPlayBankSub(lastTopic,"General Knowledge",own);
 });
+moreBtn.addEventListener("click",async function(){
+  if(busy||!lastTopic)return;
+  if(window.__vipAiGuard&&!window.__vipAiGuard("aiSearch","Global AI Search"))return;
+  busy=true;moreBtn.hidden=true;pracBtn.hidden=true;load.hidden=false;
+  try{
+    var more=await window.__gsearchLive(5,lastTopic);
+    load.hidden=true;
+    var seen={};lastList.forEach(function(m){seen[String(m.question||"").toLowerCase().replace(/\s+/g," ").trim()]=1});
+    var fresh=(more||[]).filter(function(m){var k=String(m.question||"").toLowerCase().replace(/\s+/g," ").trim();if(!k||seen[k])return false;seen[k]=1;return true});
+    if(fresh.length){lastList=lastList.concat(fresh);cache[lastTopic.toLowerCase()]=lastList;renderG(lastList,lastTopic);gsSave(lastTopic,fresh)}
+    else{cntG.hidden=false;cntG.textContent="Is topic par aur naye MCQs nahi mile \u2014 More se dobara try kar sakte hain.";moreBtn.hidden=false;pracBtn.hidden=false}
+  }catch(e){load.hidden=true;cntG.hidden=false;cntG.textContent="Kuch masla ho gaya \u2014 dobara try karein.";moreBtn.hidden=false;pracBtn.hidden=false}
+  busy=false;
+});
 inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&mode==="global"){e.preventDefault();runGlobal()}});
-if(clr)clr.addEventListener("click",function(){lastList=[];lastTopic="";resG.textContent="";resG.hidden=true;pracBtn.hidden=true;cntG.textContent="";nbBtn.hidden=true});
+if(clr)clr.addEventListener("click",function(){lastList=[];lastTopic="";resG.textContent="";resG.hidden=true;pracBtn.hidden=true;moreBtn.hidden=true;cntG.textContent="";nbBtn.hidden=true});
 new MutationObserver(function(){
   if(mode!=="web"){nbBtn.hidden=true;return}
   var t=(cntW&&cntW.textContent)||"";
