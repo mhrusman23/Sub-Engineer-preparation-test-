@@ -1,6 +1,6 @@
 {
-  "web": 71,
+  "web": 72,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 71: Study Mode AUTO Details/Examples + Urdu toggle + ACCA/CA level folders strip fix + Global Search field classification fix + lighter watermark + screenshot/copy protection (admin/manager exempt)."
+  "note": "BUILD 72: AI session fix (Study auto details/examples + Urdu + Global Search classification + Explain) + Global Search Folder ke andar field folders (Civil/Electrical/ACCA/GK...) + folder self-heal filing."
 }
