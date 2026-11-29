@@ -10129,7 +10129,7 @@ hide:function(){clearTimeout(timer);if(el)el.classList.remove("on")}};})();</scr
 </script>
 <script>
 /* Platform mode: installed app (standalone) = "app", browser website = "web". Premium look only. */
-try{var _pm=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;document.documentElement.setAttribute("data-plt",_pm?"app":"web");
+try{var _pm=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;var _pltM=null;try{_pltM=localStorage.getItem("eg23plt")}catch(e){}document.documentElement.setAttribute("data-plt",(_pltM==="app"||_pltM==="web")?_pltM:(_pm?"app":"web"));window.__egPltAuto=_pm?"app":"web";
 window.__EG_ACC={navy:["#2563EB","#1E40AF"],indigo:["#4F46E5","#3730A3"],purple:["#7C3AED","#5B21B6"],pink:["#DB2777","#9D174D"],red:["#DC2626","#991B1B"],crimson:["#BE123C","#881337"],orange:["#EA580C","#9A3412"],amber:["#D97706","#92400E"],gold:["#B97E10","#8A5E0B"],lime:["#65A30D","#3F6212"],green:["#059669","#065F46"],teal:["#0D9488","#115E59"],cyan:["#0284C7","#075985"],slate:["#475569","#1E293B"],brown:["#92400E","#5B2A0C"]};
 window.__egSetTheme=function(thm,acc){var d=document.documentElement;if(thm&&["light","dark","colourful"].indexOf(thm)>=0){d.setAttribute("data-thm",thm);try{localStorage.setItem("eg23thm",thm)}catch(e){}}if(acc&&window.__EG_ACC[acc]){var c=window.__EG_ACC[acc];d.style.setProperty("--accent",c[0]);d.style.setProperty("--accD",c[1]);try{localStorage.setItem("eg23acc",acc)}catch(e){}}try{if(localStorage.getItem("lookMode")==="classic"){localStorage.setItem("lookMode","premium");d.setAttribute("data-look","premium");}}catch(e){}};
 var _t=_pm?"dark":"light",_a=_pm?"gold":"indigo";try{_t=localStorage.getItem("eg23thm")||_t;_a=localStorage.getItem("eg23acc")||_a}catch(e){}
@@ -14840,6 +14840,15 @@ body.egBarOn #webAssist{bottom:102px}
 <style id="egThemeCss">
 #egThemePage .egThBody{flex:1;overflow-y:auto;padding:16px 14px 30px;max-width:640px;margin:0 auto;width:100%;box-sizing:border-box}
 .egThSec{font-size:11px;letter-spacing:.12em;font-weight:800;color:#8A8172;margin:16px 2px 9px}
+.egPltRows{display:grid;gap:9px}
+.egPltRow{display:flex;align-items:center;gap:11px;text-align:left;background:#fff;border:2px solid #E7DFCE;border-radius:13px;padding:12px 13px;cursor:pointer;font-family:inherit;width:100%;box-sizing:border-box}
+.egPltRow .rd{width:20px;height:20px;border-radius:50%;border:2px solid #98A5BB;flex:none;position:relative;box-sizing:border-box}
+.egPltRow.sel{border-color:#C9A227}
+.egPltRow.sel .rd{border-color:#C9A227}
+.egPltRow.sel .rd:after{content:"";position:absolute;inset:3.5px;border-radius:50%;background:#C9A227}
+.egPltRow .ic{font-size:20px;flex:none;line-height:1}
+.egPltRow .tx b{display:block;font-size:14px;color:#23262E}
+.egPltRow .tx small{display:block;color:#6B7280;font-size:11.5px;line-height:1.45;margin-top:1px}
 .egThCards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
 .egThCard{border:2px solid #E7DFCE;border-radius:14px;overflow:hidden;background:#fff;cursor:pointer;padding:0;text-align:center;font-family:inherit}
 .egThCard .pv{display:block;height:52px}
@@ -14868,6 +14877,8 @@ body.egBarOn #webAssist{bottom:102px}
   var page=document.createElement("div");page.id="egThemePage";page.className="toolPage";
   function curAcc(){try{return localStorage.getItem("eg23acc")||"indigo"}catch(e){return "indigo"}}
   function paint(){
+    var _pm2="auto";try{_pm2=localStorage.getItem("eg23plt")||"auto"}catch(e){}
+    page.querySelectorAll(".egPltRow").forEach(function(x){x.classList.toggle("sel",x.getAttribute("data-p")===_pm2)});
     var thm=document.documentElement.getAttribute("data-thm")||"light",acc=curAcc();
     var pair=(window.__EG_ACC||{})[acc]||["#4F46E5","#3730A3"];
     page.querySelectorAll(".egThCard").forEach(function(x){x.classList.toggle("sel",x.getAttribute("data-t")===thm)});
@@ -14880,6 +14891,11 @@ body.egBarOn #webAssist{bottom:102px}
   var dots=ORDER.map(function(k){var c=(window.__EG_ACC||{})[k]||["#888888","#555555"];return '<button type="button" class="egThDot" data-a="'+k+'" style="background:linear-gradient(135deg,'+c[0]+','+c[1]+')"><span>'+NAMES[k]+'</span></button>'}).join("");
   page.innerHTML='<div class="egMpHead"><button type="button" class="egMpBack" id="egThBack">\u2190</button><b>\u{1F3A8} Themes</b></div>'
     +'<div class="egThBody">'
+    +'<div class="egThSec">DISPLAY — MOBILE / WEBSITE LOOK</div><div class="egPltRows">'
+    +'<button type="button" class="egPltRow" data-p="auto"><span class="rd"></span><span class="ic">\u{1F504}</span><span class="tx"><b>Auto</b><small>Mobile look on phone, Website look on laptop — switches by itself</small></span></button>'
+    +'<button type="button" class="egPltRow" data-p="app"><span class="rd"></span><span class="ic">\u{1F4F1}</span><span class="tx"><b>Mobile Look</b><small>Mobile look everywhere — even on laptop</small></span></button>'
+    +'<button type="button" class="egPltRow" data-p="web"><span class="rd"></span><span class="ic">\u{1F5A5}\uFE0F</span><span class="tx"><b>Website Look</b><small>Website look everywhere — even on phone</small></span></button>'
+    +'</div>'
     +'<div class="egThSec">THEME — 3 OPTIONS</div><div class="egThCards">'+cards+'</div>'
     +'<div class="egThSec">COLOUR — 15 OPTIONS</div><div class="egThDots">'+dots+'</div>'
     +'<div class="egThPrev"><div class="pvHero"><span class="pvKick">PAST PAPERS & SOLVED MCQS</span><div class="pvBrand">Engrgroup23</div></div><div class="pvBtn">Start Practice</div></div>'
@@ -14889,6 +14905,8 @@ body.egBarOn #webAssist{bottom:102px}
   page.addEventListener("click",function(e){
     var cd=e.target&&e.target.closest?e.target.closest(".egThCard"):null;
     var dt=e.target&&e.target.closest?e.target.closest(".egThDot"):null;
+    var pr=e.target&&e.target.closest?e.target.closest(".egPltRow"):null;
+    if(pr){var v=pr.getAttribute("data-p");try{if(v==="auto")localStorage.removeItem("eg23plt");else localStorage.setItem("eg23plt",v)}catch(e){}location.reload();return}
     if(cd){if(window.__egSetTheme)window.__egSetTheme(cd.getAttribute("data-t"),null);paint();return}
     if(dt){if(window.__egSetTheme)window.__egSetTheme(null,dt.getAttribute("data-a"));paint();return}
   });
@@ -14914,7 +14932,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=50;window.__EG_BUILD=BUILD;
+  var BUILD=51;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

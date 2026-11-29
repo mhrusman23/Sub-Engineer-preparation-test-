@@ -1,6 +1,6 @@
 {
- "web": 50,
+ "web": 51,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 50: the stray course \"Curveture Of Earth In Geodetic Survey\" is transferred into Civil automatically (it is a Surveying topic) \u2014 it will no longer appear as its own course."
+ "note": "BUILD 51: Themes page now has a Display setting \u2014 Auto / Mobile Look / Website Look \u2014 choose the mobile or website look on any device, including inside the mobile app."
 }
