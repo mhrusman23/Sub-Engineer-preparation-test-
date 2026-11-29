@@ -1,6 +1,6 @@
 {
- "web": 55,
+ "web": 56,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 55: Stale-copy guard — if newer changes were already published from another device/app, an old open copy can no longer publish over them (deleted subjects/folders and MCQ packs can no longer come back or be wiped by an old copy)."
+ "note": "BUILD 56: Answer Fix tool (Admin > Bank) + hidden internet security check for Premium (VIP settings)."
 }

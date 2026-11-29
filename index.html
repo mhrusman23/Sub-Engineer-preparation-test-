@@ -4338,16 +4338,38 @@ function vipExpParse(x){
     if(ms>0)out[String(k).toLowerCase()]=ms;}
   return out;
 }
-let VIP={on:false,courses:[],subjects:[],emails:[],exp:{},pdfMcq:false,fullMcq:false,aiTutor:false,aiUrdu:false,aiHint:false,aiAsk:false};
-try{const _vc=JSON.parse(localStorage.getItem("eg23vip")||"null");if(_vc&&typeof _vc==="object")VIP={on:!!_vc.on,courses:Array.isArray(_vc.courses)?_vc.courses:[],subjects:Array.isArray(_vc.subjects)?_vc.subjects:[],emails:Array.isArray(_vc.emails)?_vc.emails:[],pdfMcq:!!_vc.pdfMcq,fullMcq:!!_vc.fullMcq,aiTutor:!!_vc.aiTutor,aiUrdu:!!_vc.aiUrdu,aiHint:!!_vc.aiHint,aiAsk:("aiAsk" in _vc)?!!_vc.aiAsk:!!_vc.aiTutor,exp:vipExpParse(_vc.exp)}}catch(_){}
+/* BUILD 56 · Internet security check: premium settings ka server se akhri rabta eg23vipSync
+   me save hota hai (har vipApply par — boot / panel / save). Rabta purana ho jaye (check ON +
+   muddat guzar jaye, ya phone ki ghari peeche kar di jaye) to premium band rehta hai — internet
+   lagte hi vipApply dobara chal kar taala khol deta hai. Owner/manager hamesha exempt. */
+function vipSyncStamp(){try{localStorage.setItem("eg23vipSync",String(Date.now()))}catch(_){}}
+function vipStale(){
+  if(!VIP.on||VIP.netOn===false)return false;
+  const hrs=(typeof VIP.netHrs==="number"&&VIP.netHrs>0)?VIP.netHrs:5;
+  let t=0;try{t=parseInt(localStorage.getItem("eg23vipSync")||"0",10)||0}catch(_){}
+  if(!t)return true;
+  const age=Date.now()-t;
+  return age< -300000||age>hrs*3600000;
+}
+function vipListed(){
+  const e=String(ME||"").toLowerCase();
+  if(!(e.indexOf("@")>0&&VIP.emails.indexOf(e)>=0))return false;
+  const x=VIP.exp?VIP.exp[e]:0;
+  return !x||x>Date.now();
+}
+window.__vipStale=vipStale;
+let VIP={on:false,courses:[],subjects:[],emails:[],exp:{},pdfMcq:false,fullMcq:false,aiTutor:false,aiUrdu:false,aiHint:false,aiAsk:false,netOn:true,netHrs:5};
+try{const _vc=JSON.parse(localStorage.getItem("eg23vip")||"null");if(_vc&&typeof _vc==="object")VIP={on:!!_vc.on,courses:Array.isArray(_vc.courses)?_vc.courses:[],subjects:Array.isArray(_vc.subjects)?_vc.subjects:[],emails:Array.isArray(_vc.emails)?_vc.emails:[],pdfMcq:!!_vc.pdfMcq,fullMcq:!!_vc.fullMcq,aiTutor:!!_vc.aiTutor,aiUrdu:!!_vc.aiUrdu,aiHint:!!_vc.aiHint,aiAsk:("aiAsk" in _vc)?!!_vc.aiAsk:!!_vc.aiTutor,netOn:_vc.netOn!==false,netHrs:(typeof _vc.netHrs==="number"&&_vc.netHrs>0)?_vc.netHrs:5,exp:vipExpParse(_vc.exp)}}catch(_){}
 function vipApply(x){
   if(!x||typeof x!=="object")return;
-  VIP={on:!!x.on,courses:Array.isArray(x.courses)?x.courses:[],subjects:Array.isArray(x.subjects)?x.subjects:[],emails:(Array.isArray(x.emails)?x.emails:[]).map(function(e){return String(e).toLowerCase()}),pdfMcq:!!x.pdfMcq,fullMcq:!!x.fullMcq,aiTutor:!!x.aiTutor,aiUrdu:!!x.aiUrdu,aiHint:!!x.aiHint,aiAsk:("aiAsk" in x)?!!x.aiAsk:!!x.aiTutor,exp:vipExpParse(x.exp)};
+  VIP={on:!!x.on,courses:Array.isArray(x.courses)?x.courses:[],subjects:Array.isArray(x.subjects)?x.subjects:[],emails:(Array.isArray(x.emails)?x.emails:[]).map(function(e){return String(e).toLowerCase()}),pdfMcq:!!x.pdfMcq,fullMcq:!!x.fullMcq,aiTutor:!!x.aiTutor,aiUrdu:!!x.aiUrdu,aiHint:!!x.aiHint,aiAsk:("aiAsk" in x)?!!x.aiAsk:!!x.aiTutor,netOn:x.netOn!==false,netHrs:(typeof x.netHrs==="number"&&x.netHrs>0)?x.netHrs:5,exp:vipExpParse(x.exp)};
   try{localStorage.setItem("eg23vip",JSON.stringify(VIP))}catch(_){}
+  vipSyncStamp();
 }
 try{getDoc(doc(db,"sitedata","vip")).then(s=>{if(s.exists())vipApply(s.data())}).catch(()=>{})}catch(_){}
 function vipMember(){
   if(IS_OWNER||IS_ADMIN)return true;
+  if(vipStale())return false;   /* BUILD 56: internet re-check purana — premium band, dobara sync tak */
   const e=String(ME||"").toLowerCase();
   if(!(e.indexOf("@")>0&&VIP.emails.indexOf(e)>=0))return false;
   const x=VIP.exp?VIP.exp[e]:0;   /* BUILD 37: time-limited membership — muddat khatam to member nahi */
@@ -4369,9 +4391,10 @@ function vipShow(what){
   const tt=el("div","","Premium \u00b7 VIP Only");tt.style.cssText="font:800 20px Georgia,serif;color:#E9C46A;margin-top:8px";bx.appendChild(tt);
   const tx=el("p","","\u201C"+(what||"This")+"\u201D is Premium. It opens only for VIP members whose Gmail is added by the admin.");tx.style.cssText="font-size:13.5px;line-height:1.55;color:#D7E1F0;margin:10px 0 4px";bx.appendChild(tx);
   const me=String(ME||"");
-  const ml=el("p","",me.indexOf("@")>0?("Your Gmail: "+me+" \u2014 is not in the VIP list yet. Contact the admin on WhatsApp to get added."):"You are browsing as a guest. First login with your Gmail, then ask the admin to add it to the VIP list.");ml.style.cssText="font-size:12.5px;line-height:1.5;color:#9FB2CC;margin:0 0 6px";bx.appendChild(ml);
+  const _staleM=vipStale()&&vipListed();
+  const ml=el("p","",_staleM?("Internet connection error \u2014 please connect to the internet and try again."):(me.indexOf("@")>0?("Your Gmail: "+me+" \u2014 is not in the VIP list yet. Contact the admin on WhatsApp to get added."):"You are browsing as a guest. First login with your Gmail, then ask the admin to add it to the VIP list."));ml.style.cssText="font-size:12.5px;line-height:1.5;color:#9FB2CC;margin:0 0 6px";bx.appendChild(ml);
   const _me=String(ME||"").toLowerCase();
-  if(_me.indexOf("@")>0&&!vipMember()){
+  if(_me.indexOf("@")>0&&!vipMember()&&!_staleM){
     const rq=el("button","btn","\u{1F4E9} Request access from admin");rq.type="button";rq.style.cssText="margin-top:10px;background:#13294B;color:#E9C46A;font-weight:700;border:1px solid #C9A227;padding:10px 22px;border-radius:999px;cursor:pointer";
     rq.onclick=async()=>{rq.disabled=true;rq.textContent="Sending\u2026";
       try{await setDoc(doc(db,"vipreq",_me),{email:_me,name:String((window.__PROFILE&&window.__PROFILE.name)||""),ts:Date.now()});rq.textContent="\u2713 Request sent \u2014 waiting for admin approval";rq.style.background="#1E5B2E";rq.style.color="#D8F5DC"}
@@ -4832,6 +4855,17 @@ function openVip(){
   askRow.appendChild(askCb);
   const askTx=el("span","","");askTx.innerHTML="<b>\u{1F4AC} Ask AI (MCQs) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can use the Ask AI button inside tests; other students will see the VIP sheet when they tap it.</small>";askRow.appendChild(askTx);
   box.appendChild(askRow);
+  const netRow=el("label");netRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF3FF;border:1px solid #7FA8DC;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
+  const netCb=document.createElement("input");netCb.type="checkbox";netCb.id="vipNet";netCb.style.cssText="width:20px;height:20px;flex:none";
+  netRow.appendChild(netCb);
+  const netTx=el("span","","");netTx.innerHTML="<b>\u{1F4F6} Internet security check \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), a student's phone must connect to the internet at least once within the hours below. If it stays offline longer, premium folders / subjects lock on that phone until it comes back online and re-checks. Free content keeps working offline. The owner and managers are never locked.</small>";netRow.appendChild(netTx);
+  box.appendChild(netRow);
+  const netHRow=el("div");netHRow.style.cssText="display:flex;gap:10px;align-items:center;margin:0 0 10px";
+  netHRow.appendChild(el("span","label","Re-check every:"));
+  const netSel=document.createElement("select");netSel.id="vipNetHrs";netSel.style.cssText="padding:7px 10px;border-radius:9px";
+  [1,3,5,8,12,24].forEach(function(h){const o=document.createElement("option");o.value=String(h);o.textContent=h+" hours";netSel.appendChild(o)});
+  netHRow.appendChild(netSel);
+  box.appendChild(netHRow);
   function checkList(title,items,cls){
     box.appendChild(el("div","label",title));
     const sc=el("div");sc.style.cssText="border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 10px;max-height:210px;overflow:auto;margin-bottom:6px";
@@ -4922,7 +4956,7 @@ function openVip(){
   }
   loadReqs();
   function fillForm(){
-    onCb.checked=!!VIP.on;pdfCb.checked=!!VIP.pdfMcq;fullCb.checked=!!VIP.fullMcq;tutorCb.checked=!!VIP.aiTutor;urduCb.checked=!!VIP.aiUrdu;hintCb.checked=!!VIP.aiHint;askCb.checked=!!VIP.aiAsk;
+    onCb.checked=!!VIP.on;pdfCb.checked=!!VIP.pdfMcq;fullCb.checked=!!VIP.fullMcq;tutorCb.checked=!!VIP.aiTutor;urduCb.checked=!!VIP.aiUrdu;hintCb.checked=!!VIP.aiHint;askCb.checked=!!VIP.aiAsk;netCb.checked=VIP.netOn!==false;netSel.value=String((typeof VIP.netHrs==="number"&&VIP.netHrs>0)?VIP.netHrs:5);
     box.querySelectorAll(".vipCourse").forEach(function(cb){cb.checked=VIP.courses.indexOf(cb.value)>=0});
     box.querySelectorAll(".vipSubject").forEach(function(cb){cb.checked=VIP.subjects.indexOf(cb.value)>=0});
     emTx.value=(VIP.emails||[]).join("\n");
@@ -4935,7 +4969,7 @@ function openVip(){
   sv.onclick=async()=>{
     sv.disabled=true;st.textContent="Saving\u2026";
     const data={
-      on:onCb.checked,pdfMcq:pdfCb.checked,fullMcq:fullCb.checked,aiTutor:tutorCb.checked,aiUrdu:urduCb.checked,aiHint:hintCb.checked,aiAsk:askCb.checked,
+      on:onCb.checked,pdfMcq:pdfCb.checked,fullMcq:fullCb.checked,aiTutor:tutorCb.checked,aiUrdu:urduCb.checked,aiHint:hintCb.checked,aiAsk:askCb.checked,netOn:netCb.checked,netHrs:parseInt(netSel.value,10)||5,
       courses:Array.from(box.querySelectorAll(".vipCourse:checked")).map(function(cb){return cb.value}),
       subjects:Array.from(box.querySelectorAll(".vipSubject:checked")).map(function(cb){return cb.value}),
       emails:emTx.value.split(/[\s,;]+/).map(function(e){return e.trim().toLowerCase()}).filter(function(e){return e.indexOf("@")>0}),
@@ -6907,8 +6941,8 @@ function bankWatch(){
         if(json){const _m=await vipTryMerge(json);if(_m)json=_m}
         if(json&&window.__bankLiveApply){
           const r=window.__bankLiveApply(JSON.parse(json),v);
-          if(r===true)window.__BANKV=v;
-        }else if(json){window.__BANKV=v}
+          if(r===true){window.__BANKV=v;vipSyncStamp()}
+        }else if(json){window.__BANKV=v;vipSyncStamp()}
       }catch(_){}
     });
   }catch(_){}
@@ -8523,7 +8557,14 @@ function buildBank(host){
   const pickCsv=el("input");pickCsv.type="file";pickCsv.accept=".csv,.txt,text/csv,text/plain";pickCsv.hidden=true;
   const uplCsv=el("label","btn","+ Add questions from CSV / TXT");uplCsv.appendChild(pickCsv);
   uplCsv.style.cssText="display:block;text-align:center;cursor:pointer;margin-top:8px";
-  host.append(info,upl,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note);
+  /* BUILD 56 · ANSWER FIX TOOL: chhoti fixes file se sirf jawab badlo (koi replace nahi) */
+  const fxH=el("div","label","Fix answers from a small JSON file (only the marked answers change \u2014 questions, options and subjects stay untouched). File format: {\"fixes\":[{\"q\":\"question text\",\"subject\":\"subject name\",\"wrong\":\"current wrong answer\",\"correct\":\"correct answer\"}]}");
+  fxH.style.marginTop="14px";
+  const pickFx=el("input");pickFx.type="file";pickFx.accept=".json,application/json";pickFx.hidden=true;
+  const uplFx=el("label","btn","\u{1F527} Fix answers from JSON (only answers change)");uplFx.appendChild(pickFx);
+  uplFx.style.cssText="display:block;text-align:center;cursor:pointer;margin-top:8px";
+  const fxSt=el("div","label st");
+  host.append(info,upl,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt);
   let pending=null;
   function preview(b,msg){pending=b;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent=msg+" Now tap Publish."}
   function curBank(){if(!BANK_JSON){st.textContent="Upload a full bank JSON first (there is no question bank yet).";go.hidden=true;return null}return JSON.parse(BANK_JSON)}
@@ -8549,6 +8590,43 @@ function buildBank(host){
         if(!n){st.textContent="Nothing new: all "+d+" questions already exist.";go.hidden=true;return}
         preview(cur,n+" new question(s) will be added, "+d+" duplicate(s) skipped. Total: "+cur.Q0.length+".");
       }catch(x){st.textContent="Could not read the file: "+x.message;go.hidden=true}
+    });
+  };
+  pickFx.onchange=e=>{
+    const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+    const cur=curBank();if(!cur)return;
+    readText(f,t=>{
+      try{
+        const data=JSON.parse(t);
+        const fixes=Array.isArray(data)?data:(data&&Array.isArray(data.fixes)?data.fixes:null);
+        if(!fixes){fxSt.textContent="This file has no fixes list.";return}
+        const norm=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+        const subjOf=q=>{const sec=cur.S[q.sec];const sb=sec&&cur.SUB[sec.sub];return sb?String(sb.name||""):""};
+        const chapOf=q=>{const sec=cur.S[q.sec];return sec?String(sec.name||""):""};
+        let applied=0,already=0,notFound=0,changed=0;const notes=[];
+        fixes.forEach((fx,fi)=>{
+          const nq=norm(fx&&fx.q),nc=norm(fx&&fx.correct);
+          if(!nq||!nc){notFound++;notes.push("#"+(fi+1)+" bad entry (question/correct missing)");return}
+          let cands=[];
+          cur.Q0.forEach((q,qi)=>{if(norm(q.text)===nq)cands.push(qi)});
+          if(fx.subject)cands=cands.filter(qi=>norm(subjOf(cur.Q0[qi]))===norm(fx.subject));
+          if(fx.chapter)cands=cands.filter(qi=>norm(chapOf(cur.Q0[qi]))===norm(fx.chapter));
+          if(!cands.length){notFound++;notes.push("#"+(fi+1)+" not found: "+String(fx.q).slice(0,60));return}
+          let did=false;
+          cands.forEach(qi=>{
+            const q=cur.Q0[qi],opts=Array.isArray(q.opts)?q.opts:[],a=q.ans;
+            if(!(a>=0&&a<opts.length))return;
+            if(norm(opts[a])===nc){already++;did=true;return}
+            if(fx.wrong&&norm(opts[a])!==norm(fx.wrong)){changed++;notes.push("#"+(fi+1)+" skipped ("+subjOf(q)+"): marked answer is now '"+opts[a]+"', not the expected wrong one");did=true;return}
+            const j=opts.findIndex(o=>norm(o)===nc);
+            if(j<0){notFound++;notes.push("#"+(fi+1)+" correct option not in the list ("+subjOf(q)+")");did=true;return}
+            q.ans=j;applied++;did=true;
+          });
+          if(!did)notFound++;
+        });
+        fxSt.textContent="Answer fixes: "+applied+" applied \u00B7 "+already+" already correct \u00B7 "+notFound+" not found \u00B7 "+changed+" skipped (changed since). Total questions unchanged: "+cur.Q0.length+(notes.length?"\n"+notes.slice(0,12).join("\n"):"");
+        if(applied)preview(cur,applied+" answer fix(es) staged.");
+      }catch(x){fxSt.textContent="Could not read the file: "+x.message}
     });
   };
   /* CSV parser (quotes, commas, new lines inside quotes; also tab / semicolon separated) */
@@ -14981,7 +15059,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=55;window.__EG_BUILD=BUILD;
+  var BUILD=56;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
