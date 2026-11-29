@@ -1,6 +1,6 @@
 {
- "web": 59,
+ "web": 60,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 59: App Check key field in Website Settings is now hidden (password-style, with show/hide eye) and has its own Save key button."
+ "note": "BUILD 60: Bottom bar fix \u2014 its show/hide checks now use real visibility, so a stuck hidden page can no longer keep the bar hidden on the dashboard."
 }
