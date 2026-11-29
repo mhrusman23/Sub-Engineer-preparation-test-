@@ -1089,7 +1089,7 @@ window.APP_CONFIG={
 <script>try{var _in=localStorage.getItem("eg23in")==="1",_nb=sessionStorage.getItem("eg23nobrowse")==="1",_br=localStorage.getItem("eg23browse")!=="0";if(_in||(!_nb&&_br))document.getElementById("lgWait").hidden=false}catch(e){}</script>
 <div id="browse" hidden><div class="bw">
 <div class="bwtop"><div class="bwbrand"><i class="shield"></i><span data-sn>Engrgroup23</span></div><button type="button" class="bwbtn" onclick="__bwLogin()">Login</button></div>
-<div class="bwhero"><div class="shield bwshield"></div><h1 data-sn>Engrgroup23</h1><p>All Subjects &middot; Past Papers &middot; MCQs</p>
+<div class="bwhero"><div class="shield bwshield"></div><h1 data-sn>Engrgroup23</h1><p>All Subjects &middot; Free &amp; Paid Past Papers &middot; MCQs</p>
 <div class="bwpills"><span id="bwTotal">10,000+ MCQs</span><span id="bwCount">240+ Subjects &amp; papers</span></div>
 <button type="button" class="bwcta" onclick="__bwLogin()">Login &amp; start practising</button>
 <button type="button" class="bwdl" data-install>📲 Download app</button></div>
@@ -1183,9 +1183,9 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     <div class="hero"><div class="hero-in">
       <div class="hlogo shield" role="img" aria-label="Engrgroup23 logo"></div>
       <div class="htx">
-        <div class="hkick">All Subjects · Past Papers · MCQs</div>
+        <div class="hkick">All Subjects · Free & Paid Past Papers · MCQs</div>
         <h1 class="hbrand">Engrgroup<b>23</b></h1>
-        <p class="htag">Past papers &amp; solved MCQs for all subjects.</p>
+        <p class="htag">Free &amp; paid past papers &amp; solved MCQs for all subjects.</p>
         <div class="hstats" id="heroStats"></div>
       </div>
     </div></div>
@@ -2160,7 +2160,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var qh=qs.map(function(q,qi){var os=q.opts.map(function(o,j){return '<span class="egpOpt" data-j="'+j+'"><span class="bb">'+(L4[j]||(j+1))+"</span>"+escH(o)+"</span>"}).join("");return '<div class="egpQ" data-i="'+qi+'"><div class="t"><b>Q.'+(qi+1)+"</b>"+escH(q.text)+'</div><div class="egpOs">'+os+"</div></div>"}).join("");
       var ov=document.createElement("div");ov.id="egPaper";
       ov.innerHTML='<div class="egpBar"><span class="tm" id="egpTm">\u23F1 '+ppFmt(PP.left)+'</span><span class="ct" id="egpCnt">Answered 0 / '+qs.length+'</span><button type="button" class="sb" id="egpSub">Submit Paper</button><button type="button" class="xb" id="egpX">\u2715</button></div>'
-      +'<div class="egpSheet">'+wmTiles()+'<div class="egpPHd">'+logoSvg("egpPHdLg")+'<div class="egpPHdTx"><b>Engrgroup<i>23</i></b><span>PAST PAPERS & SOLVED MCQS</span></div><div class="egpPHdLink">ppscengr.com</div></div><div class="egpPFt">\u{1F310} <b>ppscengr.com</b> \u2014 Engrgroup23 \u00B7 Free Past Papers & Solved MCQs</div>'+'<div class="egpBrand"><div class="lg">Engrgroup<i>23</i></div><p>PAST PAPERS &amp; SOLVED MCQS</p></div><div class="egpKick">\u{1F4C4} PAPER MODE \u00B7 NEGATIVE MARKING \u22120.25</div>'
+      +'<div class="egpSheet">'+wmTiles()+'<div class="egpPHd">'+logoSvg("egpPHdLg")+'<div class="egpPHdTx"><b>Engrgroup<i>23</i></b><span>FREE & PAID PAST PAPERS</span></div><div class="egpPHdLink">ppscengr.com</div></div><div class="egpPFt">\u{1F310} <b>ppscengr.com</b> \u2014 Engrgroup23 \u00B7 Free & Paid Past Papers & Solved MCQs</div>'+'<div class="egpBrand"><div class="lg">Engrgroup<i>23</i></div><p>FREE &amp; PAID PAST PAPERS</p></div><div class="egpKick">\u{1F4C4} PAPER MODE \u00B7 NEGATIVE MARKING \u22120.25</div>'
       +'<div class="egpCand"><div class="egpLeft"><div class="egpPh"><div class="av">'+escH(ini)+'</div><span>PHOTO</span>'+photo+'</div>'+stampHtml+'</div><div class="egpDet">'+cand+"</div></div>"
       +'<div class="egpRes" id="egpRes"></div>'
       +qh
@@ -13339,7 +13339,7 @@ function build(cfg,withMcqs,hist){
   var pass=cfg.pct>=50,L=logoSrc();
   var site=(window.__siteName?window.__siteName():"Engrgroup23");
   var credit=(window.__creditBy?window.__creditBy():"By Engr Usman Amjad & Engr Umar Sajjid");
-  var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>PAST PAPERS & SOLVED MCQS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:760px;margin:0 auto">';
+  var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>FREE & PAID PAST PAPERS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free & Paid Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:760px;margin:0 auto">';
   h+='<div style="background:linear-gradient(135deg,#0A1730,#0B1E3D 60%,#081226);border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;border:1.5px solid #C9A227">'
     +(L?'<img src="'+L+'" style="width:84px;height:84px;border-radius:50%;border:2.5px solid #E9C46A;object-fit:cover" alt="">':"")
     +'<div><div style="font-family:Georgia,serif;font-size:30px;font-weight:700;color:#E9C46A;line-height:1.1">'+esc(site)+'</div>'
@@ -13415,7 +13415,7 @@ function buildFull(name,course,qs){
   var site=(window.__siteName?window.__siteName():"Engrgroup23");
   var credit=(window.__creditBy?window.__creditBy():"By Engr Usman Amjad & Engr Umar Sajjid");
   var link="https://ppscengr.com/#t="+slugify(name),svg=qrSvg(link);
-  var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>PAST PAPERS & SOLVED MCQS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:760px;margin:0 auto">';
+  var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>FREE & PAID PAST PAPERS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free & Paid Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:760px;margin:0 auto">';
   h+='<div style="background:linear-gradient(135deg,#0A1730,#0B1E3D 60%,#081226);border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;border:1.5px solid #C9A227">'
     +(L?'<img src="'+L+'" style="width:84px;height:84px;border-radius:50%;border:2.5px solid #E9C46A;object-fit:cover" alt="">':"")
     +'<div><div style="font-family:Georgia,serif;font-size:30px;font-weight:700;color:#E9C46A;line-height:1.1">'+esc(site)+'</div>'
@@ -15517,7 +15517,7 @@ body.egBarOn #webAssist{bottom:102px}
     +'</div>'
     +'<div class="egThSec">THEME — 3 OPTIONS</div><div class="egThCards">'+cards+'</div>'
     +'<div class="egThSec">COLOUR — 15 OPTIONS</div><div class="egThDots">'+dots+'</div>'
-    +'<div class="egThPrev"><div class="pvHero"><span class="pvKick">PAST PAPERS & SOLVED MCQS</span><div class="pvBrand">Engrgroup23</div></div><div class="pvBtn">Start Practice</div></div>'
+    +'<div class="egThPrev"><div class="pvHero"><span class="pvKick">FREE & PAID PAST PAPERS</span><div class="pvBrand">Engrgroup23</div></div><div class="pvBtn">Start Practice</div></div>'
     +'<div class="egThNote">Theme aur colour is device par save ho jate hain.<br>App, website aur PC — teeno par yahi options milte hain.</div>'
     +'</div>';
   document.body.appendChild(page);
@@ -15551,7 +15551,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=67;window.__EG_BUILD=BUILD;
+  var BUILD=68;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
