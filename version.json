@@ -1,6 +1,6 @@
 {
- "web": 56,
+ "web": 57,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 56: Answer Fix tool (Admin > Bank) + hidden internet security check for Premium (VIP settings)."
+ "note": "BUILD 57: Internet security check for ALL users (plain internet-error screen after the offline limit; reason hidden) + App Check support (site key in Website Settings)."
 }

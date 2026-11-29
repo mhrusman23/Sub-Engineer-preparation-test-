@@ -3898,6 +3898,7 @@ if(a.html){var k=adKey(a),tr=!!trusted[k];var f=document.createElement("iframe")
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,setPersistence,browserSessionPersistence,browserLocalPersistence,signInAnonymously,onAuthStateChanged,signOut,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,RecaptchaVerifier,signInWithPhoneNumber,reload} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {initializeFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,addDoc,collection,query,where,orderBy,limit,startAfter,writeBatch,serverTimestamp,Timestamp,onSnapshot,increment} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+import {initializeAppCheck,ReCaptchaV3Provider} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app-check.js";
 
 const CFG=window.APP_CONFIG||{};
 const $=id=>document.getElementById(id);
@@ -3909,6 +3910,16 @@ if(!CFG.firebase||!CFG.firebase.apiKey||/PASTE/.test(CFG.firebase.apiKey)){
   throw new Error("Firebase config missing");
 }
 const app=initializeApp(CFG.firebase),auth=getAuth(app),db=initializeFirestore(app,{experimentalForceLongPolling:true});
+/* BUILD 57 · App Check: sirf asal website/app hi database se data le sakti hai — bahar ke
+   script / AI scraper / hacker ko MCQ bank file nahi milti. Site key owner Website Settings
+   me lagata hai (Firebase Console > App Check > reCAPTCHA v3). Key na ho to band rehta hai;
+   key lagte hi monitor mode me chal parta hai (enforce owner Console se karega). */
+let __acDone=false;
+function acInit(key){
+  if(__acDone||!key)return;
+  try{initializeAppCheck(app,{provider:new ReCaptchaV3Provider(key),isTokenAutoRefreshEnabled:true});__acDone=true}catch(_){}
+}
+try{acInit(String(localStorage.getItem("eg23ackey")||""))}catch(_){}
 const ADMINS=(CFG.admins||[]).map(e=>String(e).toLowerCase());
 let started=false,busy=false,BANK_JSON="",BANK_META=null,ME="",IS_ADMIN=false,IS_OWNER=false;
 /* ---- Student view (v3.4.0): admin/manager apni site user ki tarah dekh sakta hai ---- */
@@ -4266,6 +4277,7 @@ function applySite(x){
   const nm=String(x.name||"").trim();
   try{localStorage.setItem("eg23site",JSON.stringify({n:nm,d:String(x.desc||"").trim(),e:String(x.email||"").trim()}))}catch(_){}
   try{localStorage.setItem("eg23hubAuto",x.hubAuto===false?"0":"1")}catch(_){}
+  const _ack=String(x.acKey||"").trim();if(_ack){try{localStorage.setItem("eg23ackey",_ack)}catch(_){}acInit(_ack)}
   if(nm){
     document.title=nm+" · Past papers & solved MCQs for all subjects";
 
@@ -4344,7 +4356,7 @@ function vipExpParse(x){
    lagte hi vipApply dobara chal kar taala khol deta hai. Owner/manager hamesha exempt. */
 function vipSyncStamp(){try{localStorage.setItem("eg23vipSync",String(Date.now()))}catch(_){}}
 function vipStale(){
-  if(!VIP.on||VIP.netOn===false)return false;
+  if(VIP.netOn===false)return false;
   const hrs=(typeof VIP.netHrs==="number"&&VIP.netHrs>0)?VIP.netHrs:5;
   let t=0;try{t=parseInt(localStorage.getItem("eg23vipSync")||"0",10)||0}catch(_){}
   if(!t)return true;
@@ -4358,6 +4370,43 @@ function vipListed(){
   return !x||x>Date.now();
 }
 window.__vipStale=vipStale;
+/* BUILD 57 · Internet check AB SAB users ke liye: muddat se zyada offline rehne par poori
+   app par sirf aam "Internet connection error" wala parcha — wajah/setting hide rehti hai.
+   Owner/manager exempt. Online hote hi probe kamyab → parcha khud hat jata hai.
+   Test chal raha ho to parcha NAHI ata (session kharab na ho) — test ke baad lagta hai. */
+let _netBlk=null;
+function netBlockShow(){
+  if(_netBlk||IS_OWNER||IS_ADMIN)return;
+  const dl=el("div");dl.id="netblk";dl.style.cssText="position:fixed;inset:0;z-index:100005;background:#0A1730;display:flex;align-items:center;justify-content:center;padding:22px";
+  const bx=el("div");bx.style.cssText="text-align:center;color:#fff;max-width:340px";
+  const ic=el("div","","\u{1F4F6}");ic.style.cssText="font-size:46px;line-height:1";bx.appendChild(ic);
+  const tt=el("div","","Internet connection error");tt.style.cssText="font:800 20px Georgia,serif;color:#E9C46A;margin-top:10px";bx.appendChild(tt);
+  const tx=el("p","","Please connect to the internet and try again.");tx.style.cssText="font-size:13.5px;line-height:1.55;color:#D7E1F0;margin:10px 0 14px";bx.appendChild(tx);
+  const rt=el("button","btn","\u21BB Retry");rt.type="button";rt.style.cssText="background:linear-gradient(135deg,#E9C46A,#C9A227);color:#241A00;font-weight:800;border:none;padding:11px 30px;border-radius:999px;cursor:pointer";
+  rt.onclick=async()=>{rt.disabled=true;rt.textContent="Checking\u2026";const ok=await netProbe();if(ok)netBlockHide();else{rt.disabled=false;rt.textContent="\u21BB Retry"}};
+  bx.appendChild(rt);
+  dl.appendChild(bx);document.body.appendChild(dl);_netBlk=dl;
+}
+function netBlockHide(){if(_netBlk){_netBlk.remove();_netBlk=null}}
+async function netProbe(){
+  try{
+    const s=await Promise.race([getDoc(doc(db,"meta","bank")),new Promise(function(_,rj){setTimeout(function(){rj(new Error("timeout"))},7000)})]);
+    if(s){vipSyncStamp();return true}
+  }catch(_){}
+  return false;
+}
+async function netCheckTick(){
+  if(VIP.netOn===false||IS_OWNER||IS_ADMIN){netBlockHide();return}
+  if(!vipStale()){netBlockHide();return}
+  const t=document.getElementById("test");if(t&&!t.hidden)return;   /* test chal raha ho to parcha nahi */
+  const ok=await netProbe();
+  if(ok)netBlockHide();else netBlockShow();
+}
+setTimeout(netCheckTick,4000);
+setTimeout(netCheckTick,20000);
+setInterval(netCheckTick,5*60*1000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)netCheckTick()});
+window.addEventListener("online",function(){netProbe().then(function(ok){if(ok)netBlockHide()})});
 let VIP={on:false,courses:[],subjects:[],emails:[],exp:{},pdfMcq:false,fullMcq:false,aiTutor:false,aiUrdu:false,aiHint:false,aiAsk:false,netOn:true,netHrs:5};
 try{const _vc=JSON.parse(localStorage.getItem("eg23vip")||"null");if(_vc&&typeof _vc==="object")VIP={on:!!_vc.on,courses:Array.isArray(_vc.courses)?_vc.courses:[],subjects:Array.isArray(_vc.subjects)?_vc.subjects:[],emails:Array.isArray(_vc.emails)?_vc.emails:[],pdfMcq:!!_vc.pdfMcq,fullMcq:!!_vc.fullMcq,aiTutor:!!_vc.aiTutor,aiUrdu:!!_vc.aiUrdu,aiHint:!!_vc.aiHint,aiAsk:("aiAsk" in _vc)?!!_vc.aiAsk:!!_vc.aiTutor,netOn:_vc.netOn!==false,netHrs:(typeof _vc.netHrs==="number"&&_vc.netHrs>0)?_vc.netHrs:5,exp:vipExpParse(_vc.exp)}}catch(_){}
 function vipApply(x){
@@ -4858,7 +4907,7 @@ function openVip(){
   const netRow=el("label");netRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF3FF;border:1px solid #7FA8DC;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const netCb=document.createElement("input");netCb.type="checkbox";netCb.id="vipNet";netCb.style.cssText="width:20px;height:20px;flex:none";
   netRow.appendChild(netCb);
-  const netTx=el("span","","");netTx.innerHTML="<b>\u{1F4F6} Internet security check \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), a student's phone must connect to the internet at least once within the hours below. If it stays offline longer, premium folders / subjects lock on that phone until it comes back online and re-checks. Free content keeps working offline. The owner and managers are never locked.</small>";netRow.appendChild(netTx);
+  const netTx=el("span","","");netTx.innerHTML="<b>\u{1F4F6} Internet security check \u2014 ALL users</b><br><small>When ON, every phone must connect to the internet at least once within the hours below. If it stays offline longer, the app shows only a plain 'Internet connection error' (the reason stays hidden) and premium stays locked too, until it comes back online and re-checks. The owner and managers are never blocked.</small>";netRow.appendChild(netTx);
   box.appendChild(netRow);
   const netHRow=el("div");netHRow.style.cssText="display:flex;gap:10px;align-items:center;margin:0 0 10px";
   netHRow.appendChild(el("span","label","Re-check every:"));
@@ -5046,6 +5095,7 @@ function webFill(){
   const ct2=document.getElementById("wsContact");if(ct2)ct2.value=String(s.contact||"");
   const pa2=document.getElementById("wsPagesAuto");if(pa2)pa2.checked=s.pagesAuto!==false;
   const hb2=document.getElementById("wsHubAuto");if(hb2)hb2.checked=s.hubAuto!==false;
+  const ak2=document.getElementById("wsAcKey");if(ak2)ak2.value=String(s.acKey||"");
   const w1=document.getElementById("wsWa1");if(w1)w1.value=String(s.wa1||"");
   const w2=document.getElementById("wsWa2");if(w2)w2.value=String(s.wa2||"");
   const wn1=document.getElementById("wsWaName1");if(wn1)wn1.value=String(s.waName1||"");
@@ -5107,6 +5157,8 @@ function buildWebset(){
   const hubCb=el("input");hubCb.type="checkbox";hubCb.id="wsHubAuto";hubCb.checked=true;
   hubRow.append(hubCb,el("span","","\u{1F5C2}\uFE0F Auto Papers Hub \u2014 ON: whenever you log in or Publish the bank, the website saves the fresh subjects list by itself and the Papers Hub page updates on its own (new subjects appear with a NEW badge). OFF: the hub keeps its saved list."));
   box.appendChild(hubRow);
+  box.appendChild(el("div","label","\u{1F6E1}\uFE0F App Check site key \u2014 website security: sirf asal website/app hi MCQs ki data file le sakegi, bahar ke AI scraper / hacker nahi. Key Firebase Console \u2192 App Check \u2192 Web app \u2192 reCAPTCHA v3 se milti hai. Khali = band:"));
+  const wack=el("input");wack.id="wsAcKey";wack.placeholder="Paste the reCAPTCHA v3 site key here";wack.style.cssText="width:100%";box.appendChild(wack);
   sec("💬 WhatsApp");
   box.appendChild(el("div","label","WhatsApp numbers - the file credits show a WhatsApp icon instead of the number (tap the icon to open a chat):"));
   box.appendChild(el("div","label","WhatsApp - Usman Amjad:"));
@@ -5225,7 +5277,7 @@ function buildWebset(){
       const prv=document.getElementById("wsPrivacy");
       const ctv=document.getElementById("wsContact");
       const data={name:wname.value.trim(),desc:wdesc.value.trim(),email:emv?emv.value.trim():"",announce:anv?anv.value.trim():"",credit:crv?crv.value.trim():"",wa1:wav1?wav1.value.trim():"",wa2:wav2?wav2.value.trim():"",waName1:wnv1?wnv1.value.trim():"",waName2:wnv2?wnv2.value.trim():"",waU1:wavU1?wavU1.value.trim():"",waU2:wavU2?wavU2.value.trim():"",lgsubs:lgv?lgv.value.trim():"",logo:String(window.__wsLogo||""),about:abv?abv.value.trim():"",privacy:prv?prv.value.trim():"",contact:ctv?ctv.value.trim():"",mode:wsMode,accent:wsAccent,pic:wsPic,
-        guestHours:gh,endMsg:endv?endv.value.trim():String(ACC_END||""),pagesAuto:(function(){const p=document.getElementById("wsPagesAuto");return p?p.checked:true})(),hubAuto:(function(){const p=document.getElementById("wsHubAuto");return p?p.checked:true})(),updatedAt:serverTimestamp()};
+        guestHours:gh,endMsg:endv?endv.value.trim():String(ACC_END||""),pagesAuto:(function(){const p=document.getElementById("wsPagesAuto");return p?p.checked:true})(),hubAuto:(function(){const p=document.getElementById("wsHubAuto");return p?p.checked:true})(),acKey:(function(){const p=document.getElementById("wsAcKey");return p?p.value.trim():""})(),updatedAt:serverTimestamp()};
       await setDoc(doc(db,"sitedata","style"),data);
       applySite(data);
       if(data.pagesAuto){try{await pagesRefresh()}catch(_){}}
@@ -15059,7 +15111,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=56;window.__EG_BUILD=BUILD;
+  var BUILD=57;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
