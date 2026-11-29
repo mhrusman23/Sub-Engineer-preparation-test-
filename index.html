@@ -1709,6 +1709,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         start([i]);
       });hd.appendChild(go);
       card.appendChild(hd);if(pn)card.appendChild(pn);
+      if(n>0){var mrow=el("div","hmrow");var bst=el("button","btn hmbtn","\u{1F4D6} Study Mode");bst.type="button";bst.addEventListener("click",function(){if(window.__studyGo)window.__studyGo(i)});var bpp=el("button","btn hmbtn","\u{1F4C4} Paper Mode");bpp.type="button";bpp.addEventListener("click",function(){if(window.__paperGo)window.__paperGo(i)});mrow.append(bst,bpp);card.appendChild(mrow)}
       if(ADM){
         /* admin / manager tools in one premium 3-dot menu */
         var kb=el("button","kebab","\u22EE");kb.type="button";kb.setAttribute("aria-label","Subject options");kb.setAttribute("aria-haspopup","menu");
@@ -1960,6 +1961,198 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       return out;
     }catch(e){return []}
   };
+
+  /* ===== BUILD 63: Study Mode (Design 3) + Paper Mode (Design 1) =====
+     Study: subject ke sare MCQs aik scroll page par (PDF ki tarah), jawab pehle se
+     lage hue, detail/example ke sath; student apni marzi se answers/details
+     chhupa sakta hai, font bara kar sakta hai, night mode bhi hai.
+     Paper: asal paper jesi sheet - candidate box (name, photo, ID, phone, field,
+     subject, total MCQs), timer, negative marking, submit par solved paper.
+     Verified student ke paper par chhoti tick ki jagah asal STAMP lagti hai
+     (gol mohar — photo ke neeche wali khaali jagah par). */
+  (function(){
+    function escH(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+    var L4=["A","B","C","D","E","F"];
+    function qsOfIdx(i){var out=[];Q.forEach(function(q,qi){if(S[q.sec]&&S[q.sec].sub===i){var o=(QO[qi]||q.opts||[]).slice(),a=(QA[qi]!=null?QA[qi]:q.ans);if(o.length&&a!=null&&o[a]!=null)out.push({text:q.text,opts:o,ans:a,exp:q.exp?String(q.exp):"",ch:(S[q.sec]&&S[q.sec].name)||""})}});return out}
+    function findIdxByName(name){var raw=String(name||""),plain=raw.replace(/\s*\([^)]+\)\s*$/,"").trim().toLowerCase(),i,sn,sp;for(i=0;i<SUB.length;i++){sn=String(SUB[i].name||"");if(sn.toLowerCase()===raw.toLowerCase())return i;sp=sn.replace(/^(caf|cfap)\s*\d+\s*[–\-]\s*/i,"").replace(/\s*\([^)]+\)\s*$/,"").trim().toLowerCase();if(sp===plain)return i}return -1}
+    function guardIdx(i){try{var y=cardOf(yearOf(i));if(window.__vipGuard&&!window.__vipGuard(courseOf(y),SUB[i].name))return false}catch(e){}return true}
+    function fieldOf(i){try{return courseOf(cardOf(yearOf(i)))}catch(e){return ""}}
+    function closeModes(){["egStudy","egPaper"].forEach(function(id){var n=document.getElementById(id);if(n)n.remove()});if(window.__egPaperT){clearInterval(window.__egPaperT);window.__egPaperT=null}if(window.__egStudyObs){try{window.__egStudyObs.disconnect()}catch(e){}window.__egStudyObs=null}document.body.style.overflow=""}
+    window.__closeModes=closeModes;
+    /* ---------- CSS (aik hi jagah, dono modes) ---------- */
+    if(!document.getElementById("egModesCss")){var _st=document.createElement("style");_st.id="egModesCss";_st.textContent=
+"#egStudy{position:fixed;inset:0;z-index:1400;background:#EDF1F8;overflow-y:auto;-webkit-overflow-scrolling:touch}"
++"#egStudy.night{background:#0D1526}"
++".egsHead{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,#0B1530,#16295C);color:#fff;padding:14px 16px 12px;box-shadow:0 8px 24px rgba(11,21,48,.25)}"
++".egsKick{font-size:10.5px;letter-spacing:.14em;color:#E9C46A;font-weight:800}"
++".egsTitle{font-size:20px;font-weight:800;margin:3px 44px 2px 0;line-height:1.2}"
++".egsSub{font-size:12.5px;color:#B9C6E8}"
++".egsX{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:17px;cursor:pointer}"
++".egsTogs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}"
++".egsTog{font-size:12px;font-weight:800;border-radius:99px;padding:7px 11px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#DCE6FA;cursor:pointer}"
++".egsTog.on{background:linear-gradient(135deg,#E9C46A,#C9A227);color:#231A02;border-color:#C9A227}"
++".egsWrap{max-width:760px;margin:0 auto;padding:13px 13px 30px}"
++".egsCard{background:#fff;border:1.5px solid #D3DEEF;border-radius:14px;padding:13px 14px;margin-bottom:10px}"
++"#egStudy.night .egsCard{background:#16233F;border-color:#2A3D63}"
++".egsTag{font-size:10.5px;font-weight:800;color:#B97E10;letter-spacing:.06em}"
++".egsQ{font-size:1.02em;font-weight:700;color:#1B2A4A;line-height:1.45;margin:4px 0 9px}"
++"#egStudy.night .egsQ{color:#EDF1FA}"
++".egsOpt{font-size:.92em;color:#41527A;padding:6px 10px;border:1.4px solid #E1E8F4;border-radius:10px;margin-bottom:5px}"
++"#egStudy.night .egsOpt{color:#B9C6E8;border-color:#2A3D63}"
++".egsOpt b{color:#7A8DB0;margin-right:7px}"
++".egsOpt.right{border-color:#2FBF71;background:#EAFBF3;color:#0B5136;font-weight:700}"
++".egsOpt.right b{color:#0B7A43}"
++"#egStudy.hideAns .egsOpt.right{border-color:#E1E8F4;background:transparent;color:#41527A;font-weight:400}"
++"#egStudy.hideAns .egsOpt.right b{color:#7A8DB0}"
++".egsAns{margin-top:8px;font-size:.9em;font-weight:800;color:#0B7A43;background:#EAFBF3;border-radius:9px;padding:7px 10px;cursor:pointer}"
++"#egStudy.hideAns .egsAns{filter:blur(5px);background:#E4EAF3;color:#41527A}"
++"#egStudy.hideAns .egsCard.peek .egsAns{filter:none;background:#EAFBF3;color:#0B7A43}"
++"#egStudy.hideAns .egsCard.peek .egsOpt.right{border-color:#2FBF71;background:#EAFBF3;color:#0B5136;font-weight:700}"
++".egsDet{margin-top:7px;font-size:.87em;line-height:1.5;color:#5C5546;background:#FBF7EC;border:1px solid #E7DFCE;border-radius:10px;padding:8px 10px}"
++".egsEx{margin-top:6px;font-size:.87em;line-height:1.5;color:#41527A;background:#EFF4FF;border-radius:10px;padding:8px 10px}"
++"#egStudy.hideDet .egsDet{display:none}"
++"#egStudy.hideEx .egsEx{display:none}"
++"#egStudy.night .egsDet{background:#1D2C4D;color:#C8D4EE;border-color:#2A3D63}"
++"#egStudy.night .egsEx{background:#1D2C4D;color:#C8D4EE}"
++".egsSent{text-align:center;font-size:12px;color:#7A8DB0;font-weight:700;padding:10px 0;cursor:pointer}"
++".egsCnt{text-align:center;font-size:11.5px;color:#7A8DB0;padding-bottom:8px}"
++".hmrow{display:flex;gap:8px;padding:0 12px 12px}"
++".hmbtn{flex:1}"
++"#egPaper{position:fixed;inset:0;z-index:1400;background:#5A6B82;overflow-y:auto;-webkit-overflow-scrolling:touch}"
++".egpBar{position:sticky;top:0;z-index:6;display:flex;gap:8px;align-items:center;background:#0B1530;color:#fff;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}"
++".egpBar .tm{font-size:16px;font-weight:800;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 12px;white-space:nowrap}"
++".egpBar .ct{flex:1;font-size:12.5px;color:#B9C6E8;font-weight:700}"
++".egpBar .sb{background:linear-gradient(135deg,#E9C46A,#C9A227);color:#231A02;border:0;border-radius:11px;padding:10px 16px;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap}"
++".egpBar .xb{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.3);width:38px;height:38px;border-radius:50%;font-size:15px;cursor:pointer;flex:none}"
++".egpSheet{position:relative;background:#FFFDF6;max-width:760px;margin:14px auto 26px;border-radius:6px;box-shadow:0 16px 40px rgba(0,0,0,.35);padding:20px 18px 16px;color:#1d1d1b}"
++".egpBrand{position:relative;z-index:1;text-align:center;border-bottom:2.5px solid #1d1d1b;padding-bottom:8px}"
++".egpBrand .lg{font:800 19px Georgia,serif}"
++".egpBrand .lg i{color:#B97E10;font-style:normal}"
++".egpBrand p{font-size:10.5px;letter-spacing:.18em;color:#55534C;margin-top:2px}"
++".egpKick{position:relative;z-index:1;font-size:10.5px;font-weight:800;letter-spacing:.13em;color:#B97E10;text-align:center;margin:10px 0 8px}"
++".egpCand{position:relative;z-index:1;display:flex;gap:13px;border:2px solid #1d1d1b;border-radius:10px;padding:12px 13px;margin-bottom:14px}"
++".egpPh{width:74px;height:88px;flex:none;border:1.6px solid #999;border-radius:7px;background:linear-gradient(160deg,#DCE5F5,#F3E9C8);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#41527A;overflow:hidden;position:relative}"
++".egpPh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}"
++".egpPh .av{width:44px;height:44px;border-radius:50%;background:#16295C;color:#E9C46A;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;border:2.5px solid #C9A227}"
++".egpPh span{font-size:9.5px;font-weight:700;margin-top:5px;letter-spacing:.08em}"
++".egpDet{flex:1;font-size:13px;min-width:0}"
++".egpDet .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #CFC9B8;padding:3.5px 0}"
++".egpDet .row:last-child{border-bottom:0}"
++".egpDet .lb{color:#6E6A5E;font-weight:600;flex:none}"
++".egpDet .vl{font-weight:800;text-align:right;word-break:break-word}"
++".egpRes{display:none;position:relative;z-index:1;border:2px solid #0B7A43;background:#EAFBF3;border-radius:12px;padding:13px 14px;margin-bottom:14px;text-align:center}"
++".egpRes .sc{font-size:22px;font-weight:800;color:#0B5136}"
++".egpRes .ln{font-size:13px;color:#33503F;margin-top:3px;line-height:1.55}"
++".egpRes .row2{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}"
++".egpRes button{border-radius:11px;padding:10px 16px;font-size:13px;font-weight:800;cursor:pointer}"
++".egpRes .pr{background:#16295C;color:#fff;border:0}"
++".egpRes .cl{background:#fff;border:1.5px solid #9FB2D8;color:#1B2A4A}"
++".egpQ{position:relative;z-index:1;margin-bottom:14px}"
++".egpQ .t{font-size:14.5px;line-height:1.5}"
++".egpQ .t b{margin-right:5px}"
++".egpOs{display:flex;flex-wrap:wrap;gap:5px 16px;margin:6px 0 0 2px}"
++".egpOpt{font-size:13.5px;color:#33322E;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:3px 4px;border-radius:8px}"
++".egpOpt .bb{display:inline-flex;width:19px;height:19px;border:1.7px solid #444;border-radius:50%;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none}"
++".egpOpt.sel{font-weight:800}"
++".egpOpt.sel .bb{background:#1d1d1b;color:#FFFDF6}"
++".egpOpt.good{color:#0B7A43;font-weight:800}"
++".egpOpt.good .bb{background:#0B7A43;border-color:#0B7A43;color:#fff}"
++".egpOpt.bad{color:#C02727;font-weight:800}"
++".egpOpt.bad .bb{background:#C02727;border-color:#C02727;color:#fff}"
++"#egPaper.done .egpOpt{cursor:default}"
++".egpFoot{position:relative;z-index:1;border-top:1px solid #999;padding-top:9px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:#55534C;gap:10px;flex-wrap:wrap}"
++".egpFoot .sb2{background:linear-gradient(135deg,#0B1530,#16295C);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:800;cursor:pointer}"
++".egpLeft{width:126px;flex:none;display:flex;flex-direction:column;align-items:center}"
++".egpSt1{width:98px;height:98px;margin-top:10px;transform:rotate(-11deg);opacity:.92;mix-blend-mode:multiply;pointer-events:none}"
++".egpSheet>*{position:relative;z-index:1}"
++".egpSheet>.egpWm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:300px;opacity:.07;z-index:0;pointer-events:none}"
++"#egsList{position:relative;z-index:1}"
++"#egStudy>.egsWm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:290px;height:290px;opacity:.055;z-index:0;pointer-events:none}"
++"@media print{body>*{display:none!important}body>#egPaper{display:block!important;position:static!important;overflow:visible!important;background:#fff}.egpBar{display:none!important}.egpSheet{box-shadow:none!important;margin:0!important;max-width:none!important}}";
+    document.head.appendChild(_st)}
+    function logoSvg(cls){
+      return '<svg class="'+cls+'" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#16295C"/><circle cx="50" cy="50" r="46" fill="none" stroke="#C9A227" stroke-width="3"/><circle cx="50" cy="50" r="39.5" fill="none" stroke="#C9A227" stroke-width="1.1"/><text x="50" y="48" text-anchor="middle" font-size="21" font-weight="900" fill="#E9C46A">E23</text><text x="50" y="62" text-anchor="middle" font-size="8" font-weight="800" fill="#FFFFFF" letter-spacing="1.6">ENGRGROUP</text><path d="M33 71 Q50 63 67 71" stroke="#E9C46A" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    }
+    function trialSvg(){
+      return '<svg class="egpSt1" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="none" stroke="#B97E10" stroke-width="3.4"/><circle cx="60" cy="60" r="47" fill="none" stroke="#B97E10" stroke-width="1.4"/><circle cx="60" cy="60" r="33" fill="none" stroke="#B97E10" stroke-width="1.4"/><defs><path id="egtpTrial" d="M60,20 a40,40 0 1,1 -0.1,0"/></defs><text font-size="10.2" font-weight="800" fill="#B97E10" letter-spacing="2.2"><textPath href="#egtpTrial">ENGRGROUP23 \u2605 FREE \u2605 ENGRGROUP23 \u2605 FREE \u2605</textPath></text><text x="60" y="58" text-anchor="middle" font-size="15.5" font-weight="900" fill="#B97E10" letter-spacing="1.5">TRIAL</text><text x="60" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#B97E10" letter-spacing="1.6">FREE USE</text></svg>';
+    }
+    function stampSvg(cls){return '<svg class="'+cls+'" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="none" stroke="#0B7A43" stroke-width="3.4"/><circle cx="60" cy="60" r="47" fill="none" stroke="#0B7A43" stroke-width="1.4"/><circle cx="60" cy="60" r="33" fill="none" stroke="#0B7A43" stroke-width="1.4"/><defs><path id="egtp'+cls+'" d="M60,20 a40,40 0 1,1 -0.1,0"/></defs><text font-size="10.2" font-weight="800" fill="#0B7A43" letter-spacing="2.2"><textPath href="#egtp'+cls+'">ENGRGROUP23 \u2605 OFFICIAL \u2605 ENGRGROUP23 \u2605</textPath></text><text x="60" y="57" text-anchor="middle" font-size="16.5" font-weight="900" fill="#0B7A43">\u2713</text><text x="60" y="74" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0B7A43" letter-spacing="1">VERIFIED</text></svg>'}
+    /* ---------- STUDY MODE ---------- */
+    var ST={qs:[],shown:0,obs:null,set:{ans:true,det:true,ex:true,fs:0,night:false}};
+    try{var _sv=JSON.parse(localStorage.getItem("eg23study")||"null");if(_sv&&typeof _sv==="object")ST.set={ans:_sv.ans!==false,det:_sv.det!==false,ex:_sv.ex!==false,fs:Math.min(2,Math.max(0,+_sv.fs||0)),night:!!_sv.night}}catch(e){}
+    function stSave(){try{localStorage.setItem("eg23study",JSON.stringify(ST.set))}catch(e){}}
+    function stDet(q){if(!q.exp)return "";var d=q.exp,ex="",m=/example\s*:/i.exec(d);if(m){ex=d.slice(m.index+m[0].length).trim();d=d.slice(0,m.index).trim()}var h="";if(d)h+='<div class="egsDet">\u{1F4A1} <b>Detail:</b> '+escH(d)+"</div>";if(ex)h+='<div class="egsEx">\u{1F4CC} <b>Example:</b> '+escH(ex)+"</div>";return h}
+    function stCard(q,n){var os=q.opts.map(function(o,j){return '<div class="egsOpt'+(j===q.ans?" right":"")+'"><b>'+(L4[j]||(j+1))+"</b>"+escH(o)+(j===q.ans?' <span>\u2713</span>':"")+"</div>"}).join("");return '<div class="egsCard"><div class="egsTag">Q.'+n+(q.ch?" \u00B7 "+escH(String(q.ch).toUpperCase()):"")+'</div><div class="egsQ">'+escH(q.text)+"</div>"+os+'<div class="egsAns">\u2713 Answer: '+(L4[q.ans]||(q.ans+1))+" \u2014 "+escH(q.opts[q.ans])+"</div>"+stDet(q)+"</div>"}
+    function stMore(){var sent=document.getElementById("egsSent");if(!sent)return;var end=Math.min(ST.shown+50,ST.qs.length),h="";for(var k=ST.shown;k<end;k++)h+=stCard(ST.qs[k],k+1);sent.insertAdjacentHTML("beforebegin",h);ST.shown=end;var c=document.getElementById("egsCnt");if(c)c.textContent="Showing "+ST.shown+" of "+ST.qs.length+" MCQs";sent.textContent=ST.shown>=ST.qs.length?"\u2014 End \u00B7 sare "+ST.qs.length+" MCQs \u2014":"Loading more\u2026"}
+    function stApply(){var ov=document.getElementById("egStudy");if(!ov)return;ov.classList.toggle("hideAns",!ST.set.ans);ov.classList.toggle("hideDet",!ST.set.det);ov.classList.toggle("hideEx",!ST.set.ex);ov.classList.toggle("night",ST.set.night);var w=document.getElementById("egsList");if(w)w.style.fontSize=[15,16.5,18][ST.set.fs]+"px";ov.querySelectorAll(".egsTog").forEach(function(b){var k=b.getAttribute("data-k");b.classList.toggle("on",k==="fs"?ST.set.fs>0:!!ST.set[k])})}
+    window.__studyGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i))return;var qs=qsOfIdx(i);if(!qs.length){alert("Is subject me abhi apne MCQs nahi hain \u2014 Study Mode ke liye MCQs hona zaroori hain. AI Practice se practice kar sakte hain.");return}
+      if(window.__useGate&&!window.__useGate("studyMode","Study Mode"))return;closeModes();ST.qs=qs;ST.shown=0;
+      var ov=document.createElement("div");ov.id="egStudy";
+      ov.innerHTML=logoSvg("egsWm")+'<div class="egsHead"><div class="egsKick">\u{1F4D6} STUDY MODE</div><button type="button" class="egsX" id="egsX">\u2715</button><div class="egsTitle">'+escH(sb.name)+'</div><div class="egsSub">'+escH(fieldOf(i))+" \u00B7 "+qs.length+" MCQs \u00B7 sare jawab lage hue \u2014 scroll karke parhein</div>"
+      +'<div class="egsTogs"><button type="button" class="egsTog" data-k="ans">\u2713 Answers</button><button type="button" class="egsTog" data-k="det">\u{1F4A1} Details</button><button type="button" class="egsTog" data-k="ex">\u{1F4CC} Examples</button><button type="button" class="egsTog" data-k="fs">Aa Font +</button><button type="button" class="egsTog" data-k="night">\u{1F319} Night</button></div></div>'
+      +'<div class="egsWrap"><div id="egsList"></div><div class="egsSent" id="egsSent">Loading\u2026</div><div class="egsCnt" id="egsCnt"></div></div>';
+      document.body.appendChild(ov);document.body.style.overflow="hidden";
+      document.getElementById("egsX").addEventListener("click",closeModes);
+      document.getElementById("egsSent").addEventListener("click",stMore);
+      ov.querySelectorAll(".egsTog").forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-k");if(k==="fs")ST.set.fs=(ST.set.fs+1)%3;else ST.set[k]=!ST.set[k];stSave();stApply()})});
+      document.getElementById("egsList").addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest(".egsAns"):null;if(a&&a.parentNode)a.parentNode.classList.toggle("peek")});
+      stApply();stMore();
+      if(window.IntersectionObserver){ST.obs=new IntersectionObserver(function(en){if(en[0]&&en[0].isIntersecting&&ST.shown<ST.qs.length)stMore()},{root:ov,rootMargin:"600px"});ST.obs.observe(document.getElementById("egsSent"));window.__egStudyObs=ST.obs}
+    };
+    /* ---------- PAPER MODE ---------- */
+    var PP={qs:[],ans:{},sub:false,left:0,t0:0};
+    function ppFmt(s){s=Math.max(0,s);var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
+    function ppCount(){var c=0;for(var k in PP.ans)c++;return c}
+    function ppPaint(qi){var box=document.querySelector('#egPaper .egpQ[data-i="'+qi+'"]');if(!box)return;box.querySelectorAll(".egpOpt").forEach(function(o,j){o.classList.toggle("sel",PP.ans[qi]===j)})}
+    function ppBar(){var c=document.getElementById("egpCnt");if(c)c.textContent="Answered "+ppCount()+" / "+PP.qs.length;var f=document.getElementById("egpFootC");if(f)f.textContent="Answered "+ppCount()+" / "+PP.qs.length}
+    function ppSubmit(auto){if(PP.sub)return;var un=PP.qs.length-ppCount();if(!auto&&un>0&&!confirm(un+" sawal khaali hain. Phir bhi paper submit kar dein?"))return;PP.sub=true;if(window.__egPaperT){clearInterval(window.__egPaperT);window.__egPaperT=null}
+      var cor=0,wr=0;PP.qs.forEach(function(q,qi){if(PP.ans[qi]==null)return;if(PP.ans[qi]===q.ans)cor++;else wr++});
+      var net=cor-wr*0.25,total=PP.qs.length,pct=total?Math.round(cor/total*100):0,used=Math.round((Date.now()-PP.t0)/1000);
+      document.querySelectorAll("#egPaper .egpQ").forEach(function(box,qi){var q=PP.qs[qi];box.querySelectorAll(".egpOpt").forEach(function(o,j){o.classList.remove("sel");if(j===q.ans)o.classList.add("good");else if(PP.ans[qi]===j)o.classList.add("bad")})});
+      var ov=document.getElementById("egPaper");if(ov)ov.classList.add("done");
+      var res=document.getElementById("egpRes");if(!res)return;res.style.display="block";
+      res.innerHTML='<div class="sc">'+(net%1?net.toFixed(2):net)+" / "+total+" \u00B7 "+pct+'%</div><div class="ln">'+(auto?"\u23F0 Time khatam \u2014 paper khud submit ho gaya.<br>":"")+"Sahi: <b>"+cor+"</b> \u00B7 Ghalat: <b>"+wr+"</b> (\u22120.25 each) \u00B7 Khaali: <b>"+(total-cor-wr)+"</b> \u00B7 Waqt: <b>"+ppFmt(used)+"</b><br>Neeche poora paper sahi jawabon ke sath check kar lein.</div>"
+      +'<div class="row2"><button type="button" class="pr" id="egpPrint">\u{1F4C4} Print / PDF</button><button type="button" class="cl" id="egpClose2">Close</button></div>';
+      document.getElementById("egpPrint").addEventListener("click",function(){window.print()});
+      document.getElementById("egpClose2").addEventListener("click",closeModes);
+      var s1=document.getElementById("egpSub");if(s1)s1.style.display="none";var s2=document.getElementById("egpSub2");if(s2)s2.style.display="none";
+      if(ov)ov.scrollTo(0,0);
+    }
+    window.__paperGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i))return;var qs=qsOfIdx(i);if(!qs.length){alert("Is subject me abhi apne MCQs nahi hain \u2014 Paper Mode ke liye MCQs hona zaroori hain.");return}
+      if(window.__useGate&&!window.__useGate("paperMode","Paper Mode"))return;closeModes();
+      PP={qs:qs,ans:{},sub:false,left:qs.length*60,t0:Date.now()};
+      var info={name:"Student",id:"",phone:"",photo:"",verified:false};try{if(window.__studentInfo)info=window.__studentInfo()}catch(e){}
+      var nm=info.name||"Student",ini=nm.split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase()||"S";
+      var photo=info.photo?'<img src="'+escH(info.photo)+'" alt="" onerror="this.remove()">':"";
+      var rows=[["Name",escH(nm)],["Student ID",escH(info.id||"\u2014")],["Phone",escH(info.phone||"\u2014")],["Field",escH(fieldOf(i))],["Subject",escH(sb.name)],["Total MCQs",qs.length+" \u00B7 Time "+qs.length+" min \u00B7 Marks "+qs.length]];
+      var cand=rows.map(function(r){return '<div class="row"><span class="lb">'+r[0]+'</span><span class="vl">'+r[1]+"</span></div>"}).join("");
+      var stampHtml=info.verified?stampSvg("egpSt1"):((window.__vipLocked&&window.__vipLocked("paperMode"))?trialSvg():"");
+      var qh=qs.map(function(q,qi){var os=q.opts.map(function(o,j){return '<span class="egpOpt" data-j="'+j+'"><span class="bb">'+(L4[j]||(j+1))+"</span>"+escH(o)+"</span>"}).join("");return '<div class="egpQ" data-i="'+qi+'"><div class="t"><b>Q.'+(qi+1)+"</b>"+escH(q.text)+'</div><div class="egpOs">'+os+"</div></div>"}).join("");
+      var ov=document.createElement("div");ov.id="egPaper";
+      ov.innerHTML='<div class="egpBar"><span class="tm" id="egpTm">\u23F1 '+ppFmt(PP.left)+'</span><span class="ct" id="egpCnt">Answered 0 / '+qs.length+'</span><button type="button" class="sb" id="egpSub">Submit Paper</button><button type="button" class="xb" id="egpX">\u2715</button></div>'
+      +'<div class="egpSheet">'+logoSvg("egpWm")+'<div class="egpBrand"><div class="lg">Engrgroup<i>23</i></div><p>PAST PAPERS &amp; SOLVED MCQS</p></div><div class="egpKick">\u{1F4C4} PAPER MODE \u00B7 NEGATIVE MARKING \u22120.25</div>'
+      +'<div class="egpCand"><div class="egpLeft"><div class="egpPh"><div class="av">'+escH(ini)+'</div><span>PHOTO</span>'+photo+'</div>'+stampHtml+'</div><div class="egpDet">'+cand+"</div></div>"
+      +'<div class="egpRes" id="egpRes"></div>'
+      +qh
+      +'<div class="egpFoot"><span id="egpFootC">Answered 0 / '+qs.length+'</span><button type="button" class="sb2" id="egpSub2">Submit Paper \u279C</button></div></div>';
+      document.body.appendChild(ov);document.body.style.overflow="hidden";
+      document.getElementById("egpX").addEventListener("click",function(){if(!PP.sub&&ppCount()&&!confirm("Paper band kar dein? Jawab save nahi honge."))return;closeModes()});
+      document.getElementById("egpSub").addEventListener("click",function(){ppSubmit(false)});
+      document.getElementById("egpSub2").addEventListener("click",function(){ppSubmit(false)});
+      ov.querySelector(".egpSheet").addEventListener("click",function(ev){var o=ev.target&&ev.target.closest?ev.target.closest(".egpOpt"):null;if(!o||PP.sub)return;var qbox=o.parentNode&&o.parentNode.parentNode;if(!qbox)return;var qi=+qbox.getAttribute("data-i"),j=+o.getAttribute("data-j");if(PP.ans[qi]===j)delete PP.ans[qi];else PP.ans[qi]=j;ppPaint(qi);ppBar()});
+      window.__egPaperT=setInterval(function(){PP.left--;var t=document.getElementById("egpTm");if(t)t.textContent="\u23F1 "+ppFmt(PP.left);if(PP.left<=0)ppSubmit(true)},1000);
+    };
+    window.__studyGoName=function(nm){var i=findIdxByName(nm);if(i>=0)window.__studyGo(i);else alert("Subject nahi mila.")};
+    window.__paperGoName=function(nm){var i=findIdxByName(nm);if(i>=0)window.__paperGo(i);else alert("Subject nahi mila.")};
+    /* ACCA/CA centre cards par Study/Paper buttons (Real Exam wale pattern par) */
+    function accEnh(){var c=document.getElementById("accaCaCentre");if(!c)return;c.querySelectorAll(".acc-card").forEach(function(card){if(card.querySelector(".acc-study-btn"))return;var main=card.querySelector(".acc-btn");if(!main)return;var nm=main.getAttribute("data-name")||"";var anchor=card.querySelector(".acc-exam-btn")||main;
+      var b1=document.createElement("button");b1.type="button";b1.className="acc-study-btn";b1.textContent="\u{1F4D6} Study Mode";b1.addEventListener("click",function(){window.__studyGoName(nm)});
+      var b2=document.createElement("button");b2.type="button";b2.className="acc-paper-btn";b2.textContent="\u{1F4C4} Paper Mode";b2.addEventListener("click",function(){window.__paperGoName(nm)});
+      anchor.parentNode.insertBefore(b1,anchor.nextSibling);anchor.parentNode.insertBefore(b2,b1.nextSibling)})}
+    function accWatch(){var c=document.getElementById("accaCaCentre");if(!c){setTimeout(accWatch,700);return}accEnh();new MutationObserver(function(){accEnh()}).observe(c,{childList:true,subtree:true})}
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",accWatch);else accWatch();
+  })();
+
   /* admin adds a course: a folder + a subject with the same name, then AI writes chapters and MCQs */
   function addCourse(name,noAi){
     var t=name||prompt("Name of the new course (e.g. ACCA, Electrical, Mechanical, General Knowledge):","");
@@ -4380,6 +4573,10 @@ window.__vipStale=vipStale;
    Test chal raha ho to parcha NAHI ata (session kharab na ho) — test ke baad lagta hai. */
 let _netBlk=null;
 function netBlockShow(){
+  /* BUILD 63 (owner order 2026-11-29): verification sirf background me chalegi —
+     parcha kabhi nazar nahi ayega; website/app click karte hi khulti hai.
+     Background check, stamp sync aur premium ka khamosh lock (vipMember) chalte rehte hain. */
+  return;
   if(_netBlk||IS_OWNER||IS_ADMIN)return;
   const dl=el("div");dl.id="netblk";dl.style.cssText="position:fixed;inset:0;z-index:100005;background:#0A1730;display:flex;align-items:center;justify-content:center;padding:22px";
   const bx=el("div");bx.style.cssText="text-align:center;color:#fff;max-width:340px";
@@ -4411,11 +4608,11 @@ setTimeout(netCheckTick,20000);
 setInterval(netCheckTick,5*60*1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)netCheckTick()});
 window.addEventListener("online",function(){netProbe().then(function(ok){if(ok)netBlockHide()})});
-let VIP={on:false,courses:[],subjects:[],emails:[],exp:{},pdfMcq:false,fullMcq:false,aiTutor:false,aiUrdu:false,aiHint:false,aiAsk:false,netOn:true,netHrs:5};
-try{const _vc=JSON.parse(localStorage.getItem("eg23vip")||"null");if(_vc&&typeof _vc==="object")VIP={on:!!_vc.on,courses:Array.isArray(_vc.courses)?_vc.courses:[],subjects:Array.isArray(_vc.subjects)?_vc.subjects:[],emails:Array.isArray(_vc.emails)?_vc.emails:[],pdfMcq:!!_vc.pdfMcq,fullMcq:!!_vc.fullMcq,aiTutor:!!_vc.aiTutor,aiUrdu:!!_vc.aiUrdu,aiHint:!!_vc.aiHint,aiAsk:("aiAsk" in _vc)?!!_vc.aiAsk:!!_vc.aiTutor,netOn:_vc.netOn!==false,netHrs:(typeof _vc.netHrs==="number"&&_vc.netHrs>0)?_vc.netHrs:5,exp:vipExpParse(_vc.exp)}}catch(_){}
+let VIP={on:false,courses:[],subjects:[],emails:[],exp:{},pdfMcq:false,fullMcq:false,aiTutor:false,aiUrdu:false,aiHint:false,aiAsk:false,paperMode:false,studyMode:false,newTemplate:false,netOn:true,netHrs:5};
+try{const _vc=JSON.parse(localStorage.getItem("eg23vip")||"null");if(_vc&&typeof _vc==="object")VIP={on:!!_vc.on,courses:Array.isArray(_vc.courses)?_vc.courses:[],subjects:Array.isArray(_vc.subjects)?_vc.subjects:[],emails:Array.isArray(_vc.emails)?_vc.emails:[],pdfMcq:!!_vc.pdfMcq,fullMcq:!!_vc.fullMcq,aiTutor:!!_vc.aiTutor,aiUrdu:!!_vc.aiUrdu,aiHint:!!_vc.aiHint,aiAsk:("aiAsk" in _vc)?!!_vc.aiAsk:!!_vc.aiTutor,paperMode:!!_vc.paperMode,studyMode:!!_vc.studyMode,newTemplate:!!_vc.newTemplate,netOn:_vc.netOn!==false,netHrs:(typeof _vc.netHrs==="number"&&_vc.netHrs>0)?_vc.netHrs:5,exp:vipExpParse(_vc.exp)}}catch(_){}
 function vipApply(x){
   if(!x||typeof x!=="object")return;
-  VIP={on:!!x.on,courses:Array.isArray(x.courses)?x.courses:[],subjects:Array.isArray(x.subjects)?x.subjects:[],emails:(Array.isArray(x.emails)?x.emails:[]).map(function(e){return String(e).toLowerCase()}),pdfMcq:!!x.pdfMcq,fullMcq:!!x.fullMcq,aiTutor:!!x.aiTutor,aiUrdu:!!x.aiUrdu,aiHint:!!x.aiHint,aiAsk:("aiAsk" in x)?!!x.aiAsk:!!x.aiTutor,netOn:x.netOn!==false,netHrs:(typeof x.netHrs==="number"&&x.netHrs>0)?x.netHrs:5,exp:vipExpParse(x.exp)};
+  VIP={on:!!x.on,courses:Array.isArray(x.courses)?x.courses:[],subjects:Array.isArray(x.subjects)?x.subjects:[],emails:(Array.isArray(x.emails)?x.emails:[]).map(function(e){return String(e).toLowerCase()}),pdfMcq:!!x.pdfMcq,fullMcq:!!x.fullMcq,aiTutor:!!x.aiTutor,aiUrdu:!!x.aiUrdu,aiHint:!!x.aiHint,aiAsk:("aiAsk" in x)?!!x.aiAsk:!!x.aiTutor,paperMode:!!x.paperMode,studyMode:!!x.studyMode,newTemplate:!!x.newTemplate,netOn:x.netOn!==false,netHrs:(typeof x.netHrs==="number"&&x.netHrs>0)?x.netHrs:5,exp:vipExpParse(x.exp)};
   try{localStorage.setItem("eg23vip",JSON.stringify(VIP))}catch(_){}
   vipSyncStamp();
 }
@@ -4476,6 +4673,28 @@ window.__vipLocked=function(f){
 window.__vipAiGuard=function(f,label){
   if(window.__vipLocked(f)){vipShow(label);return false}
   return true;
+};
+window.__useCount=function(f){
+  if(!window.__vipLocked(f))return true;
+  var k="eg23use_"+f,c=0;try{c=+localStorage.getItem(k)||0}catch(_){}
+  if(c>=3)return false;
+  try{localStorage.setItem(k,String(c+1))}catch(_){}
+  return true;
+};
+window.__useLeft=function(f){
+  if(!window.__vipLocked(f))return 99;
+  var c=0;try{c=+localStorage.getItem("eg23use_"+f)||0}catch(_){}
+  return Math.max(0,3-c);
+};
+window.__useGate=function(f,label){
+  if(!window.__vipLocked(f))return true;
+  if(window.__useCount(f))return true;
+  vipShow(label);return false;
+};
+window.__useDeny=function(f,label){
+  if(!window.__vipLocked(f))return true;
+  if(window.__useLeft(f)>0)return true;
+  vipShow(label);return false;
 };
 window.__vipMarked=function(course,subject){
   const c=String(course||"").toLowerCase(),s=String(subject||"").toLowerCase();
@@ -4908,6 +5127,21 @@ function openVip(){
   askRow.appendChild(askCb);
   const askTx=el("span","","");askTx.innerHTML="<b>\u{1F4AC} Ask AI (MCQs) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can use the Ask AI button inside tests; other students will see the VIP sheet when they tap it.</small>";askRow.appendChild(askTx);
   box.appendChild(askRow);
+  const paperRow=el("label");paperRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
+  const paperCb=document.createElement("input");paperCb.type="checkbox";paperCb.id="vipPaperMode";paperCb.style.cssText="width:20px;height:20px;flex:none";
+  paperRow.appendChild(paperCb);
+  const paperTx=el("span","","");paperTx.innerHTML="<b>\u{1F4C4} Paper Mode \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 3 free uses of Paper Mode; after that only VIP members can open it.</small>";paperRow.appendChild(paperTx);
+  box.appendChild(paperRow);
+  const studyRow=el("label");studyRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
+  const studyCb=document.createElement("input");studyCb.type="checkbox";studyCb.id="vipStudyMode";studyCb.style.cssText="width:20px;height:20px;flex:none";
+  studyRow.appendChild(studyCb);
+  const studyTx=el("span","","");studyTx.innerHTML="<b>\u{1F4D6} Study Mode \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 3 free uses of Study Mode; after that only VIP members can open it.</small>";studyRow.appendChild(studyTx);
+  box.appendChild(studyRow);
+  const newtRow=el("label");newtRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
+  const newtCb=document.createElement("input");newtCb.type="checkbox";newtCb.id="vipNewTemplate";newtCb.style.cssText="width:20px;height:20px;flex:none";
+  newtRow.appendChild(newtCb);
+  const newtTx=el("span","","");newtTx.innerHTML="<b>\u2728 New Template \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 3 free uses of the New Template; after that only VIP members can use it. The Classic template stays free for everyone.</small>";newtRow.appendChild(newtTx);
+  box.appendChild(newtRow);
   const netRow=el("label");netRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF3FF;border:1px solid #7FA8DC;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const netCb=document.createElement("input");netCb.type="checkbox";netCb.id="vipNet";netCb.style.cssText="width:20px;height:20px;flex:none";
   netRow.appendChild(netCb);
@@ -5009,7 +5243,7 @@ function openVip(){
   }
   loadReqs();
   function fillForm(){
-    onCb.checked=!!VIP.on;pdfCb.checked=!!VIP.pdfMcq;fullCb.checked=!!VIP.fullMcq;tutorCb.checked=!!VIP.aiTutor;urduCb.checked=!!VIP.aiUrdu;hintCb.checked=!!VIP.aiHint;askCb.checked=!!VIP.aiAsk;netCb.checked=VIP.netOn!==false;netSel.value=String((typeof VIP.netHrs==="number"&&VIP.netHrs>0)?VIP.netHrs:5);
+    onCb.checked=!!VIP.on;pdfCb.checked=!!VIP.pdfMcq;fullCb.checked=!!VIP.fullMcq;tutorCb.checked=!!VIP.aiTutor;urduCb.checked=!!VIP.aiUrdu;hintCb.checked=!!VIP.aiHint;askCb.checked=!!VIP.aiAsk;paperCb.checked=!!VIP.paperMode;studyCb.checked=!!VIP.studyMode;newtCb.checked=!!VIP.newTemplate;netCb.checked=VIP.netOn!==false;netSel.value=String((typeof VIP.netHrs==="number"&&VIP.netHrs>0)?VIP.netHrs:5);
     box.querySelectorAll(".vipCourse").forEach(function(cb){cb.checked=VIP.courses.indexOf(cb.value)>=0});
     box.querySelectorAll(".vipSubject").forEach(function(cb){cb.checked=VIP.subjects.indexOf(cb.value)>=0});
     emTx.value=(VIP.emails||[]).join("\n");
@@ -5022,7 +5256,7 @@ function openVip(){
   sv.onclick=async()=>{
     sv.disabled=true;st.textContent="Saving\u2026";
     const data={
-      on:onCb.checked,pdfMcq:pdfCb.checked,fullMcq:fullCb.checked,aiTutor:tutorCb.checked,aiUrdu:urduCb.checked,aiHint:hintCb.checked,aiAsk:askCb.checked,netOn:netCb.checked,netHrs:parseInt(netSel.value,10)||5,
+      on:onCb.checked,pdfMcq:pdfCb.checked,fullMcq:fullCb.checked,aiTutor:tutorCb.checked,aiUrdu:urduCb.checked,aiHint:hintCb.checked,aiAsk:askCb.checked,paperMode:paperCb.checked,studyMode:studyCb.checked,newTemplate:newtCb.checked,netOn:netCb.checked,netHrs:parseInt(netSel.value,10)||5,
       courses:Array.from(box.querySelectorAll(".vipCourse:checked")).map(function(cb){return cb.value}),
       subjects:Array.from(box.querySelectorAll(".vipSubject:checked")).map(function(cb){return cb.value}),
       emails:emTx.value.split(/[\s,;]+/).map(function(e){return e.trim().toLowerCase()}).filter(function(e){return e.indexOf("@")>0}),
@@ -10744,6 +10978,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #accaCaCentre .acc-exam-btn{border:2px solid #2A0A39;background:#fff;color:#2A0A39;border-radius:999px;padding:14px 22px;font:800 16.5px Montserrat,system-ui,sans-serif;cursor:pointer;box-shadow:5px 5px 0 #2A0A39;transition:transform .15s,box-shadow .15s;white-space:nowrap}
 #accaCaCentre .acc-exam-btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #2A0A39;background:#31E08E}
 #accaCaCentre .acc-exam-btn:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #2A0A39}
+#accaCaCentre .acc-study-btn{border:2px solid #0B7C7B;background:#E6FBF7;color:#0B5C5B;border-radius:999px;padding:14px 22px;font:800 16.5px Montserrat,system-ui,sans-serif;cursor:pointer;box-shadow:5px 5px 0 #0B7C7B;white-space:nowrap}
+#accaCaCentre .acc-paper-btn{border:2px solid #B97E10;background:#FFF8E6;color:#7A5A06;border-radius:999px;padding:14px 22px;font:800 16.5px Montserrat,system-ui,sans-serif;cursor:pointer;box-shadow:5px 5px 0 #B97E10;white-space:nowrap}
+@media(max-width:640px){#accaCaCentre .acc-study-btn,#accaCaCentre .acc-paper-btn{width:100%}}
 #rexOverlay{--plum:#2A0A39;--pink:#FFDEED;--lilac:#E3D5FF;--yellow:#FECB2E;--mint:#31E08E;--red:#E23A3A;position:fixed;inset:0;z-index:999999;background:var(--pink);color:var(--plum);overflow:auto;font-family:Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px 14px 40px;box-sizing:border-box}
 #rexOverlay *{box-sizing:border-box}
 #rexOverlay .rex-wrap{max-width:860px;margin:0 auto}
@@ -11561,12 +11798,14 @@ body.acNewMode #homeCards .ycard:not(.add){display:none!important}
     var bar=document.createElement("div");bar.className="acViewBar";
     bar.innerHTML='<button type="button" data-m="new">\u2728 New Template</button><button type="button" data-m="classic">\uD83D\uDCCB Classic</button>';
     bar.querySelectorAll("button").forEach(function(b){
-      b.addEventListener("click",function(){setMode(b.getAttribute("data-m"))});
+      b.addEventListener("click",function(){var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";setMode(mm)});
     });
     c.insertBefore(bar,c.firstChild);
   }
   function apply(){
     var c=centre(),m=getMode(),open=isOpen(c);
+    if(open&&m==="new"&&window.__useLeft){if(window.__useLeft("newTemplate")<=0)m="classic";else if(!apply._ntWas&&window.__useCount)window.__useCount("newTemplate")}
+    apply._ntWas=!!(open&&m==="new");
     if(open)ensureBar(c);
     if(c)c.classList.toggle("acClassic",open&&m==="classic");
     document.body.classList.toggle("acNewMode",open&&m==="new");
@@ -11936,6 +12175,9 @@ body.acNewMode #homeCards .ycard:not(.add){display:none!important}
 #courseCentre .cc2Rex:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #1B2A4A;background:#31E08E}
 #courseCentre .cc2Rex:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #1B2A4A}
 @media(max-width:640px){#courseCentre .cc2Rex,#courseCentre .cc2Full{width:100%}}
+#courseCentre .cc2Study{border:2px solid #0B7C7B;background:#E6FBF7;color:#0B5C5B;border-radius:999px;padding:14px 22px;font:800 16.5px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#courseCentre .cc2Paper{border:2px solid #B97E10;background:#FFF8E6;color:#7A5A06;border-radius:999px;padding:14px 22px;font:800 16.5px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+@media(max-width:640px){#courseCentre .cc2Study,#courseCentre .cc2Paper{width:100%}}
 #courseCentre .cc2Note{font-size:13.5px;opacity:.75;margin:12px 0 0}
 #courseCentre .cc2Tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 #courseCentre .cc2Tab{border:2px solid #1B2A4A;background:#fff;color:#1B2A4A;border-radius:999px;padding:9px 16px;font:800 13.5px system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #1B2A4A}
@@ -11983,7 +12225,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
       +'<div class="cc2List"></div>'
       +'<p class="cc2Note">Tip: Take the exam = practice with unlimited AI MCQs. Real Exam Test = timed test with this subject\'s own MCQs only - no AI, no help.</p></div>';
     sec.querySelectorAll(".acViewBar button").forEach(function(b){
-      b.addEventListener("click",function(){setMode(b.getAttribute("data-m"))});
+      b.addEventListener("click",function(){var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";setMode(mm)});
     });
     listEl=sec.querySelector(".cc2List");titleEl=sec.querySelector("h2");kickEl=sec.querySelector(".cc2Kick");subEl=sec.querySelector(".cc2Sub");
     searchEl=sec.querySelector(".cc2Search");
@@ -12009,6 +12251,8 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
           +'<span class="cc2Pill">'+esc(gt)+'</span><span class="cc2Pill cc2Unlock">\uD83D\uDD13 Unlocked \u00B7 Unlimited</span>'
           +'<button type="button" class="cc2Btn" data-cat="'+esc(g.title)+'" data-idx="'+s.idx+'">Take the exam</button>'
           +'<button type="button" class="cc2Rex" data-nm2="'+esc(s.name)+'">\u23F1 Real Exam Test</button>'
+          +'<button type="button" class="cc2Study" data-idx="'+s.idx+'">\u{1F4D6} Study Mode</button>'
+          +'<button type="button" class="cc2Paper" data-idx="'+s.idx+'">\u{1F4C4} Paper Mode</button>'
           +(((window.__vipMarked&&window.__vipMarked(curCourseName,s.name))||(window.__feat&&window.__feat("fullpdf")))?'<button type="button" class="cc2Full" data-nm3="'+esc(s.name)+'">\u{1F4E5} Full MCQs (PDF)</button>':"")
           +'</div>';
       });
@@ -12020,6 +12264,12 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     });
     listEl.querySelectorAll(".cc2Rex").forEach(function(b){
       b.addEventListener("click",function(){if(window.__openRealExam)window.__openRealExam(b.getAttribute("data-nm2"),curCourseName)});
+    });
+    listEl.querySelectorAll(".cc2Study").forEach(function(b){
+      b.addEventListener("click",function(){if(window.__studyGo)window.__studyGo(b.getAttribute("data-idx"))});
+    });
+    listEl.querySelectorAll(".cc2Paper").forEach(function(b){
+      b.addEventListener("click",function(){if(window.__paperGo)window.__paperGo(b.getAttribute("data-idx"))});
     });
     listEl.querySelectorAll(".cc2Full").forEach(function(b){
       b.addEventListener("click",function(){if(window.__fullMcqGuard&&!window.__fullMcqGuard())return;var nm=b.getAttribute("data-nm3");var mk=window.__vipMarked&&window.__vipMarked(curCourseName,nm);if(mk&&window.__vipGuard&&!window.__vipGuard(curCourseName,nm))return;if(window.__egFullPdf)window.__egFullPdf(nm,curCourseName)});
@@ -12117,6 +12367,8 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     if(apply._vsig!==undefined&&vsig!==apply._vsig&&cache[course])builtFor="";
     apply._vsig=vsig;
     var m=effMode();
+    if(m==="new"&&window.__useLeft){if(window.__useLeft("newTemplate")<=0)m="classic";else if(yvOpen()&&curCourseName&&!apply._ntWas&&window.__useCount)window.__useCount("newTemplate")}
+    apply._ntWas=(m==="new"&&yvOpen()&&!!curCourseName);
     sec.classList.toggle("cc2Classic",m==="classic");
     document.body.classList.toggle("acNewMode2",m==="new");
     sec.querySelectorAll(".acViewBar button").forEach(function(b){
@@ -12188,13 +12440,15 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
       bar.innerHTML='<button type="button" data-m="new">\u2728 New Template</button><button type="button" data-m="classic">\uD83D\uDCCB Classic</button>';
       bar.querySelectorAll("button").forEach(function(b){
         b.addEventListener("click",function(){
-          try{localStorage.setItem("eg23acView",b.getAttribute("data-m"))}catch(e){}
+          var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";
+          try{localStorage.setItem("eg23acView",mm)}catch(e){}
           apply();
         });
       });
       t.insertBefore(bar,t.firstChild);
     }
     var m=mode();
+    if(m==="new"&&window.__useLeft&&window.__useLeft("newTemplate")<=0)m="classic";
     t.classList.toggle("freshTest",m==="new");
     bar.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-m")===m)});
   }
@@ -15206,7 +15460,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=62;window.__EG_BUILD=BUILD;
+  var BUILD=63;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

@@ -1,6 +1,6 @@
 {
- "web": 62,
+ "web": 63,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 62: New Template now shows in every field (incl. General Knowledge & IT) with the correct heading, and Take the exam runs exactly the subject own MCQs - the total no longer grows while solving."
+ "note": "BUILD 63: Two new ways to learn - Study Mode (all MCQs on one scrolling page with answers, details and examples) and Paper Mode (a real exam paper with your name, photo, ID, a verified stamp, timer and negative marking). A light Engrgroup23 logo now sits behind both modes. The app opens instantly - checks now run silently in the background."
 }
