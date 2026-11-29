@@ -2122,11 +2122,12 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function stWire(){var w=document.getElementById("egStudy");if(!w)return;w.querySelectorAll(".egsAiBtn").forEach(function(b){if(b._w)return;b._w=1;b.addEventListener("click",function(){stAiGen(b)})})}
     function stAiGen(b,cb,auto){var i=+b.getAttribute("data-i"),k=b.getAttribute("data-k"),q=ST.qs[i];function done(){if(cb)cb()}if(!q){done();return}
       if(auto&&ST.guard&&ST.guard[k]){done();return}
+      if(auto&&window.__vipLocked&&window.__vipLocked("aiAsk")){ST.guard=ST.guard||{};ST.guard[k]=1;done();return}
       if(window.__vipAiGuard&&!window.__vipAiGuard("aiAsk","Ask AI")){ST.guard=ST.guard||{};ST.guard[k]=1;if(!auto){b.textContent="Premium \u2014 VIP sheet dekhein";setTimeout(function(){if(b.isConnected){b.disabled=false;b.textContent="Dobara try karein"}},600)}done();return}
       if(!window.__aiStart||window.__AI_ON===false){b.textContent="AI abhi available nahi hai";b.disabled=true;done();return}
       b.disabled=true;b.textContent="\u23F3 AI soch raha hai\u2026";
       var LT="ABCD",opts=q.opts.map(function(o,j){return LT[j]+". "+o}).join(" | "),pr=k==="det"?("Explain in 2-3 short lines of simple English why this answer is correct.\nQuestion: "+q.text+"\nOptions: "+opts+"\nCorrect answer: "+LT[q.ans]+". "+q.opts[q.ans]):k==="ex"?("Give ONE short real-life example (1-2 lines, simple English) that illustrates this question's concept.\nQuestion: "+q.text+"\nCorrect answer: "+LT[q.ans]+". "+q.opts[q.ans]):("Explain in simple Urdu script (not Roman) in 2-3 short lines why this answer is correct.\nQuestion: "+q.text+"\nOptions: "+opts+"\nCorrect answer: "+LT[q.ans]+". "+q.opts[q.ans]);
-      window.__aiStart("You are an expert tutor for exam MCQs. Follow the instruction exactly and keep the answer short.","askai").then(function(sx){return sx.send(pr)}).then(function(txt){txt=String(txt||"").trim();if(!txt){b.disabled=false;b.textContent="Dobara try karein";done();return}window.__egDetC[q.text+"|"+k]=txt;b.parentNode.innerHTML=(k==="det"?'\u{1F4A1} <b>Detail:</b> ':k==="ex"?'\u{1F4CC} <b>Example:</b> ':'\u{1F310} <b>Urdu:</b> ')+escH(txt);done()}).catch(function(){b.disabled=false;b.textContent="AI busy hai \u2014 dobara tap karein";done()})}
+      window.__aiStart("You are an expert tutor for exam MCQs. Follow the instruction exactly and keep the answer short.","askai").then(function(sx){return sx.send(pr)}).then(function(txt){txt=String(txt||"").replace(/\n[^\n]*FOLLOW-?UPS?[\s\S]*$/i,"").trim();if(!txt){b.disabled=false;b.textContent="Dobara try karein";done();return}window.__egDetC[q.text+"|"+k]=txt;b.parentNode.innerHTML=(k==="det"?'\u{1F4A1} <b>Detail:</b> ':k==="ex"?'\u{1F4CC} <b>Example:</b> ':'\u{1F310} <b>Urdu:</b> ')+escH(txt);done()}).catch(function(){b.disabled=false;b.textContent="AI busy hai \u2014 dobara tap karein";done()})}
     var stQ=[],stBusy=0;
     function stPump(){while(stBusy<2&&stQ.length){var b=stQ.shift();if(!document.body.contains(b)||b.disabled||b._gen)continue;b._gen=1;stBusy++;stAiGen(b,function(){stBusy--;stPump()},true)}}
     function stQueue(b){if(b._q||b._gen)return;b._q=1;stQ.push(b);stPump()}
@@ -7883,6 +7884,7 @@ window.__gsFolderSave=async function(topic,field,list){
       try{var id="gs_"+(await sha256hex("gs:"+topic.toLowerCase()+":"+aiqKey(m))).slice(0,36);
         await setDoc(doc(db,"ai_pool",id),{question:m.question,question_urdu:"",options:m.options,correct:m.correct,explanation:m.explanation||m.exp||"",subject:subj,by:uid,createdAt:serverTimestamp()});}catch(_){}
     }
+    __gsSnapP=null;
   }catch(_){}
 };
 var __gsSnapP=null;
@@ -15640,7 +15642,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=72;window.__EG_BUILD=BUILD;
+  var BUILD=73;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
