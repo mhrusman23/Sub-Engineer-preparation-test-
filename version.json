@@ -1,6 +1,6 @@
 {
- "web": 61,
+ "web": 62,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 61: Friendly Chat now works offline \u2014 write messages without internet, they save on your phone and send automatically when internet returns. Past chat also opens offline."
+ "note": "BUILD 62: New Template now shows in every field (incl. General Knowledge & IT) with the correct heading, and Take the exam runs exactly the subject own MCQs - the total no longer grows while solving."
 }

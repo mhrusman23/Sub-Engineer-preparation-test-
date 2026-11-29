@@ -1837,10 +1837,10 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       if(i<0)return false;
       var sb=SUB[i],pp=(curYear==="pp");
       var ai=(sb.code==="Subject"||(!pp&&(window.__AIQ_MODE||"all")==="all"));
-      if(ai&&window.__aiPlayBankSub){
-        var own=[];Q.forEach(function(q,qi){if(S[q.sec]&&S[q.sec].sub===i)own.push({text:q.text,opts:(QO[qi]||q.opts).slice(),ans:(QA[qi]!=null?QA[qi]:q.ans)})});
+      var ownN=0;Q.forEach(function(q){if(S[q.sec]&&S[q.sec].sub===i)ownN++});
+      if(ai&&!ownN&&window.__aiPlayBankSub){
         var cs=course||"";try{var _cd=cardOf(curYear);if(_cd)cs=courseOf(_cd)}catch(e){}
-        Promise.resolve(window.__aiPlayBankSub(sb.name,cs,own)).catch(function(){});
+        Promise.resolve(window.__aiPlayBankSub(sb.name,cs,[])).catch(function(){});
         return true;
       }
       start([i]);return true;
@@ -1896,6 +1896,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     }
     return out;
   };
+  window.__curCourseName=function(){try{if(curCourse)return curCourse;if(curYear){var y=cardOf(curYear);if(y)return courseOf(y)}return ""}catch(e){return ""}};
   window.__folderGroups=function(course){
     try{
       var groups=[];
@@ -1913,9 +1914,12 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var yk=yearOf(i),y=cardOf(yk),pp=(yk==="pp");
       if(window.__vipGuard&&!window.__vipGuard(courseOf(y),sb.name))return true;
       var ai=(sb.code==="Subject"||(!pp&&(window.__AIQ_MODE||"all")==="all"));
-      if(ai&&window.__aiPlayBankSub){
-        var own=[];Q.forEach(function(q,qi){if(S[q.sec]&&S[q.sec].sub===i)own.push({text:q.text,opts:(QO[qi]||q.opts).slice(),ans:(QA[qi]!=null?QA[qi]:q.ans)})});
-        Promise.resolve(window.__aiPlayBankSub(sb.name,courseOf(y),own)).catch(function(){});
+      var ownN=0;Q.forEach(function(q){if(S[q.sec]&&S[q.sec].sub===i)ownN++});
+      /* New Template ka asool (2026-11-29): test me utne hi MCQs jitne subject ke
+         apne hain - total solve karte hue barhta nahi. AI player sirf us subject
+         ke liye jiske apne MCQs hi nahi (AI placeholder subjects). */
+      if(ai&&!ownN&&window.__aiPlayBankSub){
+        Promise.resolve(window.__aiPlayBankSub(sb.name,courseOf(y),[])).catch(function(){});
         return true;
       }
       start([i]);return true;
@@ -11965,6 +11969,10 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     var c=m[1].trim();
     return SKIP[c]?"":c;
   }
+  function folderCourseB(){
+    try{var bc=window.__curCourseName?window.__curCourseName():"";if(bc)return SKIP[bc]?"":bc}catch(e){}
+    return folderCourse();
+  }
   var sec=null,listEl=null,titleEl=null,subEl=null,kickEl=null,searchEl=null;
   function ensureSec(){
     if(sec)return sec;
@@ -11994,11 +12002,11 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     groups.forEach(function(g){if(!act&&curFolder&&(g.title===curFolder||g.title.indexOf(curFolder)>=0||curFolder.indexOf(g.title)>=0))act=g});
     if(!act)act=groups[0];if(act)curFolder=act.title;
     if(groups.length>1){html+='<div class="cc2Tabs">';groups.forEach(function(g){html+='<button type="button" class="cc2Tab'+(g===act?" on":"")+'" data-f="'+esc(g.title)+'">'+esc(g.title)+'</button>'});html+='</div>'}
-    if(act){var g=act;
+    if(act){var g=act;var gt=(g.title==="Subjects")?curCourseName:g.title;
       g.subjects.forEach(function(s){
         if(!firstNm)firstNm=s.name;
-        html+='<div class="cc2Card" data-nm="'+esc(s.name.toLowerCase())+'"><div class="cc2Main"><div class="cc2Name">'+esc(s.name)+'</div><div class="cc2Type">'+esc(g.title)+' \u00B7 Solved MCQs'+(s.n?' \u00B7 '+s.n+' Q':'')+'</div></div>'
-          +'<span class="cc2Pill">'+esc(g.title)+'</span><span class="cc2Pill cc2Unlock">\uD83D\uDD13 Unlocked \u00B7 Unlimited</span>'
+        html+='<div class="cc2Card" data-nm="'+esc(s.name.toLowerCase())+'"><div class="cc2Main"><div class="cc2Name">'+esc(s.name)+'</div><div class="cc2Type">'+esc(gt)+' \u00B7 Solved MCQs'+(s.n?' \u00B7 '+s.n+' Q':'')+'</div></div>'
+          +'<span class="cc2Pill">'+esc(gt)+'</span><span class="cc2Pill cc2Unlock">\uD83D\uDD13 Unlocked \u00B7 Unlimited</span>'
           +'<button type="button" class="cc2Btn" data-cat="'+esc(g.title)+'" data-idx="'+s.idx+'">Take the exam</button>'
           +'<button type="button" class="cc2Rex" data-nm2="'+esc(s.name)+'">\u23F1 Real Exam Test</button>'
           +(((window.__vipMarked&&window.__vipMarked(curCourseName,s.name))||(window.__feat&&window.__feat("fullpdf")))?'<button type="button" class="cc2Full" data-nm3="'+esc(s.name)+'">\u{1F4E5} Full MCQs (PDF)</button>':"")
@@ -12093,7 +12101,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     }
   }
   function apply(){
-    var course=folderCourse();
+    var course=folderCourseB();
     var hc=document.getElementById("homeCards");
     if(!course||!hc||!hc.parentNode){
       if(sec)sec.hidden=true;
@@ -12119,6 +12127,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
       if(yvT&&yvOpen()){var tt0=(yvT.textContent||"").trim();if(tt0)curFolder=tt0}
       var dispF="";
       if(curFolder){if(cache[course]){cache[course].forEach(function(g){if(!dispF&&(g.title===curFolder||g.title.indexOf(curFolder)>=0||curFolder.indexOf(g.title)>=0))dispF=g.title})}else dispF=curFolder}
+      if(dispF==="Subjects")dispF="";
       kickEl.textContent="EXAM CENTRE";
       titleEl.textContent=dispF?dispF:course+" Past Papers";
       if(subEl)subEl.textContent=dispF?("Subjects of "+dispF+" \u00B7 "+course+". Pick a subject and take the exam."):("Here you will find all "+course+" subjects with solved MCQs. Pick a subject and take the exam.");
@@ -15197,7 +15206,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=61;window.__EG_BUILD=BUILD;
+  var BUILD=62;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
