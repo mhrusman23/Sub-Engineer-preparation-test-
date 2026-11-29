@@ -1,6 +1,6 @@
 {
- "web": 49,
+ "web": 50,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 49: AI Practice gets a Previous button beside Next; fixed raw code text in the practice chips and the unreadable Finish message; text sweep of the whole site."
+ "note": "BUILD 50: the stray course \"Curveture Of Earth In Geodetic Survey\" is transferred into Civil automatically (it is a Surveying topic) \u2014 it will no longer appear as its own course."
 }

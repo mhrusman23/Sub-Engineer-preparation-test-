@@ -7631,7 +7631,7 @@ function courseCleanup(cur){
   const resolve=t=>{const names=Array.from(new Set(cur.CARDS.map(cname)));const alt={"it":"information technology","general knowledge":"gk"};
     return names.find(n=>lc(n)===lc(t))||names.find(n=>lc(n).replace(/\s+engineering$/,"")===lc(t))||names.find(n=>lc(n)===(alt[lc(t)]||"\u0000"))||t};
   let changes=0;
-  const TOPIC_COURSE={bricks:"Civil",brick:"Civil",stones:"Civil",stone:"Civil",timber:"Civil",paints:"Civil","building materials":"Civil","heat transfer":"Mechanical","heat transfer through air":"Mechanical"};
+  const TOPIC_COURSE={bricks:"Civil",brick:"Civil",stones:"Civil",stone:"Civil",timber:"Civil",paints:"Civil","building materials":"Civil","heat transfer":"Mechanical","heat transfer through air":"Mechanical","curveture of earth in geodetic survey":"Civil","curvature of earth in geodetic survey":"Civil","curveture of earth":"Civil","curvature of earth":"Civil","geodetic survey":"Civil"};
   const targetOf=cn=>{
     const d=map[lc(cn)]||map[strip(cn)];if(d)return d;
     if(TOPIC_COURSE[lc(cn)])return TOPIC_COURSE[lc(cn)];
@@ -14914,7 +14914,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=49;window.__EG_BUILD=BUILD;
+  var BUILD=50;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
