@@ -1,6 +1,6 @@
 {
- "web": 57,
+ "web": 58,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 57: Internet security check for ALL users (plain internet-error screen after the offline limit; reason hidden) + App Check support (site key in Website Settings)."
+ "note": "BUILD 58: App Check now uses reCAPTCHA Enterprise (Fraud Defense) provider to match the key created in the new Google Cloud flow."
 }

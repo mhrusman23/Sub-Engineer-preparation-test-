@@ -3898,7 +3898,7 @@ if(a.html){var k=adKey(a),tr=!!trusted[k];var f=document.createElement("iframe")
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,setPersistence,browserSessionPersistence,browserLocalPersistence,signInAnonymously,onAuthStateChanged,signOut,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,RecaptchaVerifier,signInWithPhoneNumber,reload} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {initializeFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,addDoc,collection,query,where,orderBy,limit,startAfter,writeBatch,serverTimestamp,Timestamp,onSnapshot,increment} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
-import {initializeAppCheck,ReCaptchaV3Provider} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app-check.js";
+import {initializeAppCheck,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app-check.js";
 
 const CFG=window.APP_CONFIG||{};
 const $=id=>document.getElementById(id);
@@ -3912,12 +3912,12 @@ if(!CFG.firebase||!CFG.firebase.apiKey||/PASTE/.test(CFG.firebase.apiKey)){
 const app=initializeApp(CFG.firebase),auth=getAuth(app),db=initializeFirestore(app,{experimentalForceLongPolling:true});
 /* BUILD 57 · App Check: sirf asal website/app hi database se data le sakti hai — bahar ke
    script / AI scraper / hacker ko MCQ bank file nahi milti. Site key owner Website Settings
-   me lagata hai (Firebase Console > App Check > reCAPTCHA v3). Key na ho to band rehta hai;
+   me lagata hai (Firebase Console > App Check > Fraud Defense / reCAPTCHA Enterprise). Key na ho to band rehta hai;
    key lagte hi monitor mode me chal parta hai (enforce owner Console se karega). */
 let __acDone=false;
 function acInit(key){
   if(__acDone||!key)return;
-  try{initializeAppCheck(app,{provider:new ReCaptchaV3Provider(key),isTokenAutoRefreshEnabled:true});__acDone=true}catch(_){}
+  try{initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(key),isTokenAutoRefreshEnabled:true});__acDone=true}catch(_){}
 }
 try{acInit(String(localStorage.getItem("eg23ackey")||""))}catch(_){}
 const ADMINS=(CFG.admins||[]).map(e=>String(e).toLowerCase());
@@ -5157,7 +5157,7 @@ function buildWebset(){
   const hubCb=el("input");hubCb.type="checkbox";hubCb.id="wsHubAuto";hubCb.checked=true;
   hubRow.append(hubCb,el("span","","\u{1F5C2}\uFE0F Auto Papers Hub \u2014 ON: whenever you log in or Publish the bank, the website saves the fresh subjects list by itself and the Papers Hub page updates on its own (new subjects appear with a NEW badge). OFF: the hub keeps its saved list."));
   box.appendChild(hubRow);
-  box.appendChild(el("div","label","\u{1F6E1}\uFE0F App Check site key \u2014 website security: sirf asal website/app hi MCQs ki data file le sakegi, bahar ke AI scraper / hacker nahi. Key Firebase Console \u2192 App Check \u2192 Web app \u2192 reCAPTCHA v3 se milti hai. Khali = band:"));
+  box.appendChild(el("div","label","\u{1F6E1}\uFE0F App Check site key \u2014 website security: sirf asal website/app hi MCQs ki data file le sakegi, bahar ke AI scraper / hacker nahi. Key Firebase Console \u2192 App Check \u2192 Fraud Defense (reCAPTCHA Enterprise) wali site key hai. Khali = band:"));
   const wack=el("input");wack.id="wsAcKey";wack.placeholder="Paste the reCAPTCHA v3 site key here";wack.style.cssText="width:100%";box.appendChild(wack);
   sec("💬 WhatsApp");
   box.appendChild(el("div","label","WhatsApp numbers - the file credits show a WhatsApp icon instead of the number (tap the icon to open a chat):"));
@@ -15111,7 +15111,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=57;window.__EG_BUILD=BUILD;
+  var BUILD=58;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
