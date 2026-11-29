@@ -2652,7 +2652,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     /* NOTE: AIC yahan istemal NAHI ho sakta — wo __playAi wali andar ki function ka local
        variable hai, is scope me us ka naam lene se error ata tha aur focus chalta hi nahi tha.
        Sirf tmp-subject wala check rakha hai (TMP/Q/S/SUB sab is scope me hain). */
-    if(!(TMP&&TMP.ai)||!order.length)return false;
+    if(!(TMP&&TMP.ai&&TMP.focus)||!order.length)return false;
     var q=Q[order[pos]];if(!q)return false;
     var s=S[q.sec];return !!(s&&SUB[s.sub]&&SUB[s.sub].tmp);
   }
@@ -3613,7 +3613,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       try{
         tmpClean();
         var nm=String(title||"Practice MCQs").slice(0,60);
-        TMP={q:Q.length,s:S.length,sub:SUB.length,ai:1};
+        TMP={q:Q.length,s:S.length,sub:SUB.length,ai:1,focus:window.__aiFocusNext?1:0};window.__aiFocusNext=false;
         var si=SUB.length;
         SUB.push({name:nm,short:nm,code:"MCQ",spq:60,time:60,cat:"__tmp",tmp:true,crs:String(course||"").trim()});
         AIC=S.length;
@@ -7406,7 +7406,7 @@ function aiqStart(){
   window.__aiqDone=t=>{aiqDone(t);const add=aiqTake(3);if(add.length&&window.__aiAppend)window.__aiAppend(add)};
   if(AIQ.lent.length){AIQ.buf.unshift(...AIQ.lent);AIQ.lent=[]}
   window.__aiqNext=()=>{};
-  window.__playAi("Civil Engineering",aiqTake(10),"Civil");
+  window.__aiFocusNext=true;window.__playAi("Civil Engineering",aiqTake(10),"Civil");
 }
 /* subject names shown on the home card (Civil first, then the site's courses, then a few common ones) */
 function aiqIcon(label){const l=String(label||"").toLowerCase();
@@ -7470,7 +7470,7 @@ function aiqInit(bank){
       if(!i){aiqStart();return}
       if(b.disabled)return;
       const t=lab.textContent;b.disabled=true;lab.textContent=t+"\u2026";
-      try{await window.__aiPlaySubject(subj,label)}catch(e){}
+      window.__aiFocusNext=true;try{await window.__aiPlaySubject(subj,label)}catch(e){}
       b.disabled=false;lab.textContent=t;
     };
     chips.appendChild(b);
@@ -8329,6 +8329,7 @@ function aiqBankByCourse(course){
 }
 window.__aiPlaySubject=async function(subject,course){
   if(!window.__playAi)return;
+  const __focusIn=!!window.__aiFocusNext;window.__aiFocusNext=false;
   if(!aiqAllowed()){alert("These MCQs are not available for your account right now.");return}
   const pair0=(window.__aiqChips||[]).filter(p=>p[1]===subject)[0];
   const courseName0=course||(pair0?pair0[0]:"");
@@ -8377,12 +8378,13 @@ window.__aiPlaySubject=async function(subject,course){
   };
   if(buf.length<10)setTimeout(more,3000);
   const pair=(window.__aiqChips||[]).filter(p=>p[1]===subject)[0];
-  window.__playAi(subject,first.map(toQ),course||(pair?pair[0]:""));
+  window.__aiFocusNext=__focusIn;window.__playAi(subject,first.map(toQ),course||(pair?pair[0]:""));
 };
 
 /* subject practice for AI-type subjects (New Civil, CA, ACCA ...): opens with 10 MCQs of this subject (own bank MCQs first, AI fills the rest); every answered MCQ brings 3 new */
 window.__aiPlayBankSub=async function(label,course,own){
   if(!window.__playAi)return;
+  window.__aiFocusNext=false;
   if(!aiqAllowed()){alert("These MCQs are not available for your account right now.");return}
   if(vipLocked(course,label)){vipShow(label);return}
   const siri=window.__siri,wt=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),ms))]);
@@ -14953,7 +14955,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=52;window.__EG_BUILD=BUILD;
+  var BUILD=53;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

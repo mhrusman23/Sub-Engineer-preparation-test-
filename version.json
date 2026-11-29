@@ -1,6 +1,6 @@
 {
- "web": 52,
+ "web": 53,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 52: Website Look now also works on phone screens \u2014 when you pick Website Look yourself, the mobile bottom bar turns off and the website layout (wide cards grid, website hero) applies on the phone and in the app too."
+ "note": "BUILD 53: Subject tests opened from a course folder now show the full classic test display again — Question X of Y, Attempted total, score bar, progress and Question map — while AI keeps adding new MCQs in the background. The Practice MCQs card keeps its focused AI Practice design."
 }
