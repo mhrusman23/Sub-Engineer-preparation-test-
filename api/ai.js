@@ -33,7 +33,7 @@ const OWNER = "maherusman1947@gmail.com";
 const FS = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/";
 
 // features that can have their own key (same names as in the site Settings)
-const FEATS = ["tutor", "askai", "urdu", "hint", "generator"];
+const FEATS = ["tutor", "askai", "urdu", "hint", "generator", "gsearch"];
 
 // Admin panel > AI MCQs (admins only): fixed prompt, bigger reply so the JSON is not cut
 const MCQ_SYS =

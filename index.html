@@ -1709,7 +1709,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         start([i]);
       });hd.appendChild(go);
       card.appendChild(hd);if(pn)card.appendChild(pn);
-      if(n>0){var mrow=el("div","hmrow");var bst=el("button","btn hmbtn","\u{1F4D6} Study Mode");bst.type="button";bst.addEventListener("click",function(){if(window.__studyGo)window.__studyGo(i)});var bpp=el("button","btn hmbtn","\u{1F4C4} Paper Mode");bpp.type="button";bpp.addEventListener("click",function(){if(window.__paperGo)window.__paperGo(i)});mrow.append(bst,bpp);card.appendChild(mrow)}
+      if(n>0){var mrow=el("div","hmrow");var bst=el("button","btn hmbtn","\u{1F4D6} Study Mode");bst.type="button";bst.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(window.__studyGo)window.__studyGo(i)});var bpp=el("button","btn hmbtn","\u{1F4C4} Paper Mode");bpp.type="button";bpp.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(window.__paperGo)window.__paperGo(i)});mrow.append(bst,bpp);card.appendChild(mrow)}
       if(ADM){
         /* admin / manager tools in one premium 3-dot menu */
         var kb=el("button","kebab","\u22EE");kb.type="button";kb.setAttribute("aria-label","Subject options");kb.setAttribute("aria-haspopup","menu");
@@ -2018,6 +2018,10 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +".egsCnt{text-align:center;font-size:11.5px;color:#7A8DB0;padding-bottom:8px}"
 +".hmrow{display:flex;gap:8px;padding:0 12px 12px}"
 +".hmbtn{flex:1}"
++"#accaCaCentre.egmStudy .acc-btn,#accaCaCentre.egmStudy .acc-exam-btn,#accaCaCentre.egmPaper .acc-btn,#accaCaCentre.egmPaper .acc-exam-btn{display:none!important}"
++"#accaCaCentre .acViewBar button.onx{background:#0B7C7B;color:#fff}"
++"#accaCaCentre.egmPaper .acViewBar button.onx{background:#B97E10}"
++"html #accaCaCentre .acViewBar button{font-size:12.5px;padding:10px 3px;white-space:nowrap}"
 +"#egPaper{position:fixed;inset:0;z-index:1400;background:#5A6B82;overflow-y:auto;-webkit-overflow-scrolling:touch}"
 +".egpBar{position:sticky;top:0;z-index:6;display:flex;gap:8px;align-items:center;background:#0B1530;color:#fff;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}"
 +".egpBar .tm{font-size:16px;font-weight:800;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 12px;white-space:nowrap}"
@@ -2145,9 +2149,24 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     window.__studyGoName=function(nm){var i=findIdxByName(nm);if(i>=0)window.__studyGo(i);else alert("Subject nahi mila.")};
     window.__paperGoName=function(nm){var i=findIdxByName(nm);if(i>=0)window.__paperGo(i);else alert("Subject nahi mila.")};
     /* ACCA/CA centre cards par Study/Paper buttons (Real Exam wale pattern par) */
-    function accEnh(){var c=document.getElementById("accaCaCentre");if(!c)return;c.querySelectorAll(".acc-card").forEach(function(card){if(card.querySelector(".acc-study-btn"))return;var main=card.querySelector(".acc-btn");if(!main)return;var nm=main.getAttribute("data-name")||"";var anchor=card.querySelector(".acc-exam-btn")||main;
-      var b1=document.createElement("button");b1.type="button";b1.className="acc-study-btn";b1.textContent="\u{1F4D6} Study Mode";b1.addEventListener("click",function(){window.__studyGoName(nm)});
-      var b2=document.createElement("button");b2.type="button";b2.className="acc-paper-btn";b2.textContent="\u{1F4C4} Paper Mode";b2.addEventListener("click",function(){window.__paperGoName(nm)});
+    function accEnh(){var c=document.getElementById("accaCaCentre");if(!c)return;
+    var bar=c.querySelector(".acViewBar");
+    if(bar&&!bar.querySelector("[data-act]")){
+      [["study","\u{1F4D6} Study"],["paper","\u{1F4C4} Paper"]].forEach(function(pr){
+        var bb=document.createElement("button");bb.type="button";bb.setAttribute("data-act",pr[0]);bb.textContent=pr[1];
+        bb.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();
+          var cls=pr[0]==="study"?"egmStudy":"egmPaper",on=c.classList.contains(cls);
+          c.classList.remove("egmStudy","egmPaper");
+          bar.querySelectorAll("[data-act]").forEach(function(x){x.classList.remove("onx")});
+          if(!on){c.classList.add(cls);bb.classList.add("onx")}
+        });
+        bar.appendChild(bb);
+      });
+      bar.addEventListener("click",function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute("data-m")){c.classList.remove("egmStudy","egmPaper");bar.querySelectorAll("[data-act]").forEach(function(x){x.classList.remove("onx")})}});
+    }
+    c.querySelectorAll(".acc-card").forEach(function(card){if(card.querySelector(".acc-study-btn"))return;var main=card.querySelector(".acc-btn");if(!main)return;var nm=main.getAttribute("data-name")||"";var anchor=card.querySelector(".acc-exam-btn")||main;
+      var b1=document.createElement("button");b1.type="button";b1.className="acc-study-btn";b1.textContent="\u{1F4D6} Study Mode";b1.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();window.__studyGoName(nm)});
+      var b2=document.createElement("button");b2.type="button";b2.className="acc-paper-btn";b2.textContent="\u{1F4C4} Paper Mode";b2.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();window.__paperGoName(nm)});
       anchor.parentNode.insertBefore(b1,anchor.nextSibling);anchor.parentNode.insertBefore(b2,b1.nextSibling)})}
     function accWatch(){var c=document.getElementById("accaCaCentre");if(!c){setTimeout(accWatch,700);return}accEnh();new MutationObserver(function(){accEnh()}).observe(c,{childList:true,subtree:true})}
     if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",accWatch);else accWatch();
@@ -4608,11 +4627,11 @@ setTimeout(netCheckTick,20000);
 setInterval(netCheckTick,5*60*1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)netCheckTick()});
 window.addEventListener("online",function(){netProbe().then(function(ok){if(ok)netBlockHide()})});
-let VIP={on:false,courses:[],subjects:[],emails:[],exp:{},pdfMcq:false,fullMcq:false,aiTutor:false,aiUrdu:false,aiHint:false,aiAsk:false,paperMode:false,studyMode:false,newTemplate:false,netOn:true,netHrs:5};
-try{const _vc=JSON.parse(localStorage.getItem("eg23vip")||"null");if(_vc&&typeof _vc==="object")VIP={on:!!_vc.on,courses:Array.isArray(_vc.courses)?_vc.courses:[],subjects:Array.isArray(_vc.subjects)?_vc.subjects:[],emails:Array.isArray(_vc.emails)?_vc.emails:[],pdfMcq:!!_vc.pdfMcq,fullMcq:!!_vc.fullMcq,aiTutor:!!_vc.aiTutor,aiUrdu:!!_vc.aiUrdu,aiHint:!!_vc.aiHint,aiAsk:("aiAsk" in _vc)?!!_vc.aiAsk:!!_vc.aiTutor,paperMode:!!_vc.paperMode,studyMode:!!_vc.studyMode,newTemplate:!!_vc.newTemplate,netOn:_vc.netOn!==false,netHrs:(typeof _vc.netHrs==="number"&&_vc.netHrs>0)?_vc.netHrs:5,exp:vipExpParse(_vc.exp)}}catch(_){}
+let VIP={on:false,courses:[],subjects:[],emails:[],exp:{},pdfMcq:false,fullMcq:false,aiTutor:false,aiUrdu:false,aiHint:false,aiAsk:false,aiSearch:false,paperMode:false,studyMode:false,newTemplate:false,netOn:true,netHrs:5};
+try{const _vc=JSON.parse(localStorage.getItem("eg23vip")||"null");if(_vc&&typeof _vc==="object")VIP={on:!!_vc.on,courses:Array.isArray(_vc.courses)?_vc.courses:[],subjects:Array.isArray(_vc.subjects)?_vc.subjects:[],emails:Array.isArray(_vc.emails)?_vc.emails:[],pdfMcq:!!_vc.pdfMcq,fullMcq:!!_vc.fullMcq,aiTutor:!!_vc.aiTutor,aiUrdu:!!_vc.aiUrdu,aiHint:!!_vc.aiHint,aiAsk:("aiAsk" in _vc)?!!_vc.aiAsk:!!_vc.aiTutor,aiSearch:!!_vc.aiSearch,paperMode:!!_vc.paperMode,studyMode:!!_vc.studyMode,newTemplate:!!_vc.newTemplate,netOn:_vc.netOn!==false,netHrs:(typeof _vc.netHrs==="number"&&_vc.netHrs>0)?_vc.netHrs:5,exp:vipExpParse(_vc.exp)}}catch(_){}
 function vipApply(x){
   if(!x||typeof x!=="object")return;
-  VIP={on:!!x.on,courses:Array.isArray(x.courses)?x.courses:[],subjects:Array.isArray(x.subjects)?x.subjects:[],emails:(Array.isArray(x.emails)?x.emails:[]).map(function(e){return String(e).toLowerCase()}),pdfMcq:!!x.pdfMcq,fullMcq:!!x.fullMcq,aiTutor:!!x.aiTutor,aiUrdu:!!x.aiUrdu,aiHint:!!x.aiHint,aiAsk:("aiAsk" in x)?!!x.aiAsk:!!x.aiTutor,paperMode:!!x.paperMode,studyMode:!!x.studyMode,newTemplate:!!x.newTemplate,netOn:x.netOn!==false,netHrs:(typeof x.netHrs==="number"&&x.netHrs>0)?x.netHrs:5,exp:vipExpParse(x.exp)};
+  VIP={on:!!x.on,courses:Array.isArray(x.courses)?x.courses:[],subjects:Array.isArray(x.subjects)?x.subjects:[],emails:(Array.isArray(x.emails)?x.emails:[]).map(function(e){return String(e).toLowerCase()}),pdfMcq:!!x.pdfMcq,fullMcq:!!x.fullMcq,aiTutor:!!x.aiTutor,aiUrdu:!!x.aiUrdu,aiHint:!!x.aiHint,aiAsk:("aiAsk" in x)?!!x.aiAsk:!!x.aiTutor,aiSearch:!!x.aiSearch,paperMode:!!x.paperMode,studyMode:!!x.studyMode,newTemplate:!!x.newTemplate,netOn:x.netOn!==false,netHrs:(typeof x.netHrs==="number"&&x.netHrs>0)?x.netHrs:5,exp:vipExpParse(x.exp)};
   try{localStorage.setItem("eg23vip",JSON.stringify(VIP))}catch(_){}
   vipSyncStamp();
 }
@@ -4671,7 +4690,7 @@ window.__vipLocked=function(f){
   try{return !!(VIP.on&&VIP[f]&&!vipMember())}catch(_){return false}
 };
 window.__vipAiGuard=function(f,label){
-  if(f==="aiAsk"||f==="aiUrdu"||f==="aiHint"){
+  if(f==="aiAsk"||f==="aiUrdu"||f==="aiHint"||f==="aiSearch"){
     if(!window.__vipLocked(f))return true;
     if(window.__useCount(f,10))return true;
     if(window.__VISITOR){try{alert("You have used your 10 free MCQs. Please log in to continue.")}catch(_){}try{if(typeof goLogin==="function")goLogin()}catch(_){}}
@@ -5136,6 +5155,11 @@ function openVip(){
   askRow.appendChild(askCb);
   const askTx=el("span","","");askTx.innerHTML="<b>\u{1F4AC} Ask AI (MCQs) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 10 free MCQs with Ask AI; after that only VIP members can use it, and other students will see the VIP sheet when they tap it.</small>";askRow.appendChild(askTx);
   box.appendChild(askRow);
+  const gsRow=el("label");gsRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
+  const gsCb=document.createElement("input");gsCb.type="checkbox";gsCb.id="vipAiSearch";gsCb.style.cssText="width:20px;height:20px;flex:none";
+  gsRow.appendChild(gsCb);
+  const gsTx=el("span","","");gsTx.innerHTML="<b>\u{1F30D} Global AI Search \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 10 free global searches; after that only VIP members can use it. New visitors must log in after their 10 free searches.</small>";gsRow.appendChild(gsTx);
+  box.appendChild(gsRow);
   const paperRow=el("label");paperRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const paperCb=document.createElement("input");paperCb.type="checkbox";paperCb.id="vipPaperMode";paperCb.style.cssText="width:20px;height:20px;flex:none";
   paperRow.appendChild(paperCb);
@@ -5252,7 +5276,7 @@ function openVip(){
   }
   loadReqs();
   function fillForm(){
-    onCb.checked=!!VIP.on;pdfCb.checked=!!VIP.pdfMcq;fullCb.checked=!!VIP.fullMcq;tutorCb.checked=!!VIP.aiTutor;urduCb.checked=!!VIP.aiUrdu;hintCb.checked=!!VIP.aiHint;askCb.checked=!!VIP.aiAsk;paperCb.checked=!!VIP.paperMode;studyCb.checked=!!VIP.studyMode;newtCb.checked=!!VIP.newTemplate;netCb.checked=VIP.netOn!==false;netSel.value=String((typeof VIP.netHrs==="number"&&VIP.netHrs>0)?VIP.netHrs:5);
+    onCb.checked=!!VIP.on;pdfCb.checked=!!VIP.pdfMcq;fullCb.checked=!!VIP.fullMcq;tutorCb.checked=!!VIP.aiTutor;urduCb.checked=!!VIP.aiUrdu;hintCb.checked=!!VIP.aiHint;askCb.checked=!!VIP.aiAsk;gsCb.checked=!!VIP.aiSearch;paperCb.checked=!!VIP.paperMode;studyCb.checked=!!VIP.studyMode;newtCb.checked=!!VIP.newTemplate;netCb.checked=VIP.netOn!==false;netSel.value=String((typeof VIP.netHrs==="number"&&VIP.netHrs>0)?VIP.netHrs:5);
     box.querySelectorAll(".vipCourse").forEach(function(cb){cb.checked=VIP.courses.indexOf(cb.value)>=0});
     box.querySelectorAll(".vipSubject").forEach(function(cb){cb.checked=VIP.subjects.indexOf(cb.value)>=0});
     emTx.value=(VIP.emails||[]).join("\n");
@@ -5265,7 +5289,7 @@ function openVip(){
   sv.onclick=async()=>{
     sv.disabled=true;st.textContent="Saving\u2026";
     const data={
-      on:onCb.checked,pdfMcq:pdfCb.checked,fullMcq:fullCb.checked,aiTutor:tutorCb.checked,aiUrdu:urduCb.checked,aiHint:hintCb.checked,aiAsk:askCb.checked,paperMode:paperCb.checked,studyMode:studyCb.checked,newTemplate:newtCb.checked,netOn:netCb.checked,netHrs:parseInt(netSel.value,10)||5,
+      on:onCb.checked,pdfMcq:pdfCb.checked,fullMcq:fullCb.checked,aiTutor:tutorCb.checked,aiUrdu:urduCb.checked,aiHint:hintCb.checked,aiAsk:askCb.checked,aiSearch:gsCb.checked,paperMode:paperCb.checked,studyMode:studyCb.checked,newTemplate:newtCb.checked,netOn:netCb.checked,netHrs:parseInt(netSel.value,10)||5,
       courses:Array.from(box.querySelectorAll(".vipCourse:checked")).map(function(cb){return cb.value}),
       subjects:Array.from(box.querySelectorAll(".vipSubject:checked")).map(function(cb){return cb.value}),
       emails:emTx.value.split(/[\s,;]+/).map(function(e){return e.trim().toLowerCase()}).filter(function(e){return e.indexOf("@")>0}),
@@ -5604,7 +5628,7 @@ function aiKey(){
 }
 /* one separate key per AI feature (Admin panel > Settings > "AI keys for each feature"), stored in meta/aikeys.
    A feature with an empty key uses the MAIN key (+ extra key 1 and 2). Students go through the server proxy and never see any key. */
-const AI_FEATS=[["tutor","AI Tutor"],["askai","Ask AI (button on each MCQ)"],["urdu","Urdu AI (Urdu translation)"],["hint","Hint AI"],["generator","AI Generator (MCQ generator, classify, organizer)"],["writer","Web-search AI Writer (auto MCQ writer)"]];
+const AI_FEATS=[["tutor","AI Tutor"],["askai","Ask AI (button on each MCQ)"],["urdu","Urdu AI (Urdu translation)"],["hint","Hint AI"],["generator","AI Generator (MCQ generator, classify, organizer)"],["writer","Web-search AI Writer (auto MCQ writer)"],["gsearch","Global Search (\u{1F30D} global MCQ search)"]];
 let aiFeatP=null;
 function aiFeatKey(f){
   return (async()=>{
@@ -5617,7 +5641,7 @@ function aiFeatKey(f){
     return {key:k,provider:x.provider||"auto",model:String(x.model||"").trim(),baseUrl:String(x.baseUrl||"").trim(),backup:main.backup,feature:f};
   })();
 }
-const aiGenKey=()=>aiFeatKey("generator");
+const aiGenKey=()=>aiFeatKey(window.__AIQ_FEAT||"generator");
 function aiErrMsg(st,j){
   const e=(j&&j.error)||{};const m=(e.status||"")+" "+(e.message||"")+" "+JSON.stringify(e.details||"");
   const x=new Error(m.trim()||("HTTP "+st));x.http=st;return x;
@@ -7670,7 +7694,7 @@ async function aiqLive(n,subject){
   const one=async k=>{
     const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);
     try{
-      const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({mode:"umcq",subject:subject||"Civil Engineering",n:k,avoid}),signal:ac.signal});
+      const r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify({mode:"umcq",feature:(window.__AIQ_FEAT||"generator"),subject:subject||"Civil Engineering",n:k,avoid}),signal:ac.signal});
       if(!r.ok)return [];
       let full="";
       (await r.text()).split("\n").forEach(l=>{
@@ -7764,6 +7788,11 @@ function aiqDone(text){
   if(i<0)return;
   aiqMark(AIQ.lent.splice(i,1));aiqSave();
 }
+window.__aiqLive=aiqLive;
+window.__gsearchLive=async function(n,topic){
+  window.__AIQ_FEAT="gsearch";
+  try{return await aiqLive(n,String(topic||"").slice(0,80))}finally{window.__AIQ_FEAT=""}
+};
 function aiqStart(){
   if(!window.__playAi)return;
   window.__aiqDone=t=>{aiqDone(t);const add=aiqTake(3);if(add.length&&window.__aiAppend)window.__aiAppend(add)};
@@ -12192,6 +12221,7 @@ body.acNewMode #homeCards .ycard:not(.add){display:none!important}
 #courseCentre .cc2Tab{border:2px solid #1B2A4A;background:#fff;color:#1B2A4A;border-radius:999px;padding:9px 16px;font:800 13.5px system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #1B2A4A}
 #courseCentre .cc2Tab.on{background:linear-gradient(135deg,#F5C542,#C9A227);color:#231a04;border-color:#8a6d1f;box-shadow:3px 3px 0 #8a6d1f}
 #courseCentre.cc2Classic .cc2Body{display:none}
+#courseCentre .acViewBar button{font-size:12.5px;padding:10px 3px;white-space:nowrap}
 body.cc2Scraping #yearView{visibility:hidden!important}
 body.cc2Scraping #homeCards{visibility:hidden!important}
 body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
@@ -12206,7 +12236,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
 (function(){
   "use strict";
   var SKIP={"ACCA":1,"CA":1};
-  var cache={},builtFor="",building=false,curCourseName="",curFolder="";
+  var cache={},builtFor="",building=false,curCourseName="",curFolder="",cardMode="exam";
   function savedMode(){try{var v=localStorage.getItem("eg23acView");return v==="new"||v==="classic"?v:null}catch(e){return null}}
   function effMode(){return savedMode()||"classic"}
   function setMode(m){try{localStorage.setItem("eg23acView",m)}catch(e){}apply()}
@@ -12228,13 +12258,20 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
   function ensureSec(){
     if(sec)return sec;
     sec=document.createElement("section");sec.id="courseCentre";sec.hidden=true;
-    sec.innerHTML='<div class="acViewBar"><button type="button" data-m="new">\u2728 New Template</button><button type="button" data-m="classic">\uD83D\uDCCB Classic</button></div>'
+    sec.innerHTML='<div class="acViewBar"><button type="button" data-m="new">\u2728 New</button><button type="button" data-m="classic">\uD83D\uDCCB Classic</button><button type="button" data-cm="study">\u{1F4D6} Study</button><button type="button" data-cm="paper">\u{1F4C4} Paper</button></div>'
       +'<div class="cc2Body"><span class="cc2Kick"></span><h2></h2><p class="cc2Sub">Here you will find all subjects with solved MCQs. Pick a subject and take the exam.</p>'
       +'<input class="cc2Search" type="search" placeholder="Search a subject...">'
       +'<div class="cc2List"></div>'
       +'<p class="cc2Note">Tip: Take the exam = practice with unlimited AI MCQs. Real Exam Test = timed test with this subject\'s own MCQs only - no AI, no help.</p></div>';
-    sec.querySelectorAll(".acViewBar button").forEach(function(b){
-      b.addEventListener("click",function(){var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";setMode(mm)});
+    sec.querySelectorAll(".acViewBar button[data-m]").forEach(function(b){
+      b.addEventListener("click",function(){cardMode="exam";var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";setMode(mm)});
+    });
+    sec.querySelectorAll(".acViewBar button[data-cm]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var cm=b.getAttribute("data-cm");
+        if(effMode()!=="new"){if(window.__useDeny&&!window.__useDeny("newTemplate","New Template")){cardMode="exam";setMode("classic");return}cardMode=cm;builtFor="";setMode("new");return}
+        cardMode=(cardMode===cm)?"exam":cm;apply();if(cache[curCourseName])render();
+      });
     });
     listEl=sec.querySelector(".cc2List");titleEl=sec.querySelector("h2");kickEl=sec.querySelector(".cc2Kick");subEl=sec.querySelector(".cc2Sub");
     searchEl=sec.querySelector(".cc2Search");
@@ -12247,6 +12284,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     return sec;
   }
   function render(){
+    apply._rcm=cardMode;
     if(!cache[curCourseName]){listEl.innerHTML='<p class="cc2Note">Preparing subjects...</p>';return}
     var html="",firstNm="";
     var groups=cache[curCourseName],act=null;
@@ -12256,13 +12294,14 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     if(act){var g=act;var gt=(g.title==="Subjects")?curCourseName:g.title;
       g.subjects.forEach(function(s){
         if(!firstNm)firstNm=s.name;
+        var btns=(cardMode==="study")
+          ?'<button type="button" class="cc2Study" data-idx="'+s.idx+'">\u{1F4D6} Study \u2014 '+esc(s.name)+'</button><button type="button" class="cc2Rex" data-nm2="'+esc(s.name)+'">\u23F1 Real Exam Test</button>'
+          :(cardMode==="paper")
+          ?'<button type="button" class="cc2Paper" data-idx="'+s.idx+'">\u{1F4C4} Paper \u2014 '+esc(s.name)+'</button><button type="button" class="cc2Rex" data-nm2="'+esc(s.name)+'">\u23F1 Real Exam Test</button>'
+          :'<button type="button" class="cc2Btn" data-cat="'+esc(g.title)+'" data-idx="'+s.idx+'">Take the exam</button><button type="button" class="cc2Rex" data-nm2="'+esc(s.name)+'">\u23F1 Real Exam Test</button>'+(((window.__vipMarked&&window.__vipMarked(curCourseName,s.name))||(window.__feat&&window.__feat("fullpdf")))?'<button type="button" class="cc2Full" data-nm3="'+esc(s.name)+'">\u{1F4E5} Full MCQs (PDF)</button>':"");
         html+='<div class="cc2Card" data-nm="'+esc(s.name.toLowerCase())+'"><div class="cc2Main"><div class="cc2Name">'+esc(s.name)+'</div><div class="cc2Type">'+esc(gt)+' \u00B7 Solved MCQs'+(s.n?' \u00B7 '+s.n+' Q':'')+'</div></div>'
           +'<span class="cc2Pill">'+esc(gt)+'</span><span class="cc2Pill cc2Unlock">\uD83D\uDD13 Unlocked \u00B7 Unlimited</span>'
-          +'<button type="button" class="cc2Btn" data-cat="'+esc(g.title)+'" data-idx="'+s.idx+'">Take the exam</button>'
-          +'<button type="button" class="cc2Rex" data-nm2="'+esc(s.name)+'">\u23F1 Real Exam Test</button>'
-          +'<button type="button" class="cc2Study" data-idx="'+s.idx+'">\u{1F4D6} Study Mode</button>'
-          +'<button type="button" class="cc2Paper" data-idx="'+s.idx+'">\u{1F4C4} Paper Mode</button>'
-          +(((window.__vipMarked&&window.__vipMarked(curCourseName,s.name))||(window.__feat&&window.__feat("fullpdf")))?'<button type="button" class="cc2Full" data-nm3="'+esc(s.name)+'">\u{1F4E5} Full MCQs (PDF)</button>':"")
+          +btns
           +'</div>';
       });
     }
@@ -12275,10 +12314,10 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
       b.addEventListener("click",function(){if(window.__openRealExam)window.__openRealExam(b.getAttribute("data-nm2"),curCourseName)});
     });
     listEl.querySelectorAll(".cc2Study").forEach(function(b){
-      b.addEventListener("click",function(){if(window.__studyGo)window.__studyGo(b.getAttribute("data-idx"))});
+      b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(window.__studyGo)window.__studyGo(b.getAttribute("data-idx"))});
     });
     listEl.querySelectorAll(".cc2Paper").forEach(function(b){
-      b.addEventListener("click",function(){if(window.__paperGo)window.__paperGo(b.getAttribute("data-idx"))});
+      b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(window.__paperGo)window.__paperGo(b.getAttribute("data-idx"))});
     });
     listEl.querySelectorAll(".cc2Full").forEach(function(b){
       b.addEventListener("click",function(){if(window.__fullMcqGuard&&!window.__fullMcqGuard())return;var nm=b.getAttribute("data-nm3");var mk=window.__vipMarked&&window.__vipMarked(curCourseName,nm);if(mk&&window.__vipGuard&&!window.__vipGuard(curCourseName,nm))return;if(window.__egFullPdf)window.__egFullPdf(nm,curCourseName)});
@@ -12381,7 +12420,8 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     sec.classList.toggle("cc2Classic",m==="classic");
     document.body.classList.toggle("acNewMode2",m==="new");
     sec.querySelectorAll(".acViewBar button").forEach(function(b){
-      b.classList.toggle("on",b.getAttribute("data-m")===m);
+      var dm=b.getAttribute("data-m"),dc=b.getAttribute("data-cm");
+      b.classList.toggle("on",dc?(m==="new"&&cardMode===dc):(dm===m&&!(dm==="new"&&cardMode!=="exam")));
     });
     if(m==="new"){
       var yvT=document.getElementById("yTitle");
@@ -12397,7 +12437,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
         if(dg){cache[course]=dg;builtFor=course;render()}
         else scrape(course);
       }
-      else if(cache[course]&&builtFor!==course){builtFor=course;render()}
+      else if(cache[course]&&(builtFor!==course||apply._rcm!==cardMode)){builtFor=course;render()}
       var yv=document.getElementById("yearView");
       if(yv&&!yv.hidden&&!building&&!(window.__accGoUntil&&Date.now()<window.__accGoUntil)){
         var yb=document.getElementById("yBack");if(yb)yb.click();
@@ -15469,7 +15509,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=65;window.__EG_BUILD=BUILD;
+  var BUILD=66;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -15764,6 +15804,124 @@ body.egBarOn #webAssist{bottom:102px}
     var kv=document.querySelector("#egAppPage .egApkVer");
     if(kv&&!kv.textContent)kv.textContent=" \u00B7 Version BUILD "+bv;
   },1200);
+})();
+</script>
+
+<style id="egGsCss">
+#gsrch .gsGoBtn[hidden],#gsrch .gsPracBtn[hidden],#gsrch .label.cnt[hidden],#gsrch ul.res[hidden]{display:none!important}
+.gsModeBar{display:flex;gap:8px;background:#fff;border:1.5px solid #C9D6EE;border-radius:999px;padding:5px;margin:0 0 12px;box-shadow:0 8px 18px rgba(27,42,74,.12)}
+.gsModeBar button{flex:1;border:0;border-radius:999px;padding:10px 8px;font:800 13.5px system-ui,sans-serif;background:transparent;color:#1B2A4A;cursor:pointer;white-space:nowrap}
+.gsModeBar button.on[data-gm="web"]{background:#FF5A3C;color:#fff}
+.gsModeBar button.on[data-gm="global"]{background:#17264C;color:#F5C542}
+#gsrch.gsGMode #gsRes,#gsrch.gsGMode #gsCnt{display:none!important}
+.gsGoBtn{display:block;width:100%;margin:10px 0 4px;padding:13px;border-radius:999px;border:2px solid #B97E10;background:linear-gradient(180deg,#F5C542,#E9B93C);color:#4A3503;font:900 15px system-ui,sans-serif;cursor:pointer}
+.gsPracBtn{display:block;width:100%;margin:10px 0 4px;padding:13px;border-radius:999px;border:0;background:#FF5A3C;color:#fff;font:900 15px system-ui,sans-serif;cursor:pointer}
+.gsExp{margin-top:8px;padding:9px 11px;border-radius:10px;background:#FFF7E0;color:#5A4A12;font-size:13.5px;line-height:1.5}
+#egGsLoad{position:fixed;inset:0;z-index:1700;background:radial-gradient(120% 90% at 50% 0%,#1B2A4A 0%,#0D1730 60%,#081020 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#egGsLoad[hidden]{display:none!important}
+.gslStage{position:relative;width:180px;height:180px;display:flex;align-items:center;justify-content:center}
+.gslRing{position:absolute;inset:0;border-radius:50%;border:2.5px dashed rgba(233,185,60,.55);animation:gslSpin 9s linear infinite}
+@keyframes gslSpin{to{transform:rotate(360deg)}}
+.gslBeam{position:absolute;left:-6px;right:-6px;top:16px;height:30px;background:linear-gradient(180deg,transparent,rgba(255,236,170,.85) 45%,rgba(255,255,255,.95) 50%,rgba(255,236,170,.85) 55%,transparent);filter:blur(1px);animation:gslSweep 1.6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes gslSweep{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(122px) rotate(-4deg)}}
+.gslT{color:#fff;font:900 20px system-ui,sans-serif;letter-spacing:3px;margin-top:22px}
+.gslT span{color:#E9B93C}
+.gslS{color:#9FB0D0;font-size:14px;margin-top:9px;line-height:1.55;max-width:300px}
+.gslDots{display:flex;gap:7px;margin-top:20px}
+.gslDots i{width:9px;height:9px;border-radius:50%;background:#E9B93C;animation:gslB 1s infinite}
+.gslDots i:nth-child(2){animation-delay:.15s}
+.gslDots i:nth-child(3){animation-delay:.3s}
+@keyframes gslB{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-6px);opacity:1}}
+</style>
+<script>
+/* ===== BUILD 66: Global AI Search (mode switch in the search card) ===== */
+(function(){
+"use strict";
+var card=document.getElementById("gsrch");if(!card)return;
+var inp=document.getElementById("gsIn"),cntW=document.getElementById("gsCnt"),clr=document.getElementById("gsClr");
+var LOGO='<svg viewBox="0 0 120 120" width="112" height="112"><circle cx="60" cy="60" r="56" fill="#17264C" stroke="#E9B93C" stroke-width="3"/><circle cx="60" cy="60" r="47" fill="none" stroke="#E9B93C" stroke-width="1.4" opacity=".65"/><text x="60" y="62" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="34" fill="#fff">E23</text><text x="60" y="82" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" letter-spacing="2.5" fill="#E9B93C">ENGRGROUP</text><path d="M38 92 Q60 82 82 92" stroke="#E9B93C" stroke-width="2" fill="none"/></svg>';
+var bar=document.createElement("div");bar.className="gsModeBar";
+bar.innerHTML='<button type="button" data-gm="web" class="on">Website</button><button type="button" data-gm="global">\u{1F30D} Global AI \u{1F451}</button>';
+card.insertBefore(bar,card.firstChild);
+var cntG=document.createElement("div");cntG.className="label cnt";cntG.hidden=true;card.appendChild(cntG);
+var resG=document.createElement("ul");resG.className="res";resG.hidden=true;card.appendChild(resG);
+var goBtn=document.createElement("button");goBtn.type="button";goBtn.className="gsGoBtn";goBtn.textContent="\u{1F30D} Search MCQs \u2014 Global AI";goBtn.hidden=true;card.appendChild(goBtn);
+var pracBtn=document.createElement("button");pracBtn.type="button";pracBtn.className="gsPracBtn";pracBtn.textContent="\u25B6 In MCQs ki Practice karein";pracBtn.hidden=true;card.appendChild(pracBtn);
+var nbBtn=document.createElement("button");nbBtn.type="button";nbBtn.className="gsGoBtn";nbBtn.textContent="\u{1F30D} Ye website par nahi \u2014 Global AI Search karein";nbBtn.hidden=true;card.appendChild(nbBtn);
+var load=document.createElement("div");load.id="egGsLoad";load.hidden=true;
+load.innerHTML='<div class="gslStage"><div class="gslRing"></div><div>'+LOGO+'</div><div class="gslBeam"></div></div><div class="gslT">DEEP <span>SEARCHING</span></div><div class="gslS">\u{1F30D} Global AI aap ke topic par MCQs talaash raha hai...</div><div class="gslDots"><i></i><i></i><i></i></div>';
+document.body.appendChild(load);
+var mode="web",cache={},lastList=[],lastTopic="",busy=false;
+function setMode(m){
+  mode=m;
+  bar.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-gm")===m)});
+  var g=(m==="global");
+  card.classList.toggle("gsGMode",g);
+  cntG.hidden=!g;resG.hidden=!g||!lastList.length;goBtn.hidden=!g;pracBtn.hidden=!(g&&lastList.length);
+  if(g){nbBtn.hidden=true;if(!lastList.length)cntG.textContent="Topic likhein aur Search dabayein \u2014 AI duniya ke kisi bhi topic par MCQs banaye ga."}
+  else{inp.dispatchEvent(new Event("input",{bubbles:true}))}
+}
+bar.querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){setMode(b.getAttribute("data-gm"))})});
+function renderG(list,topic){
+  lastList=list;lastTopic=topic;resG.textContent="";
+  list.forEach(function(m){
+    var li=document.createElement("li");li.className="gs";
+    var n=document.createElement("span");n.className="n";n.textContent="AI";
+    var t=document.createElement("span");t.className="t";t.textContent=String(m.question||"");
+    var mm=document.createElement("span");mm.className="m";mm.textContent="Global AI Search \u00B7 "+topic;
+    t.appendChild(mm);
+    var ar=document.createElement("span");ar.textContent="\u203A";ar.style.cssText="font-size:22px;line-height:1;color:var(--accent);align-self:center";
+    li.appendChild(n);li.appendChild(t);li.appendChild(ar);
+    li.addEventListener("click",function(e){
+      if(e.target.closest&&e.target.closest(".gsd"))return;
+      var d=li.querySelector(".gsd");
+      if(d){d.remove();ar.style.transform="";return}
+      d=document.createElement("div");d.className="gsd";
+      (m.options||[]).forEach(function(txt,oi){
+        var r=document.createElement("div");r.className="go"+(oi===m.correct?" right":"");
+        var b=document.createElement("b");b.textContent=String.fromCharCode(65+oi)+".";
+        var s=document.createElement("span");s.textContent=String(txt)+(oi===m.correct?" \u2713":"");
+        r.appendChild(b);r.appendChild(s);d.appendChild(r);
+      });
+      if(m.explanation){var ex=document.createElement("div");ex.className="gsExp";ex.textContent="\u{1F4A1} "+m.explanation;d.appendChild(ex)}
+      li.appendChild(d);ar.style.transform="rotate(90deg)";
+    });
+    resG.appendChild(li);
+  });
+  cntG.hidden=false;cntG.textContent=list.length+" MCQs mile \u2014 kisi sawal par tap karein, jawab aur details wahin khulengi.";
+  resG.hidden=false;pracBtn.hidden=false;
+}
+async function runGlobal(){
+  var topic=(inp.value||"").trim();
+  if(busy)return;
+  if(topic.length<3){cntG.hidden=false;cntG.textContent="Pehle topic likhein (kam az kam 3 harf).";return}
+  var key=topic.toLowerCase();
+  if(cache[key]){renderG(cache[key],topic);return}
+  if(!window.__gsearchLive){cntG.hidden=false;cntG.textContent="Global Search abhi tayyar ho raha hai \u2014 thori dair baad try karein.";return}
+  if(window.__vipAiGuard&&!window.__vipAiGuard("aiSearch","Global AI Search"))return;
+  busy=true;load.hidden=false;
+  try{
+    var list=await window.__gsearchLive(10,topic);
+    load.hidden=true;
+    if(!list||!list.length){cntG.hidden=false;cntG.textContent="Is topic par MCQs nahi ban sake \u2014 dobara try karein ya topic badal kar dekhein.";busy=false;return}
+    cache[key]=list;renderG(list,topic);
+  }catch(e){load.hidden=true;cntG.hidden=false;cntG.textContent="Kuch masla ho gaya \u2014 dobara try karein."}
+  busy=false;
+}
+goBtn.addEventListener("click",runGlobal);
+nbBtn.addEventListener("click",function(){setMode("global");runGlobal()});
+pracBtn.addEventListener("click",function(){
+  if(!lastList.length||!window.__aiPlayBankSub)return;
+  var own=lastList.map(function(m){return{text:m.question,opts:m.options,ans:m.correct}});
+  window.__aiPlayBankSub(lastTopic,"General Knowledge",own);
+});
+inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&mode==="global"){e.preventDefault();runGlobal()}});
+if(clr)clr.addEventListener("click",function(){lastList=[];lastTopic="";resG.textContent="";resG.hidden=true;pracBtn.hidden=true;cntG.textContent="";nbBtn.hidden=true});
+new MutationObserver(function(){
+  if(mode!=="web"){nbBtn.hidden=true;return}
+  var t=(cntW&&cntW.textContent)||"";
+  nbBtn.hidden=!(t.indexOf("No matching question found")===0&&(inp.value||"").trim().length>=3);
+}).observe(cntW,{childList:true,characterData:true,subtree:true});
 })();
 </script>
 </body></html>

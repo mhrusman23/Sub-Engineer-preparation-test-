@@ -1,6 +1,6 @@
 {
- "web": 65,
+ "web": 66,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 65: Paper Mode close (X) button fixed - it now closes with one tap, and Submit first warns inline if questions are unanswered. New visitors: after the 10 free AI MCQs (Ask AI / Urdu / Hint on Premium), login is now required to continue."
+ "note": "BUILD 66: Exam Centre now has one 4-in-1 strip (New / Classic / Study / Paper) in every folder including ACCA & CA. NEW Global AI Search: switch inside the search card, a Global button appears when a question is not on the website, results show the answer with details plus a Practice button; it has its own API key slot in Settings and a Premium tick (10 free searches, then VIP)."
 }
