@@ -6813,6 +6813,18 @@ async function hubSync(bank){
 
 async function publishBank(bank){
   const bad=validBank(bank);if(bad)throw new Error(bad);
+  /* BUILD 55 · STALE-COPY GUARD: agar server par is copy se NAYI bank pehle hi publish
+     ho chuki hai (dusri device ya purani khuli hui app), to ye publish ROK do — warna
+     purani copy apni purani bank se nayi tabdeeliyan mita degi aur delete kiye hue
+     subjects/folders wapis le ayegi (ye wahi purana nuqsan hai jis se pehle MCQ packs
+     bhi zaya hue thay). Read fail ho to publish jari rehta hai. */
+  let _stale=false;
+  try{
+    const _sm=await getDoc(doc(db,"meta","bank"));
+    const _sv=_sm.exists()?(+_sm.data().version||0):0;
+    if(_sv&&window.__BANKV&&_sv>(+window.__BANKV||0))_stale=true;
+  }catch(_){}
+  if(_stale)throw new Error("This copy is out of date \u2014 newer changes were already published from another device/app. Reload the site (Menu \u2192 Update & Fix Website) and try again. Nothing was overwritten.");
   /* BUILD 37 · VIP HARD LOCK: pehle purana vipbank wapas jor kar FULL bank banao (jis
      session se bhi publish ho, premium sawal kabhi zaya na hon), phir current VIP setting
      ke hisab se dobara split karo. vipbank hamesha PEHLE likha jata hai — us ki write fail
@@ -14969,7 +14981,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=54;window.__EG_BUILD=BUILD;
+  var BUILD=55;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
