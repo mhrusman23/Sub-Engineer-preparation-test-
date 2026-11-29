@@ -2069,11 +2069,19 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +".egpLeft{width:126px;flex:none;display:flex;flex-direction:column;align-items:center}"
 +".egpSt1{width:98px;height:98px;margin-top:10px;transform:rotate(-11deg);opacity:.92;mix-blend-mode:multiply;pointer-events:none}"
 +".egpSheet>*{position:relative;z-index:1}"
-+".egpSheet>.egpWm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:300px;height:300px;opacity:.07;z-index:0;pointer-events:none}"
++".egpWmT{position:fixed;inset:-70px;z-index:0;pointer-events:none;transform:rotate(-18deg);display:flex;flex-wrap:wrap;gap:105px 85px;justify-content:center;align-content:flex-start}.egpWmTi{width:112px;height:112px;opacity:.3;flex:none}.egpWmTi svg{width:100%;height:100%;display:block}.egpWmTi:nth-child(6n+2){filter:hue-rotate(55deg) brightness(1.7) saturate(.6)}.egpWmTi:nth-child(6n+3){filter:hue-rotate(130deg) brightness(1.6) saturate(.55)}.egpWmTi:nth-child(6n+4){filter:hue-rotate(190deg) brightness(1.55) saturate(.6)}.egpWmTi:nth-child(6n+5){filter:hue-rotate(260deg) brightness(1.7) saturate(.5)}.egpWmTi:nth-child(6n){filter:hue-rotate(320deg) brightness(1.65) saturate(.55)}"
 +"#egsList{position:relative;z-index:1}"
 +"#egStudy>.egsWm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:290px;height:290px;opacity:.055;z-index:0;pointer-events:none}"
-+"@media print{body>*{display:none!important}body>#egPaper{display:block!important;position:static!important;overflow:visible!important;background:#fff}.egpBar{display:none!important}.egpSheet{box-shadow:none!important;margin:0!important;max-width:none!important}}";
++"@media print{body>*{display:none!important}body>#egPaper{display:block!important;position:static!important;overflow:visible!important;background:#fff}.egpBar{display:none!important}.egpSheet{box-shadow:none!important;margin:0!important;max-width:none!important}}"
++"#egPaper.egpLock .egpQ{display:none}"
++".egpLockCard{background:#17264C;color:#fff;border:2px solid #E9B93C;border-radius:14px;padding:18px 16px;margin:14px 0;text-align:center;position:relative;z-index:1}"
++".egpLockCard .t1{font:800 16.5px system-ui,sans-serif;color:#F5C542}"
++".egpLockCard .t2{font-size:13.5px;color:#C7D2EA;line-height:1.55;margin-top:6px}"
++".egpLockCard .lkb{margin-top:12px;background:linear-gradient(180deg,#F5C542,#E9B93C);border:2px solid #B97E10;color:#4A3503;font:900 14.5px system-ui,sans-serif;border-radius:999px;padding:11px 20px;cursor:pointer}"
++".egpPHd,.egpPFt{display:none}"
++"@media print{.egpPHd{display:flex;position:fixed;top:0;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:3mm;background:#fff;z-index:5}.egpPHd svg{width:30px;height:30px;flex:none}.egpPHdTx{line-height:1.15}.egpPHdTx b{font:900 14.5px Georgia,serif;color:#17264C}.egpPHdTx b i{color:#C9A227;font-style:normal}.egpPHdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8;font-family:system-ui,sans-serif}.egpPHdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}.egpPFt{display:block;position:fixed;bottom:0;left:0;right:0;text-align:center;border-top:1.5px solid #E3E9F4;padding-top:2.5mm;font-size:10.5px;color:#66738C;background:#fff;z-index:5}.egpPFt b{color:#1B5FBF}.egpLockCard .lkb{display:none!important}@page{margin:16mm 11mm 15mm}}";
     document.head.appendChild(_st)}
+    function wmTiles(){var s="";for(var i=0;i<12;i++)s+='<span class="egpWmTi">'+logoSvg("egpWmI")+"</span>";return '<div class="egpWmT">'+s+"</div>"}
     function logoSvg(cls){
       return '<svg class="'+cls+'" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#16295C"/><circle cx="50" cy="50" r="46" fill="none" stroke="#C9A227" stroke-width="3"/><circle cx="50" cy="50" r="39.5" fill="none" stroke="#C9A227" stroke-width="1.1"/><text x="50" y="48" text-anchor="middle" font-size="21" font-weight="900" fill="#E9C46A">E23</text><text x="50" y="62" text-anchor="middle" font-size="8" font-weight="800" fill="#FFFFFF" letter-spacing="1.6">ENGRGROUP</text><path d="M33 71 Q50 63 67 71" stroke="#E9C46A" fill="none" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
@@ -2117,7 +2125,25 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var res=document.getElementById("egpRes");if(!res)return;res.style.display="block";
       res.innerHTML='<div class="sc">'+(net%1?net.toFixed(2):net)+" / "+total+" \u00B7 "+pct+'%</div><div class="ln">'+(auto?"\u23F0 Time khatam \u2014 paper khud submit ho gaya.<br>":"")+"Sahi: <b>"+cor+"</b> \u00B7 Ghalat: <b>"+wr+"</b> (\u22120.25 each) \u00B7 Khaali: <b>"+(total-cor-wr)+"</b> \u00B7 Waqt: <b>"+ppFmt(used)+"</b><br>Neeche poora paper sahi jawabon ke sath check kar lein.</div>"
       +'<div class="row2"><button type="button" class="pr" id="egpPrint">\u{1F4C4} Print / PDF</button><button type="button" class="cl" id="egpClose2">Close</button></div>';
-      document.getElementById("egpPrint").addEventListener("click",function(){window.print()});
+      var pLock=!!(window.__vipLocked&&window.__vipLocked("paperPdf")),pRev=!pLock;
+      if(pLock){
+        ov.classList.add("egpLock");
+        var ln=res.querySelector(".ln");if(ln)ln.innerHTML=ln.innerHTML.replace("Neeche poora paper sahi jawabon ke sath check kar lein.","");
+        var lk=document.createElement("div");lk.className="egpLockCard";lk.id="egpLockCard";
+        var left=(window.__useLeft?window.__useLeft("paperPdf",3):0);
+        if(total>100)lk.innerHTML='<div class="t1">\u{1F512} Poora paper jawabon ke sath \u2014 Premium</div><div class="t2">Ye paper 100 se zyada MCQs ka hai \u2014 poora paper aur Print / PDF sirf VIP members ke liye hai. Upar apna record (total, sahi, ghalat) show ho raha hai.</div>';
+        else if(left>0)lk.innerHTML='<div class="t1">\u{1F512} Poora paper jawabon ke sath \u2014 Premium</div><div class="t2">Upar apna record (total, sahi, ghalat) show ho raha hai. Poora paper dekhna aur Print / PDF VIP ke liye hai \u2014 naye users ke paas <b>'+left+' free</b> download maujud hain.</div><button type="button" class="lkb" id="egpUnlock">\u{1F441} Poora paper dekhein \u2014 Free ('+left+' left)</button>';
+        else lk.innerHTML='<div class="t1">\u{1F512} Poora paper jawabon ke sath \u2014 Premium</div><div class="t2">Aap ke 3 free downloads khatam ho gaye hain. Poora paper aur Print / PDF sirf VIP members ke liye hai.</div>';
+        res.parentNode.insertBefore(lk,res.nextSibling);
+        PP._reveal=function(){
+          if(pRev)return true;
+          if(total>100){if(window.__vipShow)window.__vipShow("Paper Print / PDF");return false}
+          if(window.__useGate&&!window.__useGate("paperPdf","Paper Print / PDF",3))return false;
+          pRev=true;ov.classList.remove("egpLock");var c=document.getElementById("egpLockCard");if(c)c.remove();return true;
+        };
+        var ub=document.getElementById("egpUnlock");if(ub)ub.addEventListener("click",function(){PP._reveal()});
+      }
+      document.getElementById("egpPrint").addEventListener("click",function(){if(!pRev){if(PP._reveal&&PP._reveal())setTimeout(function(){window.print()},350);return}window.print()});
       document.getElementById("egpClose2").addEventListener("click",closeModes);
       var s1=document.getElementById("egpSub");if(s1)s1.style.display="none";var s2=document.getElementById("egpSub2");if(s2)s2.style.display="none";
       if(ov)ov.scrollTo(0,0);
@@ -2134,7 +2160,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var qh=qs.map(function(q,qi){var os=q.opts.map(function(o,j){return '<span class="egpOpt" data-j="'+j+'"><span class="bb">'+(L4[j]||(j+1))+"</span>"+escH(o)+"</span>"}).join("");return '<div class="egpQ" data-i="'+qi+'"><div class="t"><b>Q.'+(qi+1)+"</b>"+escH(q.text)+'</div><div class="egpOs">'+os+"</div></div>"}).join("");
       var ov=document.createElement("div");ov.id="egPaper";
       ov.innerHTML='<div class="egpBar"><span class="tm" id="egpTm">\u23F1 '+ppFmt(PP.left)+'</span><span class="ct" id="egpCnt">Answered 0 / '+qs.length+'</span><button type="button" class="sb" id="egpSub">Submit Paper</button><button type="button" class="xb" id="egpX">\u2715</button></div>'
-      +'<div class="egpSheet">'+logoSvg("egpWm")+'<div class="egpBrand"><div class="lg">Engrgroup<i>23</i></div><p>PAST PAPERS &amp; SOLVED MCQS</p></div><div class="egpKick">\u{1F4C4} PAPER MODE \u00B7 NEGATIVE MARKING \u22120.25</div>'
+      +'<div class="egpSheet">'+wmTiles()+'<div class="egpPHd">'+logoSvg("egpPHdLg")+'<div class="egpPHdTx"><b>Engrgroup<i>23</i></b><span>PAST PAPERS & SOLVED MCQS</span></div><div class="egpPHdLink">ppscengr.com</div></div><div class="egpPFt">\u{1F310} <b>ppscengr.com</b> \u2014 Engrgroup23 \u00B7 Free Past Papers & Solved MCQs</div>'+'<div class="egpBrand"><div class="lg">Engrgroup<i>23</i></div><p>PAST PAPERS &amp; SOLVED MCQS</p></div><div class="egpKick">\u{1F4C4} PAPER MODE \u00B7 NEGATIVE MARKING \u22120.25</div>'
       +'<div class="egpCand"><div class="egpLeft"><div class="egpPh"><div class="av">'+escH(ini)+'</div><span>PHOTO</span>'+photo+'</div>'+stampHtml+'</div><div class="egpDet">'+cand+"</div></div>"
       +'<div class="egpRes" id="egpRes"></div>'
       +qh
@@ -4627,11 +4653,11 @@ setTimeout(netCheckTick,20000);
 setInterval(netCheckTick,5*60*1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)netCheckTick()});
 window.addEventListener("online",function(){netProbe().then(function(ok){if(ok)netBlockHide()})});
-let VIP={on:false,courses:[],subjects:[],emails:[],exp:{},pdfMcq:false,fullMcq:false,aiTutor:false,aiUrdu:false,aiHint:false,aiAsk:false,aiSearch:false,paperMode:false,studyMode:false,newTemplate:false,netOn:true,netHrs:5};
-try{const _vc=JSON.parse(localStorage.getItem("eg23vip")||"null");if(_vc&&typeof _vc==="object")VIP={on:!!_vc.on,courses:Array.isArray(_vc.courses)?_vc.courses:[],subjects:Array.isArray(_vc.subjects)?_vc.subjects:[],emails:Array.isArray(_vc.emails)?_vc.emails:[],pdfMcq:!!_vc.pdfMcq,fullMcq:!!_vc.fullMcq,aiTutor:!!_vc.aiTutor,aiUrdu:!!_vc.aiUrdu,aiHint:!!_vc.aiHint,aiAsk:("aiAsk" in _vc)?!!_vc.aiAsk:!!_vc.aiTutor,aiSearch:!!_vc.aiSearch,paperMode:!!_vc.paperMode,studyMode:!!_vc.studyMode,newTemplate:!!_vc.newTemplate,netOn:_vc.netOn!==false,netHrs:(typeof _vc.netHrs==="number"&&_vc.netHrs>0)?_vc.netHrs:5,exp:vipExpParse(_vc.exp)}}catch(_){}
+let VIP={on:false,courses:[],subjects:[],emails:[],exp:{},pdfMcq:false,fullMcq:false,aiTutor:false,aiUrdu:false,aiHint:false,aiAsk:false,aiSearch:false,paperPdf:false,paperMode:false,studyMode:false,newTemplate:false,netOn:true,netHrs:5};
+try{const _vc=JSON.parse(localStorage.getItem("eg23vip")||"null");if(_vc&&typeof _vc==="object")VIP={on:!!_vc.on,courses:Array.isArray(_vc.courses)?_vc.courses:[],subjects:Array.isArray(_vc.subjects)?_vc.subjects:[],emails:Array.isArray(_vc.emails)?_vc.emails:[],pdfMcq:!!_vc.pdfMcq,fullMcq:!!_vc.fullMcq,aiTutor:!!_vc.aiTutor,aiUrdu:!!_vc.aiUrdu,aiHint:!!_vc.aiHint,aiAsk:("aiAsk" in _vc)?!!_vc.aiAsk:!!_vc.aiTutor,aiSearch:!!_vc.aiSearch,paperPdf:!!_vc.paperPdf,paperMode:!!_vc.paperMode,studyMode:!!_vc.studyMode,newTemplate:!!_vc.newTemplate,netOn:_vc.netOn!==false,netHrs:(typeof _vc.netHrs==="number"&&_vc.netHrs>0)?_vc.netHrs:5,exp:vipExpParse(_vc.exp)}}catch(_){}
 function vipApply(x){
   if(!x||typeof x!=="object")return;
-  VIP={on:!!x.on,courses:Array.isArray(x.courses)?x.courses:[],subjects:Array.isArray(x.subjects)?x.subjects:[],emails:(Array.isArray(x.emails)?x.emails:[]).map(function(e){return String(e).toLowerCase()}),pdfMcq:!!x.pdfMcq,fullMcq:!!x.fullMcq,aiTutor:!!x.aiTutor,aiUrdu:!!x.aiUrdu,aiHint:!!x.aiHint,aiAsk:("aiAsk" in x)?!!x.aiAsk:!!x.aiTutor,aiSearch:!!x.aiSearch,paperMode:!!x.paperMode,studyMode:!!x.studyMode,newTemplate:!!x.newTemplate,netOn:x.netOn!==false,netHrs:(typeof x.netHrs==="number"&&x.netHrs>0)?x.netHrs:5,exp:vipExpParse(x.exp)};
+  VIP={on:!!x.on,courses:Array.isArray(x.courses)?x.courses:[],subjects:Array.isArray(x.subjects)?x.subjects:[],emails:(Array.isArray(x.emails)?x.emails:[]).map(function(e){return String(e).toLowerCase()}),pdfMcq:!!x.pdfMcq,fullMcq:!!x.fullMcq,aiTutor:!!x.aiTutor,aiUrdu:!!x.aiUrdu,aiHint:!!x.aiHint,aiAsk:("aiAsk" in x)?!!x.aiAsk:!!x.aiTutor,aiSearch:!!x.aiSearch,paperPdf:!!x.paperPdf,paperMode:!!x.paperMode,studyMode:!!x.studyMode,newTemplate:!!x.newTemplate,netOn:x.netOn!==false,netHrs:(typeof x.netHrs==="number"&&x.netHrs>0)?x.netHrs:5,exp:vipExpParse(x.exp)};
   try{localStorage.setItem("eg23vip",JSON.stringify(VIP))}catch(_){}
   vipSyncStamp();
 }
@@ -4689,6 +4715,7 @@ window.__fullMcqGuard=function(){
 window.__vipLocked=function(f){
   try{return !!(VIP.on&&VIP[f]&&!vipMember())}catch(_){return false}
 };
+window.__vipShow=function(label){try{vipShow(label)}catch(_){}};
 window.__vipAiGuard=function(f,label){
   if(f==="aiAsk"||f==="aiUrdu"||f==="aiHint"||f==="aiSearch"){
     if(!window.__vipLocked(f))return true;
@@ -5160,6 +5187,11 @@ function openVip(){
   gsRow.appendChild(gsCb);
   const gsTx=el("span","","");gsTx.innerHTML="<b>\u{1F30D} Global AI Search \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 10 free global searches; after that only VIP members can use it. New visitors must log in after their 10 free searches.</small>";gsRow.appendChild(gsTx);
   box.appendChild(gsRow);
+  const ppRow=el("label");ppRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
+  const ppCb=document.createElement("input");ppCb.type="checkbox";ppCb.id="vipPaperPdf";ppCb.style.cssText="width:20px;height:20px;flex:none";
+  ppRow.appendChild(ppCb);
+  const ppTx=el("span","","");ppTx.innerHTML="<b>\u{1F4C4} Paper Mode Print / PDF (with MCQs) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), after submitting a paper students see only their record (total, correct, wrong). The full paper with answers and its Print / PDF are Premium \u2014 new users get 3 free downloads, only for papers up to 100 MCQs.</small>";ppRow.appendChild(ppTx);
+  box.appendChild(ppRow);
   const paperRow=el("label");paperRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const paperCb=document.createElement("input");paperCb.type="checkbox";paperCb.id="vipPaperMode";paperCb.style.cssText="width:20px;height:20px;flex:none";
   paperRow.appendChild(paperCb);
@@ -5276,7 +5308,7 @@ function openVip(){
   }
   loadReqs();
   function fillForm(){
-    onCb.checked=!!VIP.on;pdfCb.checked=!!VIP.pdfMcq;fullCb.checked=!!VIP.fullMcq;tutorCb.checked=!!VIP.aiTutor;urduCb.checked=!!VIP.aiUrdu;hintCb.checked=!!VIP.aiHint;askCb.checked=!!VIP.aiAsk;gsCb.checked=!!VIP.aiSearch;paperCb.checked=!!VIP.paperMode;studyCb.checked=!!VIP.studyMode;newtCb.checked=!!VIP.newTemplate;netCb.checked=VIP.netOn!==false;netSel.value=String((typeof VIP.netHrs==="number"&&VIP.netHrs>0)?VIP.netHrs:5);
+    onCb.checked=!!VIP.on;pdfCb.checked=!!VIP.pdfMcq;fullCb.checked=!!VIP.fullMcq;tutorCb.checked=!!VIP.aiTutor;urduCb.checked=!!VIP.aiUrdu;hintCb.checked=!!VIP.aiHint;askCb.checked=!!VIP.aiAsk;gsCb.checked=!!VIP.aiSearch;ppCb.checked=!!VIP.paperPdf;paperCb.checked=!!VIP.paperMode;studyCb.checked=!!VIP.studyMode;newtCb.checked=!!VIP.newTemplate;netCb.checked=VIP.netOn!==false;netSel.value=String((typeof VIP.netHrs==="number"&&VIP.netHrs>0)?VIP.netHrs:5);
     box.querySelectorAll(".vipCourse").forEach(function(cb){cb.checked=VIP.courses.indexOf(cb.value)>=0});
     box.querySelectorAll(".vipSubject").forEach(function(cb){cb.checked=VIP.subjects.indexOf(cb.value)>=0});
     emTx.value=(VIP.emails||[]).join("\n");
@@ -5289,7 +5321,7 @@ function openVip(){
   sv.onclick=async()=>{
     sv.disabled=true;st.textContent="Saving\u2026";
     const data={
-      on:onCb.checked,pdfMcq:pdfCb.checked,fullMcq:fullCb.checked,aiTutor:tutorCb.checked,aiUrdu:urduCb.checked,aiHint:hintCb.checked,aiAsk:askCb.checked,aiSearch:gsCb.checked,paperMode:paperCb.checked,studyMode:studyCb.checked,newTemplate:newtCb.checked,netOn:netCb.checked,netHrs:parseInt(netSel.value,10)||5,
+      on:onCb.checked,pdfMcq:pdfCb.checked,fullMcq:fullCb.checked,aiTutor:tutorCb.checked,aiUrdu:urduCb.checked,aiHint:hintCb.checked,aiAsk:askCb.checked,aiSearch:gsCb.checked,paperPdf:ppCb.checked,paperMode:paperCb.checked,studyMode:studyCb.checked,newTemplate:newtCb.checked,netOn:netCb.checked,netHrs:parseInt(netSel.value,10)||5,
       courses:Array.from(box.querySelectorAll(".vipCourse:checked")).map(function(cb){return cb.value}),
       subjects:Array.from(box.querySelectorAll(".vipSubject:checked")).map(function(cb){return cb.value}),
       emails:emTx.value.split(/[\s,;]+/).map(function(e){return e.trim().toLowerCase()}).filter(function(e){return e.indexOf("@")>0}),
@@ -12295,9 +12327,9 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
       g.subjects.forEach(function(s){
         if(!firstNm)firstNm=s.name;
         var btns=(cardMode==="study")
-          ?'<button type="button" class="cc2Study" data-idx="'+s.idx+'">\u{1F4D6} Study \u2014 '+esc(s.name)+'</button><button type="button" class="cc2Rex" data-nm2="'+esc(s.name)+'">\u23F1 Real Exam Test</button>'
+          ?'<button type="button" class="cc2Study" data-idx="'+s.idx+'">\u{1F4D6} Study \u2014 '+esc(s.name)+'</button>'
           :(cardMode==="paper")
-          ?'<button type="button" class="cc2Paper" data-idx="'+s.idx+'">\u{1F4C4} Paper \u2014 '+esc(s.name)+'</button><button type="button" class="cc2Rex" data-nm2="'+esc(s.name)+'">\u23F1 Real Exam Test</button>'
+          ?'<button type="button" class="cc2Paper" data-idx="'+s.idx+'">\u{1F4C4} Paper \u2014 '+esc(s.name)+'</button>'
           :'<button type="button" class="cc2Btn" data-cat="'+esc(g.title)+'" data-idx="'+s.idx+'">Take the exam</button><button type="button" class="cc2Rex" data-nm2="'+esc(s.name)+'">\u23F1 Real Exam Test</button>'+(((window.__vipMarked&&window.__vipMarked(curCourseName,s.name))||(window.__feat&&window.__feat("fullpdf")))?'<button type="button" class="cc2Full" data-nm3="'+esc(s.name)+'">\u{1F4E5} Full MCQs (PDF)</button>':"");
         html+='<div class="cc2Card" data-nm="'+esc(s.name.toLowerCase())+'"><div class="cc2Main"><div class="cc2Name">'+esc(s.name)+'</div><div class="cc2Type">'+esc(gt)+' \u00B7 Solved MCQs'+(s.n?' \u00B7 '+s.n+' Q':'')+'</div></div>'
           +'<span class="cc2Pill">'+esc(gt)+'</span><span class="cc2Pill cc2Unlock">\uD83D\uDD13 Unlocked \u00B7 Unlimited</span>'
@@ -13238,22 +13270,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <style id="egPrintCss">
 #egPrint{display:none}
-#egPrint .egwm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none}
-#egPrint .egwmImg{width:440px;height:440px;opacity:.13}
-#egPrint .egwmName{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);color:#8A6D1F;font:800 21px Georgia,serif;letter-spacing:2.5px;white-space:nowrap;text-transform:uppercase}
-#egPrint .egwmImg img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
-#egPrint .egrib{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);background:linear-gradient(90deg,#B8912A,#E9C46A 50%,#B8912A);color:#fff;font:800 26px Georgia,serif;letter-spacing:1.5px;padding:8px 34px;white-space:nowrap;border-radius:4px}
-#egPrint .egrib::before{content:"";position:absolute;left:-15px;top:7px;border-style:solid;border-width:13px 16px 13px 0;border-color:transparent #B8912A transparent transparent}
-#egPrint .egrib::after{content:"";position:absolute;right:-15px;top:7px;border-style:solid;border-width:13px 0 13px 16px;border-color:transparent transparent transparent #B8912A}
-#egPrint .egwmTxt{font:800 52px Georgia,serif;color:rgba(20,32,46,.06);white-space:nowrap;transform:translate(-50%,-50%) rotate(-32deg)}
-#egPrint .egpfoot{position:fixed;bottom:0;left:0;right:0;text-align:center;font:600 10px system-ui,sans-serif;color:rgba(90,107,130,.85);z-index:0}
+#egPrint .egwmT{position:fixed;inset:-60px;z-index:0;pointer-events:none;transform:rotate(-18deg);display:flex;flex-wrap:wrap;gap:105px 85px;justify-content:center;align-content:flex-start}
+#egPrint .egwmTi{width:112px;height:112px;opacity:.28;flex:none}
+#egPrint .egwmTi img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+#egPrint .egwmTi:nth-child(6n+2){filter:hue-rotate(55deg) brightness(1.25) saturate(.75)}
+#egPrint .egwmTi:nth-child(6n+3){filter:hue-rotate(130deg) brightness(1.2) saturate(.7)}
+#egPrint .egwmTi:nth-child(6n+4){filter:hue-rotate(190deg) brightness(1.2) saturate(.75)}
+#egPrint .egwmTi:nth-child(6n+5){filter:hue-rotate(260deg) brightness(1.25) saturate(.65)}
+#egPrint .egwmTi:nth-child(6n){filter:hue-rotate(320deg) brightness(1.25) saturate(.7)}
+#egPrint .egwmTx{width:200px;font:800 32px Georgia,serif;white-space:nowrap;display:flex;align-items:center;justify-content:center}
+#egPrint .egpfoot{position:fixed;bottom:0;left:0;right:0;text-align:center;font:600 10.5px system-ui,sans-serif;color:rgba(90,107,130,.9);z-index:0}
+#egPrint .egphd{display:none}
+#egPrint .egphd img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+#egPrint .egphdTx{line-height:1.15}
+#egPrint .egphdTx b{font:900 14.5px Georgia,serif;color:#17264C}
+#egPrint .egphdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8}
+#egPrint .egphdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}
 #egPrint .egcontent{position:relative;z-index:1}
 #egPrint .egqr svg{width:100%;height:100%;display:block}
 @media print{
   body>*{display:none!important}
   body>#egPrint{display:block!important}
   #egPrint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  @page{margin:9mm}
+  #egPrint .egphd{display:flex;position:fixed;top:0;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:3mm;background:#fff;z-index:5}
+  @page{margin:15mm 9mm 13mm}
 }
 </style>
 <script type="text/plain" data-lz="1">
@@ -13268,9 +13308,11 @@ function wmCfg(){try{var c=JSON.parse(localStorage.getItem("eg23wm")||"{}");retu
 function wmHtml(L,site){
   var c=wmCfg();
   if(!c.on)return "";
-  var img=c.logo||L;
-  if(img)return '<div class="egwm egwmImg"><img src="'+img+'" alt=""><div class="egrib">'+esc(c.link)+'</div>'+(c.name?'<div class="egwmName">'+esc(c.name)+'</div>':"")+'</div>';
-  return '<div class="egwm egwmTxt">'+esc(site)+' \u00b7 '+esc(c.link)+'</div>';
+  var img=c.logo||L,tiles="",i;
+  if(img){for(i=0;i<12;i++)tiles+='<span class="egwmTi"><img src="'+img+'" alt=""></span>';return '<div class="egwmT">'+tiles+'</div>'}
+  var cols=["#7FB3E8","#F2A7C3","#9AD1A5","#E9B93C","#B79CED","#8FD0D8"];
+  for(i=0;i<12;i++)tiles+='<span class="egwmTi egwmTx" style="color:'+cols[i%6]+'">'+esc(site)+'</span>';
+  return '<div class="egwmT">'+tiles+'</div>';
 }
 function slugify(t){return String(t||"").toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function subjectLink(title){try{var qs=window.__bankQsByName?window.__bankQsByName(title):null;if(qs&&qs.length)return "https://ppscengr.com/#t="+slugify(title)}catch(e){}return ""}
@@ -13297,7 +13339,7 @@ function build(cfg,withMcqs,hist){
   var pass=cfg.pct>=50,L=logoSrc();
   var site=(window.__siteName?window.__siteName():"Engrgroup23");
   var credit=(window.__creditBy?window.__creditBy():"By Engr Usman Amjad & Engr Umar Sajjid");
-  var h=wmHtml(L,site)+'<div class="egpfoot">'+esc(credit)+' \u00b7 ppscengr.com</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:760px;margin:0 auto">';
+  var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>PAST PAPERS & SOLVED MCQS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:760px;margin:0 auto">';
   h+='<div style="background:linear-gradient(135deg,#0A1730,#0B1E3D 60%,#081226);border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;border:1.5px solid #C9A227">'
     +(L?'<img src="'+L+'" style="width:84px;height:84px;border-radius:50%;border:2.5px solid #E9C46A;object-fit:cover" alt="">':"")
     +'<div><div style="font-family:Georgia,serif;font-size:30px;font-weight:700;color:#E9C46A;line-height:1.1">'+esc(site)+'</div>'
@@ -13373,7 +13415,7 @@ function buildFull(name,course,qs){
   var site=(window.__siteName?window.__siteName():"Engrgroup23");
   var credit=(window.__creditBy?window.__creditBy():"By Engr Usman Amjad & Engr Umar Sajjid");
   var link="https://ppscengr.com/#t="+slugify(name),svg=qrSvg(link);
-  var h=wmHtml(L,site)+'<div class="egpfoot">'+esc(credit)+' \u00b7 ppscengr.com</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:760px;margin:0 auto">';
+  var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>PAST PAPERS & SOLVED MCQS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:760px;margin:0 auto">';
   h+='<div style="background:linear-gradient(135deg,#0A1730,#0B1E3D 60%,#081226);border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;border:1.5px solid #C9A227">'
     +(L?'<img src="'+L+'" style="width:84px;height:84px;border-radius:50%;border:2.5px solid #E9C46A;object-fit:cover" alt="">':"")
     +'<div><div style="font-family:Georgia,serif;font-size:30px;font-weight:700;color:#E9C46A;line-height:1.1">'+esc(site)+'</div>'
@@ -15509,7 +15551,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=66;window.__EG_BUILD=BUILD;
+  var BUILD=67;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -15837,7 +15879,8 @@ body.egBarOn #webAssist{bottom:102px}
 /* ===== BUILD 66: Global AI Search (mode switch in the search card) ===== */
 (function(){
 "use strict";
-var card=document.getElementById("gsrch");if(!card)return;
+function init(){
+var card=document.getElementById("gsrch");if(!card||card.querySelector(".gsModeBar"))return;
 var inp=document.getElementById("gsIn"),cntW=document.getElementById("gsCnt"),clr=document.getElementById("gsClr");
 var LOGO='<svg viewBox="0 0 120 120" width="112" height="112"><circle cx="60" cy="60" r="56" fill="#17264C" stroke="#E9B93C" stroke-width="3"/><circle cx="60" cy="60" r="47" fill="none" stroke="#E9B93C" stroke-width="1.4" opacity=".65"/><text x="60" y="62" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="34" fill="#fff">E23</text><text x="60" y="82" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" letter-spacing="2.5" fill="#E9B93C">ENGRGROUP</text><path d="M38 92 Q60 82 82 92" stroke="#E9B93C" stroke-width="2" fill="none"/></svg>';
 var bar=document.createElement("div");bar.className="gsModeBar";
@@ -15850,7 +15893,7 @@ var pracBtn=document.createElement("button");pracBtn.type="button";pracBtn.class
 var nbBtn=document.createElement("button");nbBtn.type="button";nbBtn.className="gsGoBtn";nbBtn.textContent="\u{1F30D} Ye website par nahi \u2014 Global AI Search karein";nbBtn.hidden=true;card.appendChild(nbBtn);
 var load=document.createElement("div");load.id="egGsLoad";load.hidden=true;
 load.innerHTML='<div class="gslStage"><div class="gslRing"></div><div>'+LOGO+'</div><div class="gslBeam"></div></div><div class="gslT">DEEP <span>SEARCHING</span></div><div class="gslS">\u{1F30D} Global AI aap ke topic par MCQs talaash raha hai...</div><div class="gslDots"><i></i><i></i><i></i></div>';
-document.body.appendChild(load);
+if(!document.getElementById("egGsLoad"))document.body.appendChild(load);
 var mode="web",cache={},lastList=[],lastTopic="",busy=false;
 function setMode(m){
   mode=m;
@@ -15922,6 +15965,8 @@ new MutationObserver(function(){
   var t=(cntW&&cntW.textContent)||"";
   nbBtn.hidden=!(t.indexOf("No matching question found")===0&&(inp.value||"").trim().length>=3);
 }).observe(cntW,{childList:true,characterData:true,subtree:true});
+}
+init();var gt=0;var giv=setInterval(function(){gt++;var c=document.getElementById("gsrch");if(!(c&&c.querySelector(".gsModeBar")))init();if(gt>75)clearInterval(giv)},800);
 })();
 </script>
 </body></html>
