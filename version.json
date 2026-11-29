@@ -1,6 +1,6 @@
 {
-  "web": 70,
+  "web": 71,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 70: Global Search Folder (searched MCQs permanent, field-wise) + Global Search 5-5 MCQs with More button + new Deep Searching animation + Study Mode fixes (Answers hide, AI Details/Examples, Font+) + ACCA/CA strip Study/Paper fix."
+  "note": "BUILD 71: Study Mode AUTO Details/Examples + Urdu toggle + ACCA/CA level folders strip fix + Global Search field classification fix + lighter watermark + screenshot/copy protection (admin/manager exempt)."
 }
