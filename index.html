@@ -2069,7 +2069,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +".egpLeft{width:126px;flex:none;display:flex;flex-direction:column;align-items:center}"
 +".egpSt1{width:98px;height:98px;margin-top:10px;transform:rotate(-11deg);opacity:.92;mix-blend-mode:multiply;pointer-events:none}"
 +".egpSheet>*{position:relative;z-index:1}"
-+".egpWmT{position:fixed;inset:-70px;z-index:0;pointer-events:none;transform:rotate(-18deg);display:flex;flex-wrap:wrap;gap:105px 85px;justify-content:center;align-content:flex-start}.egpWmTi{width:112px;height:112px;opacity:.3;flex:none}.egpWmTi svg{width:100%;height:100%;display:block}.egpWmTi:nth-child(6n+2){filter:hue-rotate(55deg) brightness(1.7) saturate(.6)}.egpWmTi:nth-child(6n+3){filter:hue-rotate(130deg) brightness(1.6) saturate(.55)}.egpWmTi:nth-child(6n+4){filter:hue-rotate(190deg) brightness(1.55) saturate(.6)}.egpWmTi:nth-child(6n+5){filter:hue-rotate(260deg) brightness(1.7) saturate(.5)}.egpWmTi:nth-child(6n){filter:hue-rotate(320deg) brightness(1.65) saturate(.55)}"
++".egpWmT{position:fixed;top:300px;left:-70px;right:-70px;bottom:-70px;z-index:0;pointer-events:none;transform:rotate(-18deg);display:flex;flex-wrap:wrap;gap:105px 85px;justify-content:center;align-content:flex-start}.egpWmTi{width:112px;height:112px;opacity:.3;flex:none}.egpWmTi svg{width:100%;height:100%;display:block}.egpWmTi:nth-child(6n+2){filter:hue-rotate(55deg) brightness(1.7) saturate(.6)}.egpWmTi:nth-child(6n+3){filter:hue-rotate(130deg) brightness(1.6) saturate(.55)}.egpWmTi:nth-child(6n+4){filter:hue-rotate(190deg) brightness(1.55) saturate(.6)}.egpWmTi:nth-child(6n+5){filter:hue-rotate(260deg) brightness(1.7) saturate(.5)}.egpWmTi:nth-child(6n){filter:hue-rotate(320deg) brightness(1.65) saturate(.55)}"
 +"#egsList{position:relative;z-index:1}"
 +"#egStudy>.egsWm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:290px;height:290px;opacity:.055;z-index:0;pointer-events:none}"
 +"@media print{body>*{display:none!important}body>#egPaper{display:block!important;position:static!important;overflow:visible!important;background:#fff}.egpBar{display:none!important}.egpSheet{box-shadow:none!important;margin:0!important;max-width:none!important}}"
@@ -2079,7 +2079,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +".egpLockCard .t2{font-size:13.5px;color:#C7D2EA;line-height:1.55;margin-top:6px}"
 +".egpLockCard .lkb{margin-top:12px;background:linear-gradient(180deg,#F5C542,#E9B93C);border:2px solid #B97E10;color:#4A3503;font:900 14.5px system-ui,sans-serif;border-radius:999px;padding:11px 20px;cursor:pointer}"
 +".egpPHd,.egpPFt{display:none}"
-+"@media print{.egpPHd{display:flex;position:fixed;top:0;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:3mm;background:#fff;z-index:5}.egpPHd svg{width:30px;height:30px;flex:none}.egpPHdTx{line-height:1.15}.egpPHdTx b{font:900 14.5px Georgia,serif;color:#17264C}.egpPHdTx b i{color:#C9A227;font-style:normal}.egpPHdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8;font-family:system-ui,sans-serif}.egpPHdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}.egpPFt{display:block;position:fixed;bottom:0;left:0;right:0;text-align:center;border-top:1.5px solid #E3E9F4;padding-top:2.5mm;font-size:10.5px;color:#66738C;background:#fff;z-index:5}.egpPFt b{color:#1B5FBF}.egpLockCard .lkb{display:none!important}@page{margin:16mm 11mm 15mm}}";
++"@media print{.egpPHd{display:flex;position:fixed;top:0;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:3mm;background:#fff;z-index:5}.egpPHd svg{width:30px;height:30px;flex:none}.egpPHdTx{line-height:1.15}.egpPHdTx b{font:900 14.5px Georgia,serif;color:#17264C}.egpPHdTx b i{color:#C9A227;font-style:normal}.egpPHdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8;font-family:system-ui,sans-serif}.egpPHdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}.egpPFt{display:block;position:fixed;bottom:0;left:0;right:0;text-align:center;border-top:1.5px solid #E3E9F4;padding-top:2.5mm;font-size:10.5px;color:#66738C;background:#fff;z-index:5}.egpPFt b{color:#1B5FBF}.egpWmT{top:56mm}.egpLockCard .lkb{display:none!important}@page{margin:16mm 11mm 15mm}}";
     document.head.appendChild(_st)}
     function wmTiles(){var s="";for(var i=0;i<12;i++)s+='<span class="egpWmTi">'+logoSvg("egpWmI")+"</span>";return '<div class="egpWmT">'+s+"</div>"}
     function logoSvg(cls){
@@ -13270,7 +13270,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <style id="egPrintCss">
 #egPrint{display:none}
-#egPrint .egwmT{position:fixed;inset:-60px;z-index:0;pointer-events:none;transform:rotate(-18deg);display:flex;flex-wrap:wrap;gap:105px 85px;justify-content:center;align-content:flex-start}
+#egPrint .egwmT{position:fixed;top:78mm;left:-60px;right:-60px;bottom:-60px;z-index:0;pointer-events:none;transform:rotate(-18deg);display:flex;flex-wrap:wrap;gap:105px 85px;justify-content:center;align-content:flex-start}
 #egPrint .egwmTi{width:112px;height:112px;opacity:.28;flex:none}
 #egPrint .egwmTi img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 #egPrint .egwmTi:nth-child(6n+2){filter:hue-rotate(55deg) brightness(1.25) saturate(.75)}
@@ -15551,7 +15551,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=68;window.__EG_BUILD=BUILD;
+  var BUILD=69;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

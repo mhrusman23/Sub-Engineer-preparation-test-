@@ -1,6 +1,6 @@
 {
-  "web": 68,
+  "web": 69,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 68: 'Free & Paid Past Papers' tagline everywhere (header, hero, PDF bars and footers)."
+  "note": "BUILD 69: Watermark tiles only over the MCQs area \u2014 not over the name/subject (candidate) box or record header."
 }
