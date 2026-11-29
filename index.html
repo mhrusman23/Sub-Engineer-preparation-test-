@@ -2105,7 +2105,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function ppCount(){var c=0;for(var k in PP.ans)c++;return c}
     function ppPaint(qi){var box=document.querySelector('#egPaper .egpQ[data-i="'+qi+'"]');if(!box)return;box.querySelectorAll(".egpOpt").forEach(function(o,j){o.classList.toggle("sel",PP.ans[qi]===j)})}
     function ppBar(){var c=document.getElementById("egpCnt");if(c)c.textContent="Answered "+ppCount()+" / "+PP.qs.length;var f=document.getElementById("egpFootC");if(f)f.textContent="Answered "+ppCount()+" / "+PP.qs.length}
-    function ppSubmit(auto){if(PP.sub)return;var un=PP.qs.length-ppCount();if(!auto&&un>0&&!confirm(un+" sawal khaali hain. Phir bhi paper submit kar dein?"))return;PP.sub=true;if(window.__egPaperT){clearInterval(window.__egPaperT);window.__egPaperT=null}
+    function ppSubmit(auto){if(PP.sub)return;var un=PP.qs.length-ppCount();if(!auto&&un>0&&!PP.arm){PP.arm=true;var b1=document.getElementById("egpSub");if(b1)b1.textContent="Submit anyway? ("+un+" unanswered)";var b2=document.getElementById("egpSub2");if(b2)b2.textContent="Submit anyway? ("+un+" unanswered) \u279C";return}PP.sub=true;if(window.__egPaperT){clearInterval(window.__egPaperT);window.__egPaperT=null}
       var cor=0,wr=0;PP.qs.forEach(function(q,qi){if(PP.ans[qi]==null)return;if(PP.ans[qi]===q.ans)cor++;else wr++});
       var net=cor-wr*0.25,total=PP.qs.length,pct=total?Math.round(cor/total*100):0,used=Math.round((Date.now()-PP.t0)/1000);
       document.querySelectorAll("#egPaper .egpQ").forEach(function(box,qi){var q=PP.qs[qi];box.querySelectorAll(".egpOpt").forEach(function(o,j){o.classList.remove("sel");if(j===q.ans)o.classList.add("good");else if(PP.ans[qi]===j)o.classList.add("bad")})});
@@ -2136,7 +2136,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       +qh
       +'<div class="egpFoot"><span id="egpFootC">Answered 0 / '+qs.length+'</span><button type="button" class="sb2" id="egpSub2">Submit Paper \u279C</button></div></div>';
       document.body.appendChild(ov);document.body.style.overflow="hidden";
-      document.getElementById("egpX").addEventListener("click",function(){if(!PP.sub&&ppCount()&&!confirm("Paper band kar dein? Jawab save nahi honge."))return;closeModes()});
+      document.getElementById("egpX").addEventListener("click",function(){closeModes()});
       document.getElementById("egpSub").addEventListener("click",function(){ppSubmit(false)});
       document.getElementById("egpSub2").addEventListener("click",function(){ppSubmit(false)});
       ov.querySelector(".egpSheet").addEventListener("click",function(ev){var o=ev.target&&ev.target.closest?ev.target.closest(".egpOpt"):null;if(!o||PP.sub)return;var qbox=o.parentNode&&o.parentNode.parentNode;if(!qbox)return;var qi=+qbox.getAttribute("data-i"),j=+o.getAttribute("data-j");if(PP.ans[qi]===j)delete PP.ans[qi];else PP.ans[qi]=j;ppPaint(qi);ppBar()});
@@ -4671,7 +4671,13 @@ window.__vipLocked=function(f){
   try{return !!(VIP.on&&VIP[f]&&!vipMember())}catch(_){return false}
 };
 window.__vipAiGuard=function(f,label){
-  if(f==="aiAsk"||f==="aiUrdu"||f==="aiHint")return window.__useGate(f,label,10);
+  if(f==="aiAsk"||f==="aiUrdu"||f==="aiHint"){
+    if(!window.__vipLocked(f))return true;
+    if(window.__useCount(f,10))return true;
+    if(window.__VISITOR){try{alert("You have used your 10 free MCQs. Please log in to continue.")}catch(_){}try{if(typeof goLogin==="function")goLogin()}catch(_){}}
+    else vipShow(label);
+    return false;
+  }
   if(window.__vipLocked(f)){vipShow(label);return false}
   return true;
 };
@@ -15463,7 +15469,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=64;window.__EG_BUILD=BUILD;
+  var BUILD=65;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

@@ -1,6 +1,6 @@
 {
- "web": 64,
+ "web": 65,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 64: Ask AI, AI Urdu Translation and AI Hint now give every student 10 free MCQs when they are set to Premium in VIP settings - after the 10 free MCQs, only VIP members can continue."
+ "note": "BUILD 65: Paper Mode close (X) button fixed - it now closes with one tap, and Submit first warns inline if questions are unanswered. New visitors: after the 10 free AI MCQs (Ask AI / Urdu / Hint on Premium), login is now required to continue."
 }
