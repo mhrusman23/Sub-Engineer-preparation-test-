@@ -1,6 +1,6 @@
 {
- "web": 51,
+ "web": 52,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 51: Themes page now has a Display setting \u2014 Auto / Mobile Look / Website Look \u2014 choose the mobile or website look on any device, including inside the mobile app."
+ "note": "BUILD 52: Website Look now also works on phone screens \u2014 when you pick Website Look yourself, the mobile bottom bar turns off and the website layout (wide cards grid, website hero) applies on the phone and in the app too."
 }

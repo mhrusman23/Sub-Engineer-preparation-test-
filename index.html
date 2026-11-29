@@ -10129,7 +10129,7 @@ hide:function(){clearTimeout(timer);if(el)el.classList.remove("on")}};})();</scr
 </script>
 <script>
 /* Platform mode: installed app (standalone) = "app", browser website = "web". Premium look only. */
-try{var _pm=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;var _pltM=null;try{_pltM=localStorage.getItem("eg23plt")}catch(e){}document.documentElement.setAttribute("data-plt",(_pltM==="app"||_pltM==="web")?_pltM:(_pm?"app":"web"));window.__egPltAuto=_pm?"app":"web";
+try{var _pm=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;var _pltM=null;try{_pltM=localStorage.getItem("eg23plt")}catch(e){}document.documentElement.setAttribute("data-plt",(_pltM==="app"||_pltM==="web")?_pltM:(_pm?"app":"web"));if(_pltM==="app"||_pltM==="web")document.documentElement.setAttribute("data-pltf","1");window.__egPltAuto=_pm?"app":"web";
 window.__EG_ACC={navy:["#2563EB","#1E40AF"],indigo:["#4F46E5","#3730A3"],purple:["#7C3AED","#5B21B6"],pink:["#DB2777","#9D174D"],red:["#DC2626","#991B1B"],crimson:["#BE123C","#881337"],orange:["#EA580C","#9A3412"],amber:["#D97706","#92400E"],gold:["#B97E10","#8A5E0B"],lime:["#65A30D","#3F6212"],green:["#059669","#065F46"],teal:["#0D9488","#115E59"],cyan:["#0284C7","#075985"],slate:["#475569","#1E293B"],brown:["#92400E","#5B2A0C"]};
 window.__egSetTheme=function(thm,acc){var d=document.documentElement;if(thm&&["light","dark","colourful"].indexOf(thm)>=0){d.setAttribute("data-thm",thm);try{localStorage.setItem("eg23thm",thm)}catch(e){}}if(acc&&window.__EG_ACC[acc]){var c=window.__EG_ACC[acc];d.style.setProperty("--accent",c[0]);d.style.setProperty("--accD",c[1]);try{localStorage.setItem("eg23acc",acc)}catch(e){}}try{if(localStorage.getItem("lookMode")==="classic"){localStorage.setItem("lookMode","premium");d.setAttribute("data-look","premium");}}catch(e){}};
 var _t=_pm?"dark":"light",_a=_pm?"gold":"indigo";try{_t=localStorage.getItem("eg23thm")||_t;_a=localStorage.getItem("eg23acc")||_a}catch(e){}
@@ -12568,6 +12568,27 @@ html[data-look="premium"][data-plt="web"] .ycards{grid-template-columns:repeat(4
  html[data-plt="web"] #egSide .egSFoot{margin-top:auto;padding:12px 8px 2px;border-top:1px solid rgba(255,255,255,.10);font-size:11.5px;color:#8FA3C8;line-height:1.5}
 }
 </style>
+<style id="egPltForceCss">
+/* ===== FORCED WEBSITE LOOK ON PHONE (BUILD 52) =====
+   Website layout wale tamam rules min-width:900/1024 ke andar hain, is liye phone par
+   data-plt="web" ka koi asar nahi hota tha. Jab user KHUD Website Look chune (data-pltf=1)
+   to chhoti screen par bhi website look chale: neeche wali bar band, cards 3 hisso me,
+   hero website style. Auto par (pltf na ho) purana responsive behaviour barqarar. */
+@media (max-width:899px){
+html[data-plt="web"][data-pltf="1"] #egTab{display:none!important}
+html[data-plt="web"][data-pltf="1"] body.egBarOn{padding-bottom:20px!important}
+html[data-plt="web"][data-pltf="1"] .wrap{max-width:1240px}
+html[data-plt="web"][data-pltf="1"] .ycards{grid-template-columns:repeat(3,1fr)}
+html[data-look="premium"][data-plt="web"][data-pltf="1"] .hero{background:linear-gradient(130deg,var(--accD),#0B1530 72%)!important;border-color:rgba(255,255,255,.16)!important;color:#EDF1FA;box-shadow:0 14px 30px rgba(11,21,48,.28)}
+html[data-look="premium"][data-plt="web"][data-pltf="1"] .hbrand{color:#FFFFFF!important}
+html[data-look="premium"][data-plt="web"][data-pltf="1"] .hbrand b{background:linear-gradient(92deg,#F3D27A,#E9C46A)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+html[data-look="premium"][data-plt="web"][data-pltf="1"] .hkick{color:#E9C46A!important}
+html[data-look="premium"][data-plt="web"][data-pltf="1"] .htag{color:rgba(255,255,255,.75)!important}
+html[data-look="premium"][data-plt="web"][data-pltf="1"] .hstat,html[data-look="premium"][data-plt="web"][data-pltf="1"] .hstats>*{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.14)!important;color:#EDF1FA}
+html[data-look="premium"][data-plt="web"][data-pltf="1"] .hstat b{color:#E9C46A!important}
+html[data-look="premium"][data-plt="web"][data-pltf="1"][data-thm="colourful"] .hero{background:linear-gradient(135deg,var(--accent),var(--accD))!important}
+}
+</style>
 <style id="premiumIvoryTestCss">
 /* ===== PREMIUM MCQ LOOK: SMOOTH 6 - IVORY MINIMAL (user pick, 2026-11-23) =====
    Sirf Premium look ke test screen par (html[data-look="premium"] #test).
@@ -14932,7 +14953,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=51;window.__EG_BUILD=BUILD;
+  var BUILD=52;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
