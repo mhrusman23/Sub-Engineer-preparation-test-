@@ -11705,6 +11705,9 @@ body.acNewMode #homeCards .ycard:not(.add){display:none!important}
 #courseCentre .cc2Rex:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #1B2A4A}
 @media(max-width:640px){#courseCentre .cc2Rex,#courseCentre .cc2Full{width:100%}}
 #courseCentre .cc2Note{font-size:13.5px;opacity:.75;margin:12px 0 0}
+#courseCentre .cc2Tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+#courseCentre .cc2Tab{border:2px solid #1B2A4A;background:#fff;color:#1B2A4A;border-radius:999px;padding:9px 16px;font:800 13.5px system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #1B2A4A}
+#courseCentre .cc2Tab.on{background:linear-gradient(135deg,#F5C542,#C9A227);color:#231a04;border-color:#8a6d1f;box-shadow:3px 3px 0 #8a6d1f}
 #courseCentre.cc2Classic .cc2Body{display:none}
 body.cc2Scraping #yearView{visibility:hidden!important}
 body.cc2Scraping #homeCards{visibility:hidden!important}
@@ -11720,7 +11723,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
 (function(){
   "use strict";
   var SKIP={"ACCA":1,"CA":1};
-  var cache={},builtFor="",building=false,curCourseName="";
+  var cache={},builtFor="",building=false,curCourseName="",curFolder="";
   function savedMode(){try{var v=localStorage.getItem("eg23acView");return v==="new"||v==="classic"?v:null}catch(e){return null}}
   function effMode(){return savedMode()||"classic"}
   function setMode(m){try{localStorage.setItem("eg23acView",m)}catch(e){}apply()}
@@ -11759,7 +11762,11 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
   function render(){
     if(!cache[curCourseName]){listEl.innerHTML='<p class="cc2Note">Preparing subjects...</p>';return}
     var html="",firstNm="";
-    cache[curCourseName].forEach(function(g){
+    var groups=cache[curCourseName],act=null;
+    groups.forEach(function(g){if(!act&&curFolder&&(g.title===curFolder||g.title.indexOf(curFolder)>=0||curFolder.indexOf(g.title)>=0))act=g});
+    if(!act)act=groups[0];if(act)curFolder=act.title;
+    if(groups.length>1){html+='<div class="cc2Tabs">';groups.forEach(function(g){html+='<button type="button" class="cc2Tab'+(g===act?" on":"")+'" data-f="'+esc(g.title)+'">'+esc(g.title)+'</button>'});html+='</div>'}
+    if(act){var g=act;
       g.subjects.forEach(function(s){
         if(!firstNm)firstNm=s.name;
         html+='<div class="cc2Card" data-nm="'+esc(s.name.toLowerCase())+'"><div class="cc2Main"><div class="cc2Name">'+esc(s.name)+'</div><div class="cc2Type">'+esc(g.title)+' \u00B7 Solved MCQs'+(s.n?' \u00B7 '+s.n+' Q':'')+'</div></div>'
@@ -11769,7 +11776,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
           +(((window.__vipMarked&&window.__vipMarked(curCourseName,s.name))||(window.__feat&&window.__feat("fullpdf")))?'<button type="button" class="cc2Full" data-nm3="'+esc(s.name)+'">\u{1F4E5} Full MCQs (PDF)</button>':"")
           +'</div>';
       });
-    });
+    }
     if(firstNm)searchEl.placeholder="Search a subject... e.g. "+firstNm;
     listEl.innerHTML=html||'<p class="cc2Note">No subjects in this folder yet.</p>';
     listEl.querySelectorAll(".cc2Btn").forEach(function(b){
@@ -11780,6 +11787,9 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     });
     listEl.querySelectorAll(".cc2Full").forEach(function(b){
       b.addEventListener("click",function(){if(window.__fullMcqGuard&&!window.__fullMcqGuard())return;var nm=b.getAttribute("data-nm3");var mk=window.__vipMarked&&window.__vipMarked(curCourseName,nm);if(mk&&window.__vipGuard&&!window.__vipGuard(curCourseName,nm))return;if(window.__egFullPdf)window.__egFullPdf(nm,curCourseName)});
+    });
+    listEl.querySelectorAll(".cc2Tab").forEach(function(b){
+      b.addEventListener("click",function(){curFolder=b.getAttribute("data-f");render()});
     });
   }
   function yvOpen(){var yv=document.getElementById("yearView");return !!(yv&&!yv.hidden)}
@@ -11877,9 +11887,13 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
       b.classList.toggle("on",b.getAttribute("data-m")===m);
     });
     if(m==="new"){
+      var yvT=document.getElementById("yTitle");
+      if(yvT&&yvOpen()){var tt0=(yvT.textContent||"").trim();if(tt0)curFolder=tt0}
+      var dispF="";
+      if(curFolder){if(cache[course]){cache[course].forEach(function(g){if(!dispF&&(g.title===curFolder||g.title.indexOf(curFolder)>=0||curFolder.indexOf(g.title)>=0))dispF=g.title})}else dispF=curFolder}
       kickEl.textContent="EXAM CENTRE";
-      titleEl.textContent=course+" Past Papers";
-      if(subEl)subEl.textContent="Here you will find all "+course+" subjects with solved MCQs. Pick a subject and take the exam.";
+      titleEl.textContent=dispF?dispF:course+" Past Papers";
+      if(subEl)subEl.textContent=dispF?("Subjects of "+dispF+" \u00B7 "+course+". Pick a subject and take the exam."):("Here you will find all "+course+" subjects with solved MCQs. Pick a subject and take the exam.");
       if(!cache[course]&&!building){
         var dg=null;try{dg=window.__folderGroups?window.__folderGroups(course):null}catch(e){}
         if(dg){cache[course]=dg;builtFor=course;render()}
@@ -14955,7 +14969,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=53;window.__EG_BUILD=BUILD;
+  var BUILD=54;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

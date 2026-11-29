@@ -1,6 +1,6 @@
 {
- "web": 53,
+ "web": 54,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 53: Subject tests opened from a course folder now show the full classic test display again — Question X of Y, Attempted total, score bar, progress and Question map — while AI keeps adding new MCQs in the background. The Practice MCQs card keeps its focused AI Practice design."
+ "note": "BUILD 54: New Template in course folders is now folder-wise like Classic — switching to New Template inside a folder shows only that folder's subjects (with folder tabs to switch), instead of mixing all years together."
 }
