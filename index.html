@@ -14985,12 +14985,12 @@ body.egBarOn #webAssist{bottom:102px}
   function blocked(){
     if(!vis(document.getElementById("start")))return true;
     var _am=document.getElementById("appmenu");if(_am&&getComputedStyle(_am).display!=="none"&&getComputedStyle(_am).visibility!=="hidden")return true;
-    if(sheet.classList.contains("on"))return true;
+    if(sheet.classList.contains("on")&&vis(sheet))return true;
     var _yv=document.getElementById("yearView");if(_yv&&vis(_yv))return true;
-    var _hc=document.getElementById("homeCards");if(_hc&&/All courses/.test(_hc.textContent||""))return true;
+    var _hc=document.getElementById("homeCards");if(_hc&&vis(_hc)&&/All courses/.test(_hc.textContent||""))return true;
     var ids=["test","result","editor","engLab","rexOverlay","quizBox","aip","vipw"];
     for(var i=0;i<ids.length;i++){if(vis(document.getElementById(ids[i])))return true}
-    if(document.querySelector(".toolPage.open"))return true;
+    var _tp=document.querySelector(".toolPage.open");if(_tp&&vis(_tp))return true;
     return false;
   }
   setInterval(function(){if(!document.getElementById("egTab"))document.body.appendChild(bar);var on=!blocked();bar.classList.toggle("on",on);document.body.classList.toggle("egBarOn",on)},300);
@@ -15129,14 +15129,14 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=59;window.__EG_BUILD=BUILD;
+  var BUILD=60;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
     var _am=document.getElementById("appmenu");if(_am&&getComputedStyle(_am).display!=="none"&&getComputedStyle(_am).visibility!=="hidden")return true;
     var ids=["test","result","editor","engLab","rexOverlay","quizBox","aip","vipw"];
     for(var i=0;i<ids.length;i++){if(vis(document.getElementById(ids[i])))return true}
-    if(document.querySelector(".toolPage.open"))return true;
+    var _tp=document.querySelector(".toolPage.open");if(_tp&&vis(_tp))return true;
     return false;
   }
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
