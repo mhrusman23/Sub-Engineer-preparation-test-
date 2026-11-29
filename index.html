@@ -4671,24 +4671,27 @@ window.__vipLocked=function(f){
   try{return !!(VIP.on&&VIP[f]&&!vipMember())}catch(_){return false}
 };
 window.__vipAiGuard=function(f,label){
+  if(f==="aiAsk"||f==="aiUrdu"||f==="aiHint")return window.__useGate(f,label,10);
   if(window.__vipLocked(f)){vipShow(label);return false}
   return true;
 };
-window.__useCount=function(f){
+window.__useCount=function(f,lim){
   if(!window.__vipLocked(f))return true;
+  var LIM=(typeof lim==="number"&&lim>0)?lim:3;
   var k="eg23use_"+f,c=0;try{c=+localStorage.getItem(k)||0}catch(_){}
-  if(c>=3)return false;
+  if(c>=LIM)return false;
   try{localStorage.setItem(k,String(c+1))}catch(_){}
   return true;
 };
-window.__useLeft=function(f){
+window.__useLeft=function(f,lim){
   if(!window.__vipLocked(f))return 99;
+  var LIM=(typeof lim==="number"&&lim>0)?lim:3;
   var c=0;try{c=+localStorage.getItem("eg23use_"+f)||0}catch(_){}
-  return Math.max(0,3-c);
+  return Math.max(0,LIM-c);
 };
-window.__useGate=function(f,label){
+window.__useGate=function(f,label,lim){
   if(!window.__vipLocked(f))return true;
-  if(window.__useCount(f))return true;
+  if(window.__useCount(f,lim))return true;
   vipShow(label);return false;
 };
 window.__useDeny=function(f,label){
@@ -5115,17 +5118,17 @@ function openVip(){
   const urduRow=el("label");urduRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const urduCb=document.createElement("input");urduCb.type="checkbox";urduCb.id="vipAiUrdu";urduCb.style.cssText="width:20px;height:20px;flex:none";
   urduRow.appendChild(urduCb);
-  const urduTx=el("span","","");urduTx.innerHTML="<b>\u{1F310} AI Urdu Translation \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members will see the Urdu translation button in tests; it stays hidden for other students.</small>";urduRow.appendChild(urduTx);
+  const urduTx=el("span","","");urduTx.innerHTML="<b>\u{1F310} AI Urdu Translation \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 10 free MCQs with Urdu translation; after that only VIP members can use it.</small>";urduRow.appendChild(urduTx);
   box.appendChild(urduRow);
   const hintRow=el("label");hintRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const hintCb=document.createElement("input");hintCb.type="checkbox";hintCb.id="vipAiHint";hintCb.style.cssText="width:20px;height:20px;flex:none";
   hintRow.appendChild(hintCb);
-  const hintTx=el("span","","");hintTx.innerHTML="<b>\u{1F4A1} AI Hint \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members will see the Hint button in tests; it stays hidden for other students.</small>";hintRow.appendChild(hintTx);
+  const hintTx=el("span","","");hintTx.innerHTML="<b>\u{1F4A1} AI Hint \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 10 free MCQs with AI Hint; after that only VIP members can use it.</small>";hintRow.appendChild(hintTx);
   box.appendChild(hintRow);
   const askRow=el("label");askRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const askCb=document.createElement("input");askCb.type="checkbox";askCb.id="vipAiAsk";askCb.style.cssText="width:20px;height:20px;flex:none";
   askRow.appendChild(askCb);
-  const askTx=el("span","","");askTx.innerHTML="<b>\u{1F4AC} Ask AI (MCQs) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can use the Ask AI button inside tests; other students will see the VIP sheet when they tap it.</small>";askRow.appendChild(askTx);
+  const askTx=el("span","","");askTx.innerHTML="<b>\u{1F4AC} Ask AI (MCQs) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 10 free MCQs with Ask AI; after that only VIP members can use it, and other students will see the VIP sheet when they tap it.</small>";askRow.appendChild(askTx);
   box.appendChild(askRow);
   const paperRow=el("label");paperRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const paperCb=document.createElement("input");paperCb.type="checkbox";paperCb.id="vipPaperMode";paperCb.style.cssText="width:20px;height:20px;flex:none";
@@ -15460,7 +15463,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=63;window.__EG_BUILD=BUILD;
+  var BUILD=64;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
