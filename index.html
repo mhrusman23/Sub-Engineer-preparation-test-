@@ -9199,10 +9199,75 @@ function openChat(){
   if(!chatEl)chatEl=buildChat();
   chatNoteSync();chatCfgLoad();
   chatEl.hidden=false;chatListen();chatScroll();
+  if(!navigator.onLine){chatCacheRender();const nt0=document.getElementById("chatNt");if(nt0)nt0.textContent="You are offline. You can still write messages \u2014 they will send automatically when internet returns."}
+  chatFlush();
 }
 function chatOff(){
   if(chatUn){try{chatUn()}catch(_){}chatUn=null}
 }
+/* ===== OFFLINE CHAT JUGAAD (2026-11-29): bina internet message likho to wo
+   phone me save ho jata hai (outbox) aur neeche "waiting for internet" ke sath
+   dikhta hai; internet ate hi khud ba-khud send ho jata hai. Aakhri chat bhi
+   phone me save rehti hai taake offline parhi ja sake. ===== */
+let chatFlushing=false;
+function chatOutGet(){try{return JSON.parse(localStorage.getItem("eg23chatOut")||"[]")}catch(_){return[]}}
+function chatOutSet(a){try{localStorage.setItem("eg23chatOut",JSON.stringify(a.slice(-50)))}catch(_){}}
+function chatQueue(txt){
+  const cu=auth.currentUser;if(!cu)return;
+  const a=chatOutGet();a.push({uid:cu.uid,name:chatName(),txt:String(txt).slice(0,300),ts:Date.now(),sending:false});chatOutSet(a);
+  chatRenderPending();
+}
+function chatRenderPending(){
+  const lst=document.getElementById("chatLst");if(!lst)return;
+  lst.querySelectorAll(".cmsg.pend").forEach(function(n){n.remove()});
+  const a=chatOutGet();
+  const emp=lst.querySelector(".mtempty");if(emp&&a.length)emp.remove();
+  a.forEach(function(m){
+    if(m.sending)return;
+    const b=el("div","cmsg me pend");b.style.opacity=".65";
+    b.appendChild(el("span","cn","You"));
+    b.appendChild(document.createTextNode(String(m.txt||"")));
+    b.appendChild(el("span","ct","\u{1F550} waiting for internet"));
+    lst.appendChild(b);
+  });
+  if(a.length)chatScroll();
+}
+async function chatFlush(){
+  if(chatFlushing||!navigator.onLine)return;
+  const cu=auth.currentUser;if(!cu)return;
+  let a=chatOutGet();if(!a.length)return;
+  chatFlushing=true;
+  try{
+    const items=a.slice();
+    for(const m of items){
+      if(m.uid!==cu.uid)continue;
+      m.sending=true;chatOutSet(a);chatRenderPending();
+      try{
+        await addDoc(collection(db,"chat"),{uid:cu.uid,name:m.name||chatName(),txt:String(m.txt||"").slice(0,300),ts:serverTimestamp()});
+        a=a.filter(function(x){return x!==m});chatOutSet(a);
+      }catch(_){m.sending=false;chatOutSet(a)}
+    }
+  }finally{chatFlushing=false;chatRenderPending()}
+}
+function chatCacheSave(arr){
+  try{localStorage.setItem("eg23chatCache",JSON.stringify(arr.slice(-60).map(function(m){return{uid:m.uid,name:m.name,txt:m.txt,ts:(m.ts&&m.ts.toDate?m.ts.toDate().getTime():(+m.ts||Date.now()))}})))}catch(_){}
+}
+function chatCacheRender(){
+  let arr=[];try{arr=JSON.parse(localStorage.getItem("eg23chatCache")||"[]")}catch(_){}
+  const lst=document.getElementById("chatLst");if(!lst||!arr.length)return false;
+  const cu=auth.currentUser;lst.textContent="";
+  arr.forEach(function(m){
+    const me=cu&&m.uid===cu.uid;
+    const b=el("div","cmsg "+(me?"me":"them"));
+    b.appendChild(el("span","cn",me?"You":(m.name||"User")));
+    b.appendChild(document.createTextNode(String(m.txt||"")));
+    b.appendChild(el("span","ct",m.ts?new Date(m.ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""));
+    lst.appendChild(b);
+  });
+  chatRenderPending();chatScroll();return true;
+}
+window.addEventListener("online",function(){chatFlush()});
+setInterval(function(){if(navigator.onLine&&chatOutGet().length)chatFlush()},30000);
 function buildChat(){
   const dl=el("div");dl.id="chatp";dl.hidden=true;
   dl.style.cssText="position:fixed;inset:0;z-index:1150;background:rgba(8,12,26,.62);display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto";
@@ -9246,14 +9311,16 @@ function buildChat(){
     if(!cu){nt.textContent="Please log in to use the chat.";return}
     const now=Date.now();
     if(chatLast&&now-chatLast<2000){nt.textContent="Easy there 🙂 wait 2 seconds and send again.";return}
-    sb.disabled=true;inp.disabled=true;nt.textContent="Sending…";
+    const msg=tx.slice(0,300);
+    if(!navigator.onLine){chatQueue(msg);inp.value="";chatLast=Date.now();nt.textContent="No internet \u2014 your message is saved on your phone. It will send automatically when internet returns.";inp.focus();return}
+    sb.disabled=true;inp.disabled=true;nt.textContent="Sending\u2026";
     try{
-      await addDoc(collection(db,"chat"),{uid:cu.uid,name:chatName(),txt:tx.slice(0,300),ts:serverTimestamp()});
+      await addDoc(collection(db,"chat"),{uid:cu.uid,name:chatName(),txt:msg,ts:serverTimestamp()});
       inp.value="";chatLast=Date.now();nt.textContent="";
       chatScroll();
     }catch(e){
-      nt.textContent="Send fail: "+((e&&(e.code||e.message))||e);
-      alert("\u26A0\uFE0F Message could not be sent: "+((e&&(e.code||e.message))||e)+" \u2014 "+(e&&e.code==="permission-denied"?"the rules still need to be published (Firebase Console \u2192 Firestore \u2192 Rules).":"try again in a moment."));
+      chatQueue(msg);inp.value="";chatLast=Date.now();
+      nt.textContent="Could not send right now \u2014 your message is saved. It will send automatically when internet returns.";
     }
     finally{sb.disabled=false;inp.disabled=false;inp.focus()}
   };
@@ -9282,8 +9349,9 @@ function chatListen(){
         b.appendChild(el("span","ct",m.ts&&m.ts.toDate?m.ts.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""));
         lst.appendChild(b);
       });
-      chatScroll();
+      chatCacheSave(arr);chatRenderPending();chatScroll();
     },err=>{
+      if(chatCacheRender()){const nt3=document.getElementById("chatNt");if(nt3)nt3.textContent="You are offline \u2014 showing your saved chat. New messages will load when internet returns.";return}
       lst.textContent="";
       const er=err&&(err.code||err.message)||String(err);
       lst.appendChild(el("div","mtempty",er==="permission-denied"?"Chat could not open yet \u2014 the site's security rules are being updated. Please try again shortly.":("Chat could not load: "+er)));
@@ -15129,7 +15197,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=60;window.__EG_BUILD=BUILD;
+  var BUILD=61;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
