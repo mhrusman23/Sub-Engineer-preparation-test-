@@ -10014,7 +10014,7 @@ function showHtml(it,html){
       const reply=t=>{try{f.contentWindow.postMessage({t:"eg23aires",i:d.i,text:t},"*")}catch(_){}};
       try{
         const L="ABCDEFGH",opts=(d.o||[]).map((x,k)=>L.charAt(k)+") "+x).join("\n");
-        const ctx="You are a friendly civil engineering tutor for PPSC Sub Engineer exam students. MCQ: "+d.q+"\nOptions:\n"+opts+"\nCorrect answer: "+(d.a>=0?L.charAt(d.a):"unknown")+"\nStudent picked: "+L.charAt(d.p);
+        const ctx="You are a friendly tutor on Engrgroup23, a study website for all subjects. Explain the MCQ in the context of its own subject; never assume it is a PPSC or civil engineering question."+((it&&it.title)?" This MCQ is from '"+it.title+"'.":"")+" MCQ: "+d.q+"\nOptions:\n"+opts+"\nCorrect answer: "+(d.a>=0?L.charAt(d.a):"unknown")+"\nStudent picked: "+L.charAt(d.p);
         const s=await window.__aiStart(ctx,"askai");
         const out=await s.send("Explain this MCQ in simple English: why the correct answer is correct and why the other options are wrong. Keep the answer short and clear, 5-6 lines.",t=>reply(t));
         reply(out||"The AI did not answer, please try again.");
@@ -15761,7 +15761,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=91;window.__EG_BUILD=BUILD;
+  var BUILD=92;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

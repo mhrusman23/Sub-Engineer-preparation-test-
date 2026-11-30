@@ -1,6 +1,6 @@
 {
- "web": 91,
+ "web": 92,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "Global Search: pressing Enter now always runs the Global AI search (DEEP SEARCHING scanning) — no need to switch modes first"
+ "note": "Ask AI inside Mock Test / HTML quiz files is now subject-aware too — the last PPSC/Civil-only prompt is removed; AI answers in the context of the question's own subject"
 }
