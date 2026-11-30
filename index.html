@@ -3419,10 +3419,10 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var pcfg={title:hpageTitle(),course:"",ts:Date.now(),secs:usedAtEnd,pct:Math.round(pct*10)/10,right:c.ok,total:order.length,items:pitems};
       try{if(window.__mistakeAdd&&typeof wrongLog!=="undefined"&&wrongLog.length){window.__mistakeAdd(wrongLog.map(function(x){var q=Q[x.id];return q?{q:q.text,opts:q.opts,ans:q.ans,sub:pcfg.title}:null}).filter(Boolean),pcfg.title)}}catch(e){}
       try{if(window.__submitScore)window.__submitScore(pcfg)}catch(e){}
-      var pb1=el("button","btn sharebtn","\u{1F4C4} Only Record (PDF)");pb1.type="button";pb1.addEventListener("click",function(){window.__egPdf(pcfg,false)});
+      var pb1=el("button","btn sharebtn","\u{1F4C4} Only Record (PDF)");pb1.type="button";pb1.addEventListener("click",function(){if(window.__pdfRecordGuard&&!window.__pdfRecordGuard())return;window.__egPdf(pcfg,false)});
       var pb2=el("button","btn sharebtn","\u{1F4C4} Record with MCQs (PDF)");pb2.type="button";pb2.addEventListener("click",function(){if(window.__pdfMcqGuard&&!window.__pdfMcqGuard())return;window.__egPdf(pcfg,true)});
       sr.appendChild(pb1);sr.appendChild(pb2);
-      if(window.__shareResult){var pb3=el("button","btn sharebtn","\u{1F4E4} Share Result (Photo + Link)");pb3.type="button";pb3.addEventListener("click",function(){window.__shareResult(pcfg)});sr.appendChild(pb3)}
+      if(window.__shareResult){var pb3=el("button","btn sharebtn","\u{1F4E4} Share Result (Photo + Link)");pb3.type="button";pb3.addEventListener("click",function(){if(window.__shareRecordGuard&&!window.__shareRecordGuard())return;window.__shareResult(pcfg)});sr.appendChild(pb3)}
       if(window.__egCert&&pcfg.pct>=60&&(!window.__feat||window.__feat("cert"))){var pb4=el("button","btn sharebtn","\u{1F3C6} Certificate (PDF)");pb4.type="button";pb4.addEventListener("click",function(){window.__egCert(pcfg)});sr.appendChild(pb4)}
     }
     /* ---- progress on the result page ---- */
@@ -4708,11 +4708,11 @@ setTimeout(netCheckTick,20000);
 setInterval(netCheckTick,5*60*1000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)netCheckTick()});
 window.addEventListener("online",function(){netProbe().then(function(ok){if(ok)netBlockHide()})});
-let VIP={on:false,courses:[],subjects:[],emails:[],exp:{},pdfMcq:false,fullMcq:false,aiTutor:false,aiUrdu:false,aiHint:false,aiAsk:false,aiSearch:false,paperPdf:false,paperMode:false,studyMode:false,newTemplate:false,netOn:true,netHrs:5};
-try{const _vc=JSON.parse(localStorage.getItem("eg23vip")||"null");if(_vc&&typeof _vc==="object")VIP={on:!!_vc.on,courses:Array.isArray(_vc.courses)?_vc.courses:[],subjects:Array.isArray(_vc.subjects)?_vc.subjects:[],emails:Array.isArray(_vc.emails)?_vc.emails:[],pdfMcq:!!_vc.pdfMcq,fullMcq:!!_vc.fullMcq,aiTutor:!!_vc.aiTutor,aiUrdu:!!_vc.aiUrdu,aiHint:!!_vc.aiHint,aiAsk:("aiAsk" in _vc)?!!_vc.aiAsk:!!_vc.aiTutor,aiSearch:!!_vc.aiSearch,paperPdf:!!_vc.paperPdf,paperMode:!!_vc.paperMode,studyMode:!!_vc.studyMode,newTemplate:!!_vc.newTemplate,netOn:_vc.netOn!==false,netHrs:(typeof _vc.netHrs==="number"&&_vc.netHrs>0)?_vc.netHrs:5,exp:vipExpParse(_vc.exp)}}catch(_){}
+let VIP={on:false,courses:[],subjects:[],emails:[],exp:{},pdfMcq:false,fullMcq:false,aiTutor:false,aiUrdu:false,aiHint:false,aiAsk:false,aiSearch:false,paperPdf:false,pdfRecord:false,shareRecord:false,paperMode:false,studyMode:false,newTemplate:false,netOn:true,netHrs:5};
+try{const _vc=JSON.parse(localStorage.getItem("eg23vip")||"null");if(_vc&&typeof _vc==="object")VIP={on:!!_vc.on,courses:Array.isArray(_vc.courses)?_vc.courses:[],subjects:Array.isArray(_vc.subjects)?_vc.subjects:[],emails:Array.isArray(_vc.emails)?_vc.emails:[],pdfMcq:!!_vc.pdfMcq,fullMcq:!!_vc.fullMcq,aiTutor:!!_vc.aiTutor,aiUrdu:!!_vc.aiUrdu,aiHint:!!_vc.aiHint,aiAsk:("aiAsk" in _vc)?!!_vc.aiAsk:!!_vc.aiTutor,aiSearch:!!_vc.aiSearch,paperPdf:!!_vc.paperPdf,pdfRecord:!!_vc.pdfRecord,shareRecord:!!_vc.shareRecord,paperMode:!!_vc.paperMode,studyMode:!!_vc.studyMode,newTemplate:!!_vc.newTemplate,netOn:_vc.netOn!==false,netHrs:(typeof _vc.netHrs==="number"&&_vc.netHrs>0)?_vc.netHrs:5,exp:vipExpParse(_vc.exp)}}catch(_){}
 function vipApply(x){
   if(!x||typeof x!=="object")return;
-  VIP={on:!!x.on,courses:Array.isArray(x.courses)?x.courses:[],subjects:Array.isArray(x.subjects)?x.subjects:[],emails:(Array.isArray(x.emails)?x.emails:[]).map(function(e){return String(e).toLowerCase()}),pdfMcq:!!x.pdfMcq,fullMcq:!!x.fullMcq,aiTutor:!!x.aiTutor,aiUrdu:!!x.aiUrdu,aiHint:!!x.aiHint,aiAsk:("aiAsk" in x)?!!x.aiAsk:!!x.aiTutor,aiSearch:!!x.aiSearch,paperPdf:!!x.paperPdf,paperMode:!!x.paperMode,studyMode:!!x.studyMode,newTemplate:!!x.newTemplate,netOn:x.netOn!==false,netHrs:(typeof x.netHrs==="number"&&x.netHrs>0)?x.netHrs:5,exp:vipExpParse(x.exp)};
+  VIP={on:!!x.on,courses:Array.isArray(x.courses)?x.courses:[],subjects:Array.isArray(x.subjects)?x.subjects:[],emails:(Array.isArray(x.emails)?x.emails:[]).map(function(e){return String(e).toLowerCase()}),pdfMcq:!!x.pdfMcq,fullMcq:!!x.fullMcq,aiTutor:!!x.aiTutor,aiUrdu:!!x.aiUrdu,aiHint:!!x.aiHint,aiAsk:("aiAsk" in x)?!!x.aiAsk:!!x.aiTutor,aiSearch:!!x.aiSearch,paperPdf:!!x.paperPdf,pdfRecord:!!x.pdfRecord,shareRecord:!!x.shareRecord,paperMode:!!x.paperMode,studyMode:!!x.studyMode,newTemplate:!!x.newTemplate,netOn:x.netOn!==false,netHrs:(typeof x.netHrs==="number"&&x.netHrs>0)?x.netHrs:5,exp:vipExpParse(x.exp)};
   try{localStorage.setItem("eg23vip",JSON.stringify(VIP))}catch(_){}
   vipSyncStamp();
 }
@@ -4761,6 +4761,14 @@ function vipGuard(course,subject){if(vipLocked(course,subject)){vipShow(subject|
 window.__vipGuard=vipGuard;
 window.__pdfMcqGuard=function(){
   if(VIP.on&&VIP.pdfMcq&&!vipMember()){vipShow("Record with MCQs (PDF)");return false}
+  return true;
+};
+window.__pdfRecordGuard=function(){
+  if(VIP.on&&VIP.pdfRecord&&!vipMember()){vipShow("Print \u2014 Only Record (PDF)");return false}
+  return true;
+};
+window.__shareRecordGuard=function(){
+  if(VIP.on&&VIP.shareRecord&&!vipMember()){vipShow("Share Record");return false}
   return true;
 };
 window.__fullMcqGuard=function(){
@@ -5210,7 +5218,7 @@ function openVip(){
   const pdfRow=el("label");pdfRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const pdfCb=document.createElement("input");pdfCb.type="checkbox";pdfCb.id="vipPdf";pdfCb.style.cssText="width:20px;height:20px;flex:none";
   pdfRow.appendChild(pdfCb);
-  const pdfTx=el("span","","");pdfTx.innerHTML="<b>\u{1F4C4} 'Record with MCQs' PDF \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can download this PDF; other students will see the VIP sheet. The 'Only Record' PDF stays free for everyone.</small>";pdfRow.appendChild(pdfTx);
+  const pdfTx=el("span","","");pdfTx.innerHTML="<b>\u{1F5A8} Print with MCQs (PDF) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can download this PDF; other students will see the VIP sheet. The 'Only Record' PDF stays free for everyone.</small>";pdfRow.appendChild(pdfTx);
   box.appendChild(pdfRow);
   const fullRow=el("label");fullRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const fullCb=document.createElement("input");fullCb.type="checkbox";fullCb.id="vipFullMcq";fullCb.style.cssText="width:20px;height:20px;flex:none";
@@ -5247,6 +5255,16 @@ function openVip(){
   ppRow.appendChild(ppCb);
   const ppTx=el("span","","");ppTx.innerHTML="<b>\u{1F4C4} Paper Mode Print / PDF (with MCQs) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), after submitting a paper students see only their record (total, correct, wrong). The full paper with answers and its Print / PDF are Premium \u2014 new users get 3 free downloads, only for papers up to 100 MCQs.</small>";ppRow.appendChild(ppTx);
   box.appendChild(ppRow);
+  const recRow=el("label");recRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
+  const recCb=document.createElement("input");recCb.type="checkbox";recCb.id="vipPdfRecord";recCb.style.cssText="width:20px;height:20px;flex:none";
+  recRow.appendChild(recCb);
+  const recTx=el("span","","");recTx.innerHTML="<b>\u{1F4C4} Print \u2014 Only Record (PDF) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can download the record-only PDF from a test result; other students will see the VIP sheet.</small>";recRow.appendChild(recTx);
+  box.appendChild(recRow);
+  const shrRow=el("label");shrRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
+  const shrCb=document.createElement("input");shrCb.type="checkbox";shrCb.id="vipShareRecord";shrCb.style.cssText="width:20px;height:20px;flex:none";
+  shrRow.appendChild(shrCb);
+  const shrTx=el("span","","");shrTx.innerHTML="<b>\u{1F4E4} Share Record \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can use the 'Share Result (Photo + Link)' button; other students will see the VIP sheet.</small>";shrRow.appendChild(shrTx);
+  box.appendChild(shrRow);
   const paperRow=el("label");paperRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const paperCb=document.createElement("input");paperCb.type="checkbox";paperCb.id="vipPaperMode";paperCb.style.cssText="width:20px;height:20px;flex:none";
   paperRow.appendChild(paperCb);
@@ -5363,7 +5381,7 @@ function openVip(){
   }
   loadReqs();
   function fillForm(){
-    onCb.checked=!!VIP.on;pdfCb.checked=!!VIP.pdfMcq;fullCb.checked=!!VIP.fullMcq;tutorCb.checked=!!VIP.aiTutor;urduCb.checked=!!VIP.aiUrdu;hintCb.checked=!!VIP.aiHint;askCb.checked=!!VIP.aiAsk;gsCb.checked=!!VIP.aiSearch;ppCb.checked=!!VIP.paperPdf;paperCb.checked=!!VIP.paperMode;studyCb.checked=!!VIP.studyMode;newtCb.checked=!!VIP.newTemplate;netCb.checked=VIP.netOn!==false;netSel.value=String((typeof VIP.netHrs==="number"&&VIP.netHrs>0)?VIP.netHrs:5);
+    onCb.checked=!!VIP.on;pdfCb.checked=!!VIP.pdfMcq;fullCb.checked=!!VIP.fullMcq;tutorCb.checked=!!VIP.aiTutor;urduCb.checked=!!VIP.aiUrdu;hintCb.checked=!!VIP.aiHint;askCb.checked=!!VIP.aiAsk;gsCb.checked=!!VIP.aiSearch;ppCb.checked=!!VIP.paperPdf;recCb.checked=!!VIP.pdfRecord;shrCb.checked=!!VIP.shareRecord;paperCb.checked=!!VIP.paperMode;studyCb.checked=!!VIP.studyMode;newtCb.checked=!!VIP.newTemplate;netCb.checked=VIP.netOn!==false;netSel.value=String((typeof VIP.netHrs==="number"&&VIP.netHrs>0)?VIP.netHrs:5);
     box.querySelectorAll(".vipCourse").forEach(function(cb){cb.checked=VIP.courses.indexOf(cb.value)>=0});
     box.querySelectorAll(".vipSubject").forEach(function(cb){cb.checked=VIP.subjects.indexOf(cb.value)>=0});
     emTx.value=(VIP.emails||[]).join("\n");
@@ -5376,7 +5394,7 @@ function openVip(){
   sv.onclick=async()=>{
     sv.disabled=true;st.textContent="Saving\u2026";
     const data={
-      on:onCb.checked,pdfMcq:pdfCb.checked,fullMcq:fullCb.checked,aiTutor:tutorCb.checked,aiUrdu:urduCb.checked,aiHint:hintCb.checked,aiAsk:askCb.checked,aiSearch:gsCb.checked,paperPdf:ppCb.checked,paperMode:paperCb.checked,studyMode:studyCb.checked,newTemplate:newtCb.checked,netOn:netCb.checked,netHrs:parseInt(netSel.value,10)||5,
+      on:onCb.checked,pdfMcq:pdfCb.checked,fullMcq:fullCb.checked,aiTutor:tutorCb.checked,aiUrdu:urduCb.checked,aiHint:hintCb.checked,aiAsk:askCb.checked,aiSearch:gsCb.checked,paperPdf:ppCb.checked,pdfRecord:recCb.checked,shareRecord:shrCb.checked,paperMode:paperCb.checked,studyMode:studyCb.checked,newTemplate:newtCb.checked,netOn:netCb.checked,netHrs:parseInt(netSel.value,10)||5,
       courses:Array.from(box.querySelectorAll(".vipCourse:checked")).map(function(cb){return cb.value}),
       subjects:Array.from(box.querySelectorAll(".vipSubject:checked")).map(function(cb){return cb.value}),
       emails:emTx.value.split(/[\s,;]+/).map(function(e){return e.trim().toLowerCase()}).filter(function(e){return e.indexOf("@")>0}),
@@ -11387,7 +11405,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     ov.querySelector("#rexClose").addEventListener("click",closeExam);
     ov.querySelector("#rexAgain").addEventListener("click",function(){openSetup(displayName,course)});
     var rp1=ov.querySelector("#rexPdf1"),rp2=ov.querySelector("#rexPdf2");
-    if(rp1)rp1.addEventListener("click",function(){if(window.__egPdf)window.__egPdf(pdfCfg,false)});
+    if(rp1)rp1.addEventListener("click",function(){if(window.__pdfRecordGuard&&!window.__pdfRecordGuard())return;if(window.__egPdf)window.__egPdf(pdfCfg,false)});
     if(rp2)rp2.addEventListener("click",function(){if(window.__pdfMcqGuard&&!window.__pdfMcqGuard())return;if(window.__egPdf)window.__egPdf(pdfCfg,true)});
     try{if(window.__explainBox)ov.querySelectorAll(".expSlot").forEach(function(sp){var it=pdfItems[+sp.getAttribute("data-i")];if(it)sp.appendChild(window.__explainBox(it.q,it.opts,it.ans,(it.mine==null||it.mine===it.ans)?null:it.opts[it.mine]))})}catch(e){}
     var rsh=ov.querySelector("#rexShare");
@@ -15647,7 +15665,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=77;window.__EG_BUILD=BUILD;
+  var BUILD=78;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
