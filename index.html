@@ -5284,7 +5284,7 @@ function openVip(){
   const gsRow=el("label");gsRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const gsCb=document.createElement("input");gsCb.type="checkbox";gsCb.id="vipAiSearch";gsCb.style.cssText="width:20px;height:20px;flex:none";
   gsRow.appendChild(gsCb);
-  const gsTx=el("span","","");gsTx.innerHTML="<b>\u{1F30D} Global AI Search \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 10 free global searches; after that only VIP members can use it. New visitors must log in after their 10 free searches.</small>";gsRow.appendChild(gsTx);
+  const gsTx=el("span","","");gsTx.innerHTML="<b>\u{1F30D} E23 AI Search \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 10 free global searches; after that only VIP members can use it. New visitors must log in after their 10 free searches.</small>";gsRow.appendChild(gsTx);
   box.appendChild(gsRow);
   const ppRow=el("label");ppRow.style.cssText="display:flex;gap:10px;align-items:center;background:#FFF7E0;border:1px solid #D9B34A;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const ppCb=document.createElement("input");ppCb.type="checkbox";ppCb.id="vipPaperPdf";ppCb.style.cssText="width:20px;height:20px;flex:none";
@@ -5769,7 +5769,7 @@ function aiKey(){
 }
 /* one separate key per AI feature (Admin panel > Settings > "AI keys for each feature"), stored in meta/aikeys.
    A feature with an empty key uses the MAIN key (+ extra key 1 and 2). Students go through the server proxy and never see any key. */
-const AI_FEATS=[["tutor","AI Tutor"],["askai","Ask AI (button on each MCQ)"],["urdu","Urdu AI (Urdu translation)"],["hint","Hint AI"],["generator","AI Generator (MCQ generator, classify, organizer)"],["writer","Web-search AI Writer (auto MCQ writer)"],["gsearch","Global Search (\u{1F30D} global MCQ search)"]];
+const AI_FEATS=[["tutor","AI Tutor"],["askai","Ask AI (button on each MCQ)"],["urdu","Urdu AI (Urdu translation)"],["hint","Hint AI"],["generator","AI Generator (MCQ generator, classify, organizer)"],["writer","Web-search AI Writer (auto MCQ writer)"],["gsearch","E23 AI Search (\{1F30D} global MCQ search)"]];
 let aiFeatP=null;
 function aiFeatKey(f){
   return (async()=>{
@@ -7956,7 +7956,7 @@ window.__gsearchLive=async function(n,topic){
   window.__AIQ_FEAT="gsearch";
   try{return await aiqLive(n,String(topic||"").slice(0,80))}finally{window.__AIQ_FEAT=""}
 };
-/* BUILD 70: Global Search Folder — searched MCQs ai_pool me "GS: <topic>" subject ke sath permanent save hote hain; aik index doc (question="GSIDX") us topic ki field rakhta hai. Folder inhi docs ko parh kar banta hai. */
+/* BUILD 70: E23 Search Folder — searched MCQs ai_pool me "GS: <topic>" subject ke sath permanent save hote hain; aik index doc (question="GSIDX") us topic ki field rakhta hai. Folder inhi docs ko parh kar banta hai. */
 window.__gsFolderSave=async function(topic,field,list){
   try{
     topic=String(topic||"").trim().slice(0,52);if(!topic||!list||!list.length)return;
@@ -15828,7 +15828,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=94;window.__EG_BUILD=BUILD;
+  var BUILD=95;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -16157,8 +16157,15 @@ body.egBarOn #webAssist{bottom:102px}
 .gsfNote{text-align:center;color:#7A8DB0;font-weight:700;padding:22px 10px;font-size:14px}
 #egGsFold .gsResG li.gs{background:#fff;border:1px solid #E1E8F4;border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
 #egGsFold .gsResG .qtext{font-weight:700;color:#13233F}
-#egGsLoad{position:fixed;inset:0;z-index:1700;background:radial-gradient(120% 90% at 50% 0%,#1B2A4A 0%,#0D1730 60%,#081020 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#egGsLoad{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1700}
 #egGsLoad[hidden]{display:none!important}
+.gslPill{display:flex;align-items:center;gap:11px;background:#101E42;border:1.5px solid #C9A227;border-radius:999px;padding:8px 18px 8px 9px;box-shadow:0 14px 34px rgba(2,6,23,.5);animation:gslUp .3s ease}
+@keyframes gslUp{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+.gslPill svg{width:36px;height:36px;flex:none}
+.gslTx{text-align:left;line-height:1.25}
+.gslTx b{color:#fff;font:800 13.5px system-ui,sans-serif;display:block;white-space:nowrap}
+.gslTx span{color:#9FB0D0;font:600 11.5px system-ui,sans-serif;display:block;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gslSpin{width:17px;height:17px;flex:none;border-radius:50%;border:2.5px solid rgba(233,201,106,.3);border-top-color:#E9C46A;animation:gslSpin .8s linear infinite}
 .gslStage{position:relative;width:250px;height:250px;display:flex;align-items:center;justify-content:center}
 .gslRing{position:absolute;inset:14px;border-radius:50%;border:2.5px dashed rgba(233,185,60,.55);animation:gslSpin 10s linear infinite}
 @keyframes gslSpin{to{transform:rotate(360deg)}}
@@ -16174,7 +16181,7 @@ body.egBarOn #webAssist{bottom:102px}
 @keyframes gslBarA{0%{transform:translateX(-70%)}100%{transform:translateX(290%)}}
 </style>
 <script>
-/* ===== BUILD 66: Global AI Search (mode switch in the search card) ===== */
+/* ===== BUILD 66: E23 AI Search (mode switch in the search card) ===== */
 (function(){
 "use strict";
 var foldEl=null,foldCache=null;
@@ -16216,7 +16223,7 @@ async function openFolder(){
   if(!window.__gsFolderList){body.innerHTML='<div class="gsfNote">The folder is still getting ready \u2014 please try again in a moment.</div>';return}
   try{
     var rows=await Promise.race([window.__gsFolderList(),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},9000)})]);foldCache=rows;foldField=null;
-    if(!rows.length){body.innerHTML='<div class="gsfNote">The folder is empty for now \u2014 MCQs from your first Global Search will be saved here.</div>';return}
+    if(!rows.length){body.innerHTML='<div class="gsfNote">The folder is empty for now \u2014 MCQs from your first E23 AI Search will be saved here.</div>';return}
     foldHome(body);
   }catch(e){body.innerHTML='<div class="gsfNote">The folder could not load \u2014 check your internet and try again.</div>'}
 }
@@ -16253,20 +16260,20 @@ var card=document.getElementById("gsrch");if(!card||card.querySelector(".gsModeB
 var inp=document.getElementById("gsIn"),cntW=document.getElementById("gsCnt"),clr=document.getElementById("gsClr");
 var LOGO='<svg viewBox="0 0 120 120" width="112" height="112"><circle cx="60" cy="60" r="56" fill="#17264C" stroke="#E9B93C" stroke-width="3"/><circle cx="60" cy="60" r="47" fill="none" stroke="#E9B93C" stroke-width="1.4" opacity=".65"/><text x="60" y="62" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="34" fill="#fff">E23</text><text x="60" y="82" text-anchor="middle" font-family="Georgia,serif" font-size="11.5" letter-spacing="2.5" fill="#E9B93C">ENGRGROUP</text><path d="M38 92 Q60 82 82 92" stroke="#E9B93C" stroke-width="2" fill="none"/></svg>';
 var bar=document.createElement("div");bar.className="gsModeBar";
-bar.innerHTML='<button type="button" data-gm="web" class="on">Website</button><button type="button" data-gm="global">\u{1F30D} Global AI \u{1F451}</button>';
+bar.innerHTML='<button type="button" data-gm="web" class="on">Website</button><button type="button" data-gm="global">\u{1F30D} E23 AI \u{1F451}</button>';
 card.insertBefore(bar,card.firstChild);
 var cntG=document.createElement("div");cntG.className="label cnt";cntG.hidden=true;card.appendChild(cntG);
 var resG=document.createElement("ul");resG.className="res";resG.hidden=true;card.appendChild(resG);
-var goBtn=document.createElement("button");goBtn.type="button";goBtn.className="gsGoBtn";goBtn.textContent="\u{1F30D} Search MCQs \u2014 Global AI";goBtn.hidden=true;card.appendChild(goBtn);
+var goBtn=document.createElement("button");goBtn.type="button";goBtn.className="gsGoBtn";goBtn.textContent="\u{1F30D} Search MCQs \u2014 E23 AI";goBtn.hidden=true;card.appendChild(goBtn);
 var pracBtn=document.createElement("button");pracBtn.type="button";pracBtn.className="gsPracBtn";pracBtn.textContent="\u25B6 Practice these MCQs";pracBtn.hidden=true;card.appendChild(pracBtn);
 var moreBtn=document.createElement("button");moreBtn.type="button";moreBtn.className="gsGoBtn";moreBtn.textContent="\u{1F53D} More MCQs \u2014 load 5 more";moreBtn.hidden=true;card.appendChild(moreBtn);
-var nbBtn=document.createElement("button");nbBtn.type="button";nbBtn.className="gsGoBtn";nbBtn.textContent="\u{1F30D} Not on this website \u2014 search with Global AI";nbBtn.hidden=true;card.appendChild(nbBtn);
-var foldBtn=document.createElement("button");foldBtn.type="button";foldBtn.className="gsFoldBtn";foldBtn.textContent="\u{1F4C1} Global Search Folder \u2014 everyone's searched MCQs";foldBtn.addEventListener("click",function(){openFolder()});card.appendChild(foldBtn);
-if(!document.getElementById("egGsFold")){var fd=document.createElement("div");fd.id="egGsFold";fd.hidden=true;fd.innerHTML='<div class="gsfHead"><div class="gsfKick">\u{1F30D} GLOBAL SEARCH FOLDER</div><div class="gsfTitle">Searched MCQs</div><div class="gsfSub">MCQs that users searched with Global AI \u2014 saved here permanently, sorted by field.</div><button type="button" class="gsfX" aria-label="Close">\u2715</button></div><div class="gsfBody" id="gsfBody"></div>';document.body.appendChild(fd);fd.querySelector(".gsfX").addEventListener("click",function(){fd.hidden=true;document.body.style.overflow=""})}
+var nbBtn=document.createElement("button");nbBtn.type="button";nbBtn.className="gsGoBtn";nbBtn.textContent="\u{1F30D} Not on this website \u2014 search with E23 AI";nbBtn.hidden=true;card.appendChild(nbBtn);
+var foldBtn=document.createElement("button");foldBtn.type="button";foldBtn.className="gsFoldBtn";foldBtn.textContent="\u{1F4C1} E23 Search Folder \u2014 everyone's searched MCQs";foldBtn.addEventListener("click",function(){openFolder()});card.appendChild(foldBtn);
+if(!document.getElementById("egGsFold")){var fd=document.createElement("div");fd.id="egGsFold";fd.hidden=true;fd.innerHTML='<div class="gsfHead"><div class="gsfKick">\u{1F30D} E23 AI SEARCH FOLDER</div><div class="gsfTitle">Searched MCQs</div><div class="gsfSub">MCQs that users searched with E23 AI \u2014 saved here permanently, sorted by field.</div><button type="button" class="gsfX" aria-label="Close">\u2715</button></div><div class="gsfBody" id="gsfBody"></div>';document.body.appendChild(fd);fd.querySelector(".gsfX").addEventListener("click",function(){fd.hidden=true;document.body.style.overflow=""})}
 foldEl=document.getElementById("egGsFold");
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest(".gsFoldBtn"):null;if(b)openFolder()});
 var load=document.createElement("div");load.id="egGsLoad";load.hidden=true;
-load.innerHTML='<div class="gslStage"><div class="gslRing"></div><div class="gslProg"></div><div>'+LOGO+'</div><span class="gslChip" style="top:6px;left:16px">MCQ \u2713</span><span class="gslChip b" style="top:38px;right:2px;animation-delay:.6s">A \u00B7 B \u00B7 C \u00B7 D</span><span class="gslChip b" style="bottom:30px;left:0;animation-delay:1.2s">Q.1</span><span class="gslChip" style="bottom:4px;right:22px;animation-delay:.3s">\u2713 Answer</span></div><div class="gslT">DEEP <span>SEARCHING</span></div><div class="gslBar"><i></i></div>';
+load.innerHTML='<div class="gslPill">'+LOGO+'<div class="gslTx"><b>Deep Searching</b><span class="gslTopic"></span></div><div class="gslSpin"></div></div>';
 if(!document.getElementById("egGsLoad"))document.body.appendChild(load);
 var mode="web",cache={},lastList=[],lastTopic="",busy=false;
 function setMode(m){
@@ -16285,7 +16292,7 @@ function renderG(list,topic){
     var li=document.createElement("li");li.className="gs";
     var n=document.createElement("span");n.className="n";n.textContent="AI";
     var t=document.createElement("span");t.className="t";t.textContent=String(m.question||"");
-    var mm=document.createElement("span");mm.className="m";mm.textContent="Global AI Search \u00B7 "+topic;
+    var mm=document.createElement("span");mm.className="m";mm.textContent="E23 AI Search \u00B7 "+topic;
     t.appendChild(mm);
     var ar=document.createElement("span");ar.textContent="\u203A";ar.style.cssText="font-size:22px;line-height:1;color:var(--accent);align-self:center";
     li.appendChild(n);li.appendChild(t);li.appendChild(ar);
@@ -16314,9 +16321,9 @@ async function runGlobal(){
   if(topic.length<3){cntG.hidden=false;cntG.textContent="Type a topic first (at least 3 letters).";return}
   var key=topic.toLowerCase();
   if(cache[key]){renderG(cache[key],topic);return}
-  if(!window.__gsearchLive){cntG.hidden=false;cntG.textContent="Global Search is getting ready \u2014 please try again in a moment.";return}
-  if(window.__vipAiGuard&&!window.__vipAiGuard("aiSearch","Global AI Search"))return;
-  busy=true;load.hidden=false;
+  if(!window.__gsearchLive){cntG.hidden=false;cntG.textContent="E23 AI Search is getting ready \u2014 please try again in a moment.";return}
+  if(window.__vipAiGuard&&!window.__vipAiGuard("aiSearch","E23 AI Search"))return;
+  busy=true;load.hidden=false;var lt0=load.querySelector(".gslTopic");if(lt0)lt0.textContent=topic;
   try{
     var list=await window.__gsearchLive(5,topic);
     load.hidden=true;
@@ -16334,8 +16341,8 @@ pracBtn.addEventListener("click",function(){
 });
 moreBtn.addEventListener("click",async function(){
   if(busy||!lastTopic)return;
-  if(window.__vipAiGuard&&!window.__vipAiGuard("aiSearch","Global AI Search"))return;
-  busy=true;moreBtn.hidden=true;pracBtn.hidden=true;load.hidden=false;
+  if(window.__vipAiGuard&&!window.__vipAiGuard("aiSearch","E23 AI Search"))return;
+  busy=true;moreBtn.hidden=true;pracBtn.hidden=true;load.hidden=false;var lt1=load.querySelector(".gslTopic");if(lt1)lt1.textContent=lastTopic;
   try{
     var more=await window.__gsearchLive(5,lastTopic);
     load.hidden=true;

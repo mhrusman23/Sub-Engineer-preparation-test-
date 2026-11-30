@@ -1,6 +1,6 @@
 {
- "web": 94,
+ "web": 95,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "Study Mode now has an English / Urdu switch: Details and Examples show in the chosen language (Urdu examples included), and Study cards can now show sketches from the study-data file"
+ "note": "Global AI is now E23 AI Search, and searching shows a small floating pill at the bottom instead of a full-screen logo"
 }
