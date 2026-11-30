@@ -1,6 +1,6 @@
 {
- "web": 97,
+ "web": 98,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "Admin can now mark any MCQ as Important from Edit MCQ in a test - students see the gold seal and red strip; the Questions tab shows the auto + manual important counts"
+ "note": "The E23 AI Deep Searching pill now appears at the top of the screen instead of the bottom"
 }
