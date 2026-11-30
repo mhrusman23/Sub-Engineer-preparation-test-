@@ -1700,6 +1700,9 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       }
       var go=el("button","btn primary",multi?"Full subject":"Start");go.type="button";go.disabled=!n&&!ai;go.addEventListener("click",function(){
         if(window.__vipGuard&&!window.__vipGuard(courseOf(y),s.name))return;
+        var _em=window.__egModeState?window.__egModeState():"";
+        if(_em==="study"&&window.__studyGo){window.__studyGo(i);return}
+        if(_em==="paper"&&window.__paperGo){window.__paperGo(i);return}
         if(ai&&window.__aiPlayBankSub){
           var own=[];Q.forEach(function(q,qi){if(S[q.sec]&&S[q.sec].sub===i)own.push({text:q.text,opts:(QO[qi]||q.opts).slice(),ans:(QA[qi]!=null?QA[qi]:q.ans)})});
           go.disabled=true;
@@ -15756,7 +15759,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=86;window.__EG_BUILD=BUILD;
+  var BUILD=87;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

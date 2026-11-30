@@ -1,6 +1,6 @@
 {
- "web": 86,
+ "web": 87,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "New Template, Study Mode and Paper Mode: new users get 3 free uses of each, then Premium (VIP) is required"
+ "note": "Fixed: Study / Paper Mode selected in the strip now actually opens from Classic subject rows too (Full subject button) — before it only highlighted the segment"
 }
