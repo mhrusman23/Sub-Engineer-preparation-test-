@@ -2036,6 +2036,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +"#egStudy:not(.langUr) .egsUr,#egStudy:not(.langUr) .egsUex{display:none}"
 +".egsDg{margin-top:6px;background:#fff;border:1px solid #E3E9F4;border-radius:10px;padding:8px 10px;text-align:center}"
 +".egsDg svg{max-width:100%;height:auto}"
++"#egStudy.hideSk .egsDg{display:none}"
 +"#egStudy.night .egsDg{background:#1D2C4D;border-color:#2A3D63}"
 +".egsLang{display:inline-flex;gap:4px}"
 +".egsCard{position:relative}"
@@ -2129,8 +2130,8 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function impStrip(n){return '<div class="egsImp">\u{1F525} IMPORTANT'+(n>=2?' \u2014 asked '+n+' times in past papers':' \u2014 marked by admin')+'</div>'}
     function impSeal(){return '<svg class="egsSeal" viewBox="0 0 64 56"><path d="M32 2l5.5 8.2 9.6-2.3-2.3 9.6L53 23l-8.2 5.5 2.3 9.6-9.6-2.3L32 44l-5.5-8.2-9.6 2.3 2.3-9.6L11 23l8.2-5.5-2.3-9.6 9.6 2.3z" fill="#C9A227" transform="translate(2,6) scale(0.92)"/><circle cx="32" cy="29" r="15.5" fill="#17264C"/><path d="M32 20.5l2.5 5.6 6.1.6-4.6 4.2 1.3 6L32 34l-5.3 2.9 1.3-6-4.6-4.2 6.1-.6z" fill="#E9C46A"/></svg>'}
     /* ---------- STUDY MODE ---------- */
-    var ST={qs:[],shown:0,obs:null,set:{ans:true,det:true,ex:true,fs:0,night:false,ur:false,lang:"en",imp:false}};
-    try{var _sv=JSON.parse(localStorage.getItem("eg23study")||"null");if(_sv&&typeof _sv==="object")ST.set={ans:_sv.ans!==false,det:_sv.det!==false,ex:_sv.ex!==false,fs:Math.min(2,Math.max(0,+_sv.fs||0)),night:!!_sv.night,ur:!!_sv.ur,lang:_sv.lang==="ur"?"ur":(_sv.ur?"ur":"en"),imp:!!_sv.imp}}catch(e){}
+    var ST={qs:[],shown:0,obs:null,set:{ans:true,det:true,ex:true,fs:0,night:false,ur:false,lang:"en",imp:false,sk:true}};
+    try{var _sv=JSON.parse(localStorage.getItem("eg23study")||"null");if(_sv&&typeof _sv==="object")ST.set={ans:_sv.ans!==false,det:_sv.det!==false,ex:_sv.ex!==false,fs:Math.min(2,Math.max(0,+_sv.fs||0)),night:!!_sv.night,ur:!!_sv.ur,lang:_sv.lang==="ur"?"ur":(_sv.ur?"ur":"en"),imp:!!_sv.imp,sk:_sv.sk!==false}}catch(e){}
     function stSave(){try{localStorage.setItem("eg23study",JSON.stringify(ST.set))}catch(e){}}
     function stDet(q){if(!q.exp)return "";var d=q.exp,ex="",m=/example\s*:/i.exec(d);if(m){ex=d.slice(m.index+m[0].length).trim();d=d.slice(0,m.index).trim()}var h="";if(d)h+='<div class="egsDet">\u{1F4A1} <b>Detail:</b> '+escH(d)+"</div>";if(ex)h+='<div class="egsEx">\u{1F4CC} <b>Example:</b> '+escH(ex)+"</div>";return h}
     window.__egDetC=window.__egDetC||{};
@@ -2167,12 +2168,13 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function stCard(q,n){var os=q.opts.map(function(o,j){return '<div class="egsOpt'+(j===q.ans?" right":"")+'"><b>'+(L4[j]||(j+1))+"</b>"+escH(o)+(j===q.ans?' <span>\u2713</span>':"")+"</div>"}).join("");var ii=impInfo(q.text);return '<div class="egsCard">'+(ii.imp?impStrip(ii.n)+impSeal():"")+'<div class="egsTag">Q.'+n+(q.ch?" \u00B7 "+escH(String(q.ch).toUpperCase()):"")+'</div><div class="egsQ">'+escH(q.text)+"</div>"+os+'<div class="egsAns">\u2713 Answer: '+(L4[q.ans]||(q.ans+1))+" \u2014 "+escH(q.opts[q.ans])+"</div>"+stDetHtml(q,n)+"</div>"}
     function stMore(){var sent=document.getElementById("egsSent");if(!sent)return;var V=ST.view||ST.qs,end=Math.min(ST.shown+50,V.length),h="";for(var k=ST.shown;k<end;k++)h+=stCard(V[k],k+1);sent.insertAdjacentHTML("beforebegin",h);ST.shown=end;var c=document.getElementById("egsCnt");if(c)c.textContent="Showing "+ST.shown+" of "+V.length+" MCQs";sent.textContent=ST.shown>=V.length?"\u2014 End \u00B7 sare "+V.length+" MCQs \u2014":"Loading more\u2026";stWire();stAutoScan()}
     function stImpApply(){ST.view=ST.set.imp?ST.qs.filter(function(q){return impInfo(q.text).imp}):ST.qs;ST.shown=0;var w=document.querySelector("#egStudy .egsWrap");if(w)w.querySelectorAll(".egsCard").forEach(function(c){c.remove()});var c2=document.getElementById("egsCnt");if(c2&&!ST.view.length)c2.textContent="No repeated (important) MCQs in this subject yet.";stMore()}
-    function stApply(){var ov=document.getElementById("egStudy");if(!ov)return;ov.classList.toggle("hideAns",!ST.set.ans);ov.classList.toggle("hideDet",!ST.set.det);ov.classList.toggle("hideEx",!ST.set.ex);ov.classList.toggle("hideUr",ST.set.lang!=="ur");ov.classList.toggle("langUr",ST.set.lang==="ur");ov.classList.toggle("night",ST.set.night);ov.style.fontSize=[15,16.5,18][ST.set.fs]+"px";ov.querySelectorAll(".egsTog").forEach(function(b){var k=b.getAttribute("data-k");b.classList.toggle("on",k==="fs"?ST.set.fs>0:!!ST.set[k])});ov.querySelectorAll("[data-lang]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===ST.set.lang)});stAutoScan()}
+    window.__studyRefresh=function(){var ov=document.getElementById("egStudy");if(!ov||!ST.qs||!ST.qs.length)return;ov.querySelectorAll(".egsCard").forEach(function(c){c.remove()});ST.shown=0;stMore()};
+    function stApply(){var ov=document.getElementById("egStudy");if(!ov)return;ov.classList.toggle("hideAns",!ST.set.ans);ov.classList.toggle("hideDet",!ST.set.det);ov.classList.toggle("hideEx",!ST.set.ex);ov.classList.toggle("hideUr",ST.set.lang!=="ur");ov.classList.toggle("langUr",ST.set.lang==="ur");ov.classList.toggle("hideSk",!ST.set.sk);ov.classList.toggle("night",ST.set.night);ov.style.fontSize=[15,16.5,18][ST.set.fs]+"px";ov.querySelectorAll(".egsTog").forEach(function(b){var k=b.getAttribute("data-k");b.classList.toggle("on",k==="fs"?ST.set.fs>0:!!ST.set[k])});ov.querySelectorAll("[data-lang]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===ST.set.lang)});stAutoScan()}
     window.__studyGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i)){if(window.__vipShow)window.__vipShow(sb.name);return}var qs=qsOfIdx(i);if(!qs.length){alert("Is subject me abhi apne MCQs nahi hain \u2014 Study Mode ke liye MCQs hona zaroori hain. AI Practice se practice kar sakte hain.");return}
       if(window.__useGate&&!window.__useGate("studyMode","Study Mode"))return;closeModes();ST.qs=qs;ST.shown=0;ST.guard=null;ST.view=ST.set.imp?qs.filter(function(q){return impInfo(q.text).imp}):qs;
       var ov=document.createElement("div");ov.id="egStudy";
       ov.innerHTML=logoSvg("egsWm")+'<div class="egsHead"><div class="egsKick">\u{1F4D6} STUDY MODE</div><button type="button" class="egsX" id="egsX">\u2715</button><div class="egsTitle">'+escH(sb.name)+'</div><div class="egsSub">'+escH(fieldOf(i))+" \u00B7 "+qs.length+" MCQs \u00B7 all answers marked \u2014 scroll to read</div>"
-      +'<div class="egsTogs"><button type="button" class="egsTog" data-k="ans">\u2713 Answers</button><button type="button" class="egsTog" data-k="det">\u{1F4A1} Details</button><button type="button" class="egsTog" data-k="ex">\u{1F4CC} Examples</button><button type="button" class="egsTog" data-k="imp">⭐ Important only</button><button type="button" class="egsTog" data-k="fs">Aa Font +</button><span class="egsLang"><button type="button" class="egsTog" data-lang="en">English</button><button type="button" class="egsTog" data-lang="ur">اردو</button></span><button type="button" class="egsTog" data-k="night">\u{1F319} Night</button></div></div>'
+      +'<div class="egsTogs"><button type="button" class="egsTog" data-k="ans">\u2713 Answers</button><button type="button" class="egsTog" data-k="det">\u{1F4A1} Details</button><button type="button" class="egsTog" data-k="ex">\u{1F4CC} Examples</button><button type="button" class="egsTog" data-k="imp">⭐ Important only</button><button type="button" class="egsTog" data-k="sk">📐 Sketch</button><button type="button" class="egsTog" data-k="fs">Aa Font +</button><span class="egsLang"><button type="button" class="egsTog" data-lang="en">English</button><button type="button" class="egsTog" data-lang="ur">اردو</button></span><button type="button" class="egsTog" data-k="night">\u{1F319} Night</button></div></div>'
       +'<div class="egsWrap"><div id="egsList"></div><div class="egsSent" id="egsSent">Loading\u2026</div><div class="egsCnt" id="egsCnt"></div></div>';
       document.body.appendChild(ov);document.body.style.overflow="hidden";
       document.getElementById("egsX").addEventListener("click",closeModes);
@@ -7476,7 +7478,7 @@ window.__enrichLoad=async function(){
     const meta=await getDoc(doc(db,"sitedata","enrichmeta"));
     if(!meta.exists()){window.__ENRICH={};return}
     const md=meta.data(),ver=+md.version||0;
-    try{const c=await idbGet("enrich");if(c&&c.version===ver&&c.map){window.__ENRICH=c.map;return}}catch(_){}
+    try{const c=await idbGet("enrich");if(c&&c.version===ver&&c.map){window.__ENRICH=c.map;try{if(window.__studyRefresh)window.__studyRefresh()}catch(_){}return}}catch(_){}
     const parts=+md.parts||0,chunks=[];
     for(let i=0;i<parts;i++){const d=await getDoc(doc(db,"sitedata","enrichP"+i));if(d.exists())chunks.push(String(d.data().data||""))}
     let map={};try{map=JSON.parse(chunks.join("")||"{}")}catch(_){}
@@ -15865,7 +15867,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=98;window.__EG_BUILD=BUILD;
+  var BUILD=99;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
