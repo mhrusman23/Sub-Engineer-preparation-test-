@@ -2026,6 +2026,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +".egsUr{margin-top:6px;font-size:.92em;line-height:1.65;color:#0B5136;background:#EAFBF3;border-radius:10px;padding:8px 10px}"
 +"#egStudy.night .egsUr{background:#1D2C4D;color:#BDEBD3}"
 +"#accaCaCentre.egmStudy .acc-paper-btn{display:none!important}"
++"#accaCaCentre:not(.acClassic) .acc-study-btn,#accaCaCentre:not(.acClassic) .acc-paper-btn{display:none!important}"
 +"#accaCaCentre.egmPaper .acc-study-btn{display:none!important}"
 +"#homeCards.egmStudyX .hcard .hhead>.btn,#homeCards.egmPaperX .hcard .hhead>.btn{display:none!important}"
 +"#homeCards.egmStudyX .hmrow .hmbtn:last-child{display:none!important}"
@@ -2243,23 +2244,6 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     }catch(e){}};
     function accEnh(){var c=document.getElementById("accaCaCentre");if(!c)return;accMirror(c);
     var bar=c.querySelector(".acViewBar");
-    if(bar&&!bar.querySelector("[data-act]")){
-      [["study","\u{1F4D6} Study"],["paper","\u{1F4C4} Paper"]].forEach(function(pr){
-        var bb=document.createElement("button");bb.type="button";bb.setAttribute("data-act",pr[0]);bb.textContent=pr[1];
-        bb.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();
-          var cls=pr[0]==="study"?"egmStudy":"egmPaper",on=c.classList.contains(cls);
-          c.classList.remove("egmStudy","egmPaper");
-          bar.querySelectorAll("[data-act]").forEach(function(x){x.classList.remove("onx")});
-          if(!on){c.classList.add(cls);bb.classList.add("onx")}
-          accMirror(c);
-          var vw="new";try{vw=localStorage.getItem("eg23acView")==="classic"?"classic":"new"}catch(e){}
-          bar.querySelectorAll("button[data-m]").forEach(function(x){x.classList.toggle("on",on&&x.getAttribute("data-m")===vw)});
-          if(window.__modeToast)window.__modeToast(!on?((pr[0]==="study"?"\u{1F4D6} Study":"\u{1F4C4} Paper")+" Mode ON \u2014 now open any subject"):((pr[0]==="study"?"\u{1F4D6} Study":"\u{1F4C4} Paper")+" Mode OFF"));
-        });
-        bar.appendChild(bb);
-      });
-      bar.addEventListener("click",function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute("data-m")){if(window.__modeToast)window.__modeToast("");c.classList.remove("egmStudy","egmPaper");bar.querySelectorAll("[data-act]").forEach(function(x){x.classList.remove("onx")})}});
-    }
     c.querySelectorAll(".acc-card").forEach(function(card){if(card.querySelector(".acc-study-btn"))return;var main=card.querySelector(".acc-btn");if(!main)return;var nm=main.getAttribute("data-name")||"";var anchor=card.querySelector(".acc-exam-btn")||main;
       var b1=document.createElement("button");b1.type="button";b1.className="acc-study-btn";b1.textContent="\u{1F4D6} Study Mode";b1.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();window.__studyGoName(nm)});
       var b2=document.createElement("button");b2.type="button";b2.className="acc-paper-btn";b2.textContent="\u{1F4C4} Paper Mode";b2.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();window.__paperGoName(nm)});
@@ -12409,20 +12393,13 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
   function ensureSec(){
     if(sec)return sec;
     sec=document.createElement("section");sec.id="courseCentre";sec.hidden=true;
-    sec.innerHTML='<div class="acViewBar"><button type="button" data-m="new">\u2728 New</button><button type="button" data-m="classic">\uD83D\uDCCB Classic</button><button type="button" data-cm="study">\u{1F4D6} Study</button><button type="button" data-cm="paper">\u{1F4C4} Paper</button></div>'
+    sec.innerHTML='<div class="acViewBar"><button type="button" data-m="new">\u2728 New</button><button type="button" data-m="classic">\uD83D\uDCCB Classic</button></div>'
       +'<div class="cc2Body"><span class="cc2Kick"></span><h2></h2><p class="cc2Sub">Here you will find all subjects with solved MCQs. Pick a subject and take the exam.</p>'
       +'<input class="cc2Search" type="search" placeholder="Search a subject...">'
       +'<div class="cc2List"></div>'
       +'<p class="cc2Note">Tip: Take the exam = practice with unlimited AI MCQs. Real Exam Test = timed test with this subject\'s own MCQs only - no AI, no help.</p></div>';
     sec.querySelectorAll(".acViewBar button[data-m]").forEach(function(b){
       b.addEventListener("click",function(){cardMode="exam";if(window.__modeToast)window.__modeToast("");var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";setMode(mm)});
-    });
-    sec.querySelectorAll(".acViewBar button[data-cm]").forEach(function(b){
-      b.addEventListener("click",function(){
-        var cm=b.getAttribute("data-cm");
-        if(effMode()!=="new"){if(window.__useDeny&&!window.__useDeny("newTemplate","New Template")){cardMode="exam";setMode("classic");return}cardMode=cm;builtFor="";setMode("new");if(window.__modeToast)window.__modeToast((cm==="study"?"\u{1F4D6} Study":"\u{1F4C4} Paper")+" Mode ON \u2014 now open any subject");return}
-        cardMode=(cardMode===cm)?"exam":cm;apply();if(cache[curCourseName])render();if(window.__modeToast)window.__modeToast(cardMode==="exam"?((cm==="study"?"\u{1F4D6} Study":"\u{1F4C4} Paper")+" Mode OFF"):((cm==="study"?"\u{1F4D6} Study":"\u{1F4C4} Paper")+" Mode ON \u2014 now open any subject"));
-      });
     });
     listEl=sec.querySelector(".cc2List");titleEl=sec.querySelector("h2");kickEl=sec.querySelector(".cc2Kick");subEl=sec.querySelector(".cc2Sub");
     searchEl=sec.querySelector(".cc2Search");
@@ -15670,7 +15647,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=76;window.__EG_BUILD=BUILD;
+  var BUILD=77;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
