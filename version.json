@@ -1,6 +1,6 @@
 {
-  "web": 81,
+  "web": 82,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 81: Study/Paper/Global Search ke saare Roman Urdu labels English; AI working par sirf spinner (koi text nahi); AI Practice ke field chips ab live bank update par khud refresh ho jate hain (purani cache wale visitors ko bhi saare 14 fields milenge)."
+  "note": "BUILD 82: Admin panel > Bank tab me naya 'Study data' file upload option \u2014 enrichment JSON (Urdu/Detail/Example) upload karne se Study Mode me saved data foran khulta hai, AI ka intezar nahi; data sitedata/enrich* me save hota hai."
 }

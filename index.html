@@ -2123,6 +2123,8 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       return h}
     function stWire(){var w=document.getElementById("egStudy");if(!w)return;w.querySelectorAll(".egsAiBtn").forEach(function(b){if(b._w)return;b._w=1;b.addEventListener("click",function(){stAiGen(b)})})}
     function stAiGen(b,cb,auto){var i=+b.getAttribute("data-i"),k=b.getAttribute("data-k"),q=ST.qs[i];function done(){if(cb)cb()}if(!q){done();return}
+      var _en=window.__enrichGet?window.__enrichGet(q.text):null;
+      if(_en){var _tx=k==="det"?_en.d:k==="ex"?_en.e:_en.u;if(_tx){try{window.__egDetC[q.text+"|"+k]=_tx}catch(_){} if(b.parentNode)b.parentNode.innerHTML=(k==="det"?'\u{1F4A1} <b>Detail:</b> ':k==="ex"?'\u{1F4CC} <b>Example:</b> ':'\u{1F310} <b>Urdu:</b> ')+escH(_tx);done();return}}
       if(auto&&ST.guard&&ST.guard[k]){done();return}
       if(auto&&window.__vipLocked&&window.__vipLocked("aiAsk")){ST.guard=ST.guard||{};ST.guard[k]=1;done();return}
       if(window.__vipAiGuard&&!window.__vipAiGuard("aiAsk","Ask AI")){ST.guard=ST.guard||{};ST.guard[k]=1;if(!auto){b.textContent="Premium only";setTimeout(function(){if(b.isConnected){b.disabled=false;b.textContent="Tap to try again"}},600)}done();return}
@@ -7213,6 +7215,7 @@ function startApp(bank){
   try{bankWatch()}catch(_){}
   try{buildMockTests()}catch(e){console.error("Mock tests init failed",e)}
   try{aiqInit(bank)}catch(e){console.error("AI MCQs init failed",e)}
+  setTimeout(()=>{try{window.__enrichLoad&&window.__enrichLoad()}catch(_){}},3500);
   setTimeout(()=>{try{hubSync(bank)}catch(_){} try{lgAutoSync(bank)}catch(_){}},6000);
   try{aimcqAutoStart()}catch(e){}
   try{updInstallUI()}catch(_){}
@@ -7412,6 +7415,26 @@ function bankWatch(){
     });
   }catch(_){}
 }
+
+/* ---------------- study enrichment (uploaded Urdu/Detail/Example file) ---------------- */
+window.__ENRICH=null;window.__enrichLoading=false;
+window.__enrichNorm=function(x){return String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()};
+window.__enrichGet=function(t){var m=window.__ENRICH;if(!m)return null;try{return m[window.__enrichNorm(t)]||null}catch(e){return null}};
+window.__enrichLoad=async function(){
+  if(window.__ENRICH||window.__enrichLoading)return;window.__enrichLoading=true;
+  try{
+    const meta=await getDoc(doc(db,"sitedata","enrichmeta"));
+    if(!meta.exists()){window.__ENRICH={};return}
+    const md=meta.data(),ver=+md.version||0;
+    try{const c=await idbGet("enrich");if(c&&c.version===ver&&c.map){window.__ENRICH=c.map;return}}catch(_){}
+    const parts=+md.parts||0,chunks=[];
+    for(let i=0;i<parts;i++){const d=await getDoc(doc(db,"sitedata","enrichP"+i));if(d.exists())chunks.push(String(d.data().data||""))}
+    let map={};try{map=JSON.parse(chunks.join("")||"{}")}catch(_){}
+    window.__ENRICH=map;
+    try{idbSet("enrich",{version:ver,map})}catch(_){}
+  }catch(_){if(!window.__ENRICH)window.__ENRICH={}}
+  window.__enrichLoading=false;
+};
 
 /* ---------------- admin panel ---------------- */
 let adm=null;const tabs={};
@@ -9083,7 +9106,37 @@ function buildBank(host){
   const uplFx=el("label","btn","\u{1F527} Fix answers from JSON (only answers change)");uplFx.appendChild(pickFx);
   uplFx.style.cssText="display:block;text-align:center;cursor:pointer;margin-top:8px";
   const fxSt=el("div","label st");
-  host.append(info,upl,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt);
+  const enH=el("div","label","\u{1F4DA} Study data \u2014 Urdu \u00B7 Detail \u00B7 Example (file upload)");
+  enH.style.marginTop="14px";
+  const enHelp=el("div","label","Upload the enrichment JSON file (combined or one subject). Students then see the saved Detail, Example and Urdu instantly in Study Mode \u2014 no AI wait. Uploading a new file replaces the old study data.");
+  const pickEn=el("input");pickEn.type="file";pickEn.accept=".json,application/json";pickEn.hidden=true;
+  const uplEn=el("label","btn","\u2B06 Upload study data file (JSON)");uplEn.appendChild(pickEn);
+  uplEn.style.cssText="display:block;text-align:center;cursor:pointer;margin-top:8px";
+  const enSt=el("div","label st");
+  try{getDoc(doc(db,"sitedata","enrichmeta")).then(d=>{if(d.exists()){const md=d.data();enSt.textContent="Study data live: "+(md.count||0)+" MCQs \u00B7 uploaded "+new Date(+md.version||Date.now()).toLocaleString()}}).catch(()=>{})}catch(_){}
+  pickEn.onchange=e=>{
+    const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+    readText(f,async t=>{
+      try{
+        enSt.textContent="Reading file\u2026";
+        const data=JSON.parse(t);
+        const norm=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+        const map={};let total=0;
+        const eat=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const d=String(q.detail||"").trim(),ex=String(q.example||"").trim(),u=String(q.urdu||"").trim();if(!d&&!ex&&!u)return;map[norm(tx)]={d,e:ex,u};total++};
+        if(data&&Array.isArray(data.subjects))data.subjects.forEach(s=>(s.mcqs||[]).forEach(eat));
+        else if(data&&Array.isArray(data.mcqs))data.mcqs.forEach(eat);
+        else if(Array.isArray(data))data.forEach(eat);
+        const keys=Object.keys(map);
+        if(!keys.length){enSt.textContent="No usable entries found in this file (need text + detail/example/urdu).";return}
+        const json=JSON.stringify(map),CH=700000,parts=Math.ceil(json.length/CH);
+        for(let i=0;i<parts;i++){enSt.textContent="Uploading part "+(i+1)+" of "+parts+"\u2026";await setDoc(doc(db,"sitedata","enrichP"+i),{data:json.slice(i*CH,(i+1)*CH)})}
+        await setDoc(doc(db,"sitedata","enrichmeta"),{parts,count:keys.length,version:Date.now()});
+        try{window.__ENRICH=map}catch(_){}
+        enSt.textContent="\u2713 Study data uploaded: "+keys.length+" MCQs live for everyone ("+parts+" part"+(parts>1?"s":"")+").";
+      }catch(x){enSt.textContent="Could not upload: "+x.message}
+    });
+  };
+  host.append(info,upl,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,enH,enHelp,uplEn,enSt);
   let pending=null;
   function preview(b,msg){pending=b;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent=msg+" Now tap Publish."}
   function curBank(){if(!BANK_JSON){st.textContent="Upload a full bank JSON first (there is no question bank yet).";go.hidden=true;return null}return JSON.parse(BANK_JSON)}
@@ -15697,7 +15750,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=81;window.__EG_BUILD=BUILD;
+  var BUILD=82;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
