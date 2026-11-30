@@ -1,6 +1,6 @@
 {
- "web": 87,
+ "web": 88,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "Fixed: Study / Paper Mode selected in the strip now actually opens from Classic subject rows too (Full subject button) — before it only highlighted the segment"
+ "note": "Global Search: in Website mode, pressing Enter on a topic that is not on the website now starts the Global AI search automatically (DEEP SEARCHING scanning shows)"
 }
