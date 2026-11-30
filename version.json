@@ -1,6 +1,6 @@
 {
-  "web": 80,
+  "web": 81,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 80: Study/Paper strip tap ab New Template style khulta hai (cards usi mode ke ban jate hain, aik bara button har card par); Update banner me version (BUILD number) bhi nazar ata hai."
+  "note": "BUILD 81: Study/Paper/Global Search ke saare Roman Urdu labels English; AI working par sirf spinner (koi text nahi); AI Practice ke field chips ab live bank update par khud refresh ho jate hain (purani cache wale visitors ko bhi saare 14 fields milenge)."
 }

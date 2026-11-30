@@ -2116,8 +2116,8 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     window.__egDetC=window.__egDetC||{};
     function stDetHtml(q,n){var i=n-1,c=window.__egDetC,h=q.exp?stDet(q):"";
       if(!q.exp){var d=c[q.text+"|det"],e=c[q.text+"|ex"];
-        if(d)h+='<div class="egsDet">\u{1F4A1} <b>Detail:</b> '+escH(d)+"</div>";else h+='<div class="egsDet egsAiSlot"><button type="button" class="egsAiBtn" data-k="det" data-i="'+i+'">\u{1F4A1} Detail layein (AI)</button></div>';
-        if(e)h+='<div class="egsEx">\u{1F4CC} <b>Example:</b> '+escH(e)+"</div>";else h+='<div class="egsEx egsAiSlot"><button type="button" class="egsAiBtn" data-k="ex" data-i="'+i+'">\u{1F4CC} Example layein (AI)</button></div>'}
+        if(d)h+='<div class="egsDet">\u{1F4A1} <b>Detail:</b> '+escH(d)+"</div>";else h+='<div class="egsDet egsAiSlot"><button type="button" class="egsAiBtn" data-k="det" data-i="'+i+'">\u{1F4A1} Get Detail (AI)</button></div>';
+        if(e)h+='<div class="egsEx">\u{1F4CC} <b>Example:</b> '+escH(e)+"</div>";else h+='<div class="egsEx egsAiSlot"><button type="button" class="egsAiBtn" data-k="ex" data-i="'+i+'">\u{1F4CC} Get Example (AI)</button></div>'}
       var u=c[q.text+"|ur"];
       if(u)h+='<div class="egsUr">\u{1F310} <b>Urdu:</b> '+escH(u)+"</div>";else h+='<div class="egsUr egsAiSlot"><button type="button" class="egsAiBtn" data-k="ur" data-i="'+i+'">\u{1F310} Urdu detail (AI)</button></div>';
       return h}
@@ -2125,11 +2125,11 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function stAiGen(b,cb,auto){var i=+b.getAttribute("data-i"),k=b.getAttribute("data-k"),q=ST.qs[i];function done(){if(cb)cb()}if(!q){done();return}
       if(auto&&ST.guard&&ST.guard[k]){done();return}
       if(auto&&window.__vipLocked&&window.__vipLocked("aiAsk")){ST.guard=ST.guard||{};ST.guard[k]=1;done();return}
-      if(window.__vipAiGuard&&!window.__vipAiGuard("aiAsk","Ask AI")){ST.guard=ST.guard||{};ST.guard[k]=1;if(!auto){b.textContent="Premium \u2014 VIP sheet dekhein";setTimeout(function(){if(b.isConnected){b.disabled=false;b.textContent="Dobara try karein"}},600)}done();return}
-      if(!window.__aiStart||window.__AI_ON===false){b.textContent="AI abhi available nahi hai";b.disabled=true;done();return}
-      b.disabled=true;b.textContent="\u23F3 AI soch raha hai\u2026";
+      if(window.__vipAiGuard&&!window.__vipAiGuard("aiAsk","Ask AI")){ST.guard=ST.guard||{};ST.guard[k]=1;if(!auto){b.textContent="Premium only";setTimeout(function(){if(b.isConnected){b.disabled=false;b.textContent="Tap to try again"}},600)}done();return}
+      if(!window.__aiStart||window.__AI_ON===false){b.textContent="AI is not available right now";b.disabled=true;done();return}
+      b.disabled=true;b.textContent="\u23F3";
       var LT="ABCD",opts=q.opts.map(function(o,j){return LT[j]+". "+o}).join(" | "),pr=k==="det"?("Explain in 2-3 short lines of simple English why this answer is correct.\nQuestion: "+q.text+"\nOptions: "+opts+"\nCorrect answer: "+LT[q.ans]+". "+q.opts[q.ans]):k==="ex"?("Give ONE short real-life example (1-2 lines, simple English) that illustrates this question's concept.\nQuestion: "+q.text+"\nCorrect answer: "+LT[q.ans]+". "+q.opts[q.ans]):("Explain in simple Urdu script (not Roman) in 2-3 short lines why this answer is correct.\nQuestion: "+q.text+"\nOptions: "+opts+"\nCorrect answer: "+LT[q.ans]+". "+q.opts[q.ans]);
-      window.__aiStart("You are an expert tutor for exam MCQs. Follow the instruction exactly and keep the answer short.","askai").then(function(sx){return sx.send(pr)}).then(function(txt){txt=String(txt||"").replace(/\n[^\n]*FOLLOW-?UPS?[\s\S]*$/i,"").trim();if(!txt){b.disabled=false;b.textContent="Dobara try karein";done();return}window.__egDetC[q.text+"|"+k]=txt;b.parentNode.innerHTML=(k==="det"?'\u{1F4A1} <b>Detail:</b> ':k==="ex"?'\u{1F4CC} <b>Example:</b> ':'\u{1F310} <b>Urdu:</b> ')+escH(txt);done()}).catch(function(){b.disabled=false;b.textContent="AI busy hai \u2014 dobara tap karein";done()})}
+      window.__aiStart("You are an expert tutor for exam MCQs. Follow the instruction exactly and keep the answer short.","askai").then(function(sx){return sx.send(pr)}).then(function(txt){txt=String(txt||"").replace(/\n[^\n]*FOLLOW-?UPS?[\s\S]*$/i,"").trim();if(!txt){b.disabled=false;b.textContent="Tap to try again";done();return}window.__egDetC[q.text+"|"+k]=txt;b.parentNode.innerHTML=(k==="det"?'\u{1F4A1} <b>Detail:</b> ':k==="ex"?'\u{1F4CC} <b>Example:</b> ':'\u{1F310} <b>Urdu:</b> ')+escH(txt);done()}).catch(function(){b.disabled=false;b.textContent="AI is busy \u2014 tap again";done()})}
     var stQ=[],stBusy=0;
     function stPump(){while(stBusy<2&&stQ.length){var b=stQ.shift();if(!document.body.contains(b)||b.disabled||b._gen)continue;b._gen=1;stBusy++;stAiGen(b,function(){stBusy--;stPump()},true)}}
     function stQueue(b){if(b._q||b._gen)return;b._q=1;stQ.push(b);stPump()}
@@ -2182,7 +2182,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       document.querySelectorAll("#egPaper .egpQ").forEach(function(box,qi){var q=PP.qs[qi];box.querySelectorAll(".egpOpt").forEach(function(o,j){o.classList.remove("sel");if(j===q.ans)o.classList.add("good");else if(PP.ans[qi]===j)o.classList.add("bad")})});
       var ov=document.getElementById("egPaper");if(ov)ov.classList.add("done");
       var res=document.getElementById("egpRes");if(!res)return;res.style.display="block";
-      res.innerHTML='<div class="sc">'+(net%1?net.toFixed(2):net)+" / "+total+" \u00B7 "+pct+'%</div><div class="ln">'+(auto?"\u23F0 Time khatam \u2014 paper khud submit ho gaya.<br>":"")+"Sahi: <b>"+cor+"</b> \u00B7 Ghalat: <b>"+wr+"</b> (\u22120.25 each) \u00B7 Khaali: <b>"+(total-cor-wr)+"</b> \u00B7 Waqt: <b>"+ppFmt(used)+"</b><br>Neeche poora paper sahi jawabon ke sath check kar lein.</div>"
+      res.innerHTML='<div class="sc">'+(net%1?net.toFixed(2):net)+" / "+total+" \u00B7 "+pct+'%</div><div class="ln">'+(auto?"\u23F0 Time is up \u2014 the paper was submitted automatically.<br>":"")+"Sahi: <b>"+cor+"</b> \u00B7 Ghalat: <b>"+wr+"</b> (\u22120.25 each) \u00B7 Khaali: <b>"+(total-cor-wr)+"</b> \u00B7 Waqt: <b>"+ppFmt(used)+"</b><br>Neeche poora paper sahi jawabon ke sath check kar lein.</div>"
       +'<div class="row2"><button type="button" class="pr" id="egpPrint">\u{1F4C4} Print / PDF</button><button type="button" class="cl" id="egpClose2">Close</button></div>';
       var pLock=!!(window.__vipLocked&&window.__vipLocked("paperPdf")),pRev=!pLock;
       if(pLock){
@@ -2190,9 +2190,9 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         var ln=res.querySelector(".ln");if(ln)ln.innerHTML=ln.innerHTML.replace("Neeche poora paper sahi jawabon ke sath check kar lein.","");
         var lk=document.createElement("div");lk.className="egpLockCard";lk.id="egpLockCard";
         var left=(window.__useLeft?window.__useLeft("paperPdf",3):0);
-        if(total>100)lk.innerHTML='<div class="t1">\u{1F512} Poora paper jawabon ke sath \u2014 Premium</div><div class="t2">Ye paper 100 se zyada MCQs ka hai \u2014 poora paper aur Print / PDF sirf VIP members ke liye hai. Upar apna record (total, sahi, ghalat) show ho raha hai.</div>';
-        else if(left>0)lk.innerHTML='<div class="t1">\u{1F512} Poora paper jawabon ke sath \u2014 Premium</div><div class="t2">Upar apna record (total, sahi, ghalat) show ho raha hai. Poora paper dekhna aur Print / PDF VIP ke liye hai \u2014 naye users ke paas <b>'+left+' free</b> download maujud hain.</div><button type="button" class="lkb" id="egpUnlock">\u{1F441} Poora paper dekhein \u2014 Free ('+left+' left)</button>';
-        else lk.innerHTML='<div class="t1">\u{1F512} Poora paper jawabon ke sath \u2014 Premium</div><div class="t2">Aap ke 3 free downloads khatam ho gaye hain. Poora paper aur Print / PDF sirf VIP members ke liye hai.</div>';
+        if(total>100)lk.innerHTML='<div class="t1">\u{1F512} Full paper with answers \u2014 Premium</div><div class="t2">This paper has more than 100 MCQs \u2014 the full paper and Print / PDF are for VIP members only. Your record (total, correct, wrong) is shown above.</div>';
+        else if(left>0)lk.innerHTML='<div class="t1">\u{1F512} Full paper with answers \u2014 Premium</div><div class="t2">Your record (total, correct, wrong) is shown above. The full paper and Print / PDF are VIP features \u2014 new users have <b>'+left+' free</b> downloads available.</div><button type="button" class="lkb" id="egpUnlock">\u{1F441} View full paper \u2014 Free ('+left+' left)</button>';
+        else lk.innerHTML='<div class="t1">\u{1F512} Full paper with answers \u2014 Premium</div><div class="t2">Your 3 free downloads are used up. The full paper and Print / PDF are for VIP members only.</div>';
         res.parentNode.insertBefore(lk,res.nextSibling);
         PP._reveal=function(){
           if(pRev)return true;
@@ -7406,7 +7406,7 @@ function bankWatch(){
         if(json){const _m=await vipTryMerge(json);if(_m)json=_m}
         if(json&&window.__bankLiveApply){
           const r=window.__bankLiveApply(JSON.parse(json),v);
-          if(r===true){window.__BANKV=v;vipSyncStamp()}
+          if(r===true){window.__BANKV=v;vipSyncStamp();try{if(window.__aiqRebuild)window.__aiqRebuild(JSON.parse(json))}catch(_){}}
         }else if(json){window.__BANKV=v;vipSyncStamp()}
       }catch(_){}
     });
@@ -8025,8 +8025,8 @@ function aiqInit(bank){
   tx.append(el("b","","\uD83D\uDCDA Practice MCQs"));
   const fp=el("span","","Free Unlimited MCQs");fp.style.cssText="display:inline-block;margin-left:8px;background:linear-gradient(135deg,#FFE9A8,#F5C542);color:#7A5410;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;vertical-align:middle";tx.appendChild(fp);
   const chips=el("div");chips.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px";
-  window.__aiqChips=aiqSubjects(bank);try{window.__buildPick&&window.__buildPick()}catch(e){}
-  aiqSubjects(bank).forEach(([label,subj],i)=>{
+  const aiqBuildChips=function(bk){chips.innerHTML="";window.__aiqChips=aiqSubjects(bk);try{window.__buildPick&&window.__buildPick()}catch(e){}
+  window.__aiqChips.forEach(([label,subj],i)=>{
     const b=el("button","btn aiqchip"+(i?"":" primary"));b.type="button";b.style.cssText="padding:8px 14px;font-size:14px";
     const ic=aiqIcon(label),is=el("span","aiqic",ic[0]);is.style.background=ic[1];b.appendChild(is);
     const lab=el("span","",label);b.appendChild(lab);
@@ -8038,7 +8038,8 @@ function aiqInit(bank){
       b.disabled=false;lab.textContent=t;
     };
     chips.appendChild(b);
-  });
+  });};
+  window.__aiqRebuild=aiqBuildChips;aiqBuildChips(bank);
   card.append(tx,chips);
   const at=$("mtSec");if(at&&at.parentNode)at.parentNode.insertBefore(card,at);else{const s=$("start");if(s)s.appendChild(card)}
   aiqLoad();
@@ -15696,7 +15697,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=80;window.__EG_BUILD=BUILD;
+  var BUILD=81;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -16095,7 +16096,7 @@ async function openTopic(topic){
     var list=await window.__gsFolderGet(topic);
     var row=(foldCache||[]).filter(function(r){return r.topic===topic})[0];var field=row?(row.field||"General Knowledge"):"General Knowledge";
     if(!list.length){body.innerHTML='<div class="gsfNote">No MCQs found for this topic.</div>';return}
-    body.innerHTML='<button type="button" class="gsfRow" id="gsfBack"><span class="n">\u2190 Back \u2014 folder</span></button><div class="gsfField">\u{1F30D} '+escF(topic)+' \u00B7 '+escF(field)+'</div><ul class="res gsResG" style="list-style:none;padding:0;margin:0"></ul><button type="button" class="gsPracBtn" id="gsfPrac">\u25B6 In MCQs ki Practice karein</button>';
+    body.innerHTML='<button type="button" class="gsfRow" id="gsfBack"><span class="n">\u2190 Back \u2014 folder</span></button><div class="gsfField">\u{1F30D} '+escF(topic)+' \u00B7 '+escF(field)+'</div><ul class="res gsResG" style="list-style:none;padding:0;margin:0"></ul><button type="button" class="gsPracBtn" id="gsfPrac">\u25B6 Practice these MCQs</button>';
     var ul=body.querySelector("ul");
     list.forEach(function(m){
       var li=document.createElement("li");li.className="gs";
@@ -16114,7 +16115,7 @@ async function openTopic(topic){
       foldEl.hidden=true;document.body.style.overflow="";
       window.__aiPlayBankSub(topic,field,own);
     });
-  }catch(e){body.innerHTML='<div class="gsfNote">MCQs load nahi ho sake \u2014 dobara try karein.</div>'}
+  }catch(e){body.innerHTML='<div class="gsfNote">MCQs could not load \u2014 please try again.</div>'}
 }
 function init(){
 var card=document.getElementById("gsrch");if(!card||card.querySelector(".gsModeBar"))return;
@@ -16126,8 +16127,8 @@ card.insertBefore(bar,card.firstChild);
 var cntG=document.createElement("div");cntG.className="label cnt";cntG.hidden=true;card.appendChild(cntG);
 var resG=document.createElement("ul");resG.className="res";resG.hidden=true;card.appendChild(resG);
 var goBtn=document.createElement("button");goBtn.type="button";goBtn.className="gsGoBtn";goBtn.textContent="\u{1F30D} Search MCQs \u2014 Global AI";goBtn.hidden=true;card.appendChild(goBtn);
-var pracBtn=document.createElement("button");pracBtn.type="button";pracBtn.className="gsPracBtn";pracBtn.textContent="\u25B6 In MCQs ki Practice karein";pracBtn.hidden=true;card.appendChild(pracBtn);
-var moreBtn=document.createElement("button");moreBtn.type="button";moreBtn.className="gsGoBtn";moreBtn.textContent="\u{1F53D} More MCQs \u2014 aur 5 layein";moreBtn.hidden=true;card.appendChild(moreBtn);
+var pracBtn=document.createElement("button");pracBtn.type="button";pracBtn.className="gsPracBtn";pracBtn.textContent="\u25B6 Practice these MCQs";pracBtn.hidden=true;card.appendChild(pracBtn);
+var moreBtn=document.createElement("button");moreBtn.type="button";moreBtn.className="gsGoBtn";moreBtn.textContent="\u{1F53D} More MCQs \u2014 load 5 more";moreBtn.hidden=true;card.appendChild(moreBtn);
 var nbBtn=document.createElement("button");nbBtn.type="button";nbBtn.className="gsGoBtn";nbBtn.textContent="\u{1F30D} Not on this website \u2014 search with Global AI";nbBtn.hidden=true;card.appendChild(nbBtn);
 var foldBtn=document.createElement("button");foldBtn.type="button";foldBtn.className="gsFoldBtn";foldBtn.textContent="\u{1F4C1} Global Search Folder \u2014 everyone's searched MCQs";foldBtn.addEventListener("click",function(){openFolder()});card.appendChild(foldBtn);
 if(!document.getElementById("egGsFold")){var fd=document.createElement("div");fd.id="egGsFold";fd.hidden=true;fd.innerHTML='<div class="gsfHead"><div class="gsfKick">\u{1F30D} GLOBAL SEARCH FOLDER</div><div class="gsfTitle">Searched MCQs</div><div class="gsfSub">MCQs that users searched with Global AI \u2014 saved here permanently, sorted by field.</div><button type="button" class="gsfX" aria-label="Close">\u2715</button></div><div class="gsfBody" id="gsfBody"></div>';document.body.appendChild(fd);fd.querySelector(".gsfX").addEventListener("click",function(){fd.hidden=true;document.body.style.overflow=""})}
@@ -16173,24 +16174,24 @@ function renderG(list,topic){
     });
     resG.appendChild(li);
   });
-  cntG.hidden=false;cntG.textContent=list.length+" MCQs mile \u2014 kisi sawal par tap karein, jawab aur details wahin khulengi.";
+  cntG.hidden=false;cntG.textContent=list.length+" MCQs found \u2014 tap any question to see the answer and details.";
   resG.hidden=false;pracBtn.hidden=false;moreBtn.hidden=false;
 }
 async function runGlobal(){
   var topic=(inp.value||"").trim();
   if(busy)return;
-  if(topic.length<3){cntG.hidden=false;cntG.textContent="Pehle topic likhein (kam az kam 3 harf).";return}
+  if(topic.length<3){cntG.hidden=false;cntG.textContent="Type a topic first (at least 3 letters).";return}
   var key=topic.toLowerCase();
   if(cache[key]){renderG(cache[key],topic);return}
-  if(!window.__gsearchLive){cntG.hidden=false;cntG.textContent="Global Search abhi tayyar ho raha hai \u2014 thori dair baad try karein.";return}
+  if(!window.__gsearchLive){cntG.hidden=false;cntG.textContent="Global Search is getting ready \u2014 please try again in a moment.";return}
   if(window.__vipAiGuard&&!window.__vipAiGuard("aiSearch","Global AI Search"))return;
   busy=true;load.hidden=false;
   try{
     var list=await window.__gsearchLive(5,topic);
     load.hidden=true;
-    if(!list||!list.length){cntG.hidden=false;cntG.textContent="Is topic par MCQs nahi ban sake \u2014 dobara try karein ya topic badal kar dekhein.";busy=false;return}
+    if(!list||!list.length){cntG.hidden=false;cntG.textContent="MCQs could not be made for this topic \u2014 try again or change the topic.";busy=false;return}
     cache[key]=list;renderG(list,topic);gsSave(topic,list);
-  }catch(e){load.hidden=true;cntG.hidden=false;cntG.textContent="Kuch masla ho gaya \u2014 dobara try karein."}
+  }catch(e){load.hidden=true;cntG.hidden=false;cntG.textContent="Something went wrong \u2014 please try again."}
   busy=false;
 }
 goBtn.addEventListener("click",runGlobal);
@@ -16210,8 +16211,8 @@ moreBtn.addEventListener("click",async function(){
     var seen={};lastList.forEach(function(m){seen[String(m.question||"").toLowerCase().replace(/\s+/g," ").trim()]=1});
     var fresh=(more||[]).filter(function(m){var k=String(m.question||"").toLowerCase().replace(/\s+/g," ").trim();if(!k||seen[k])return false;seen[k]=1;return true});
     if(fresh.length){lastList=lastList.concat(fresh);cache[lastTopic.toLowerCase()]=lastList;renderG(lastList,lastTopic);gsSave(lastTopic,fresh)}
-    else{cntG.hidden=false;cntG.textContent="Is topic par aur naye MCQs nahi mile \u2014 More se dobara try kar sakte hain.";moreBtn.hidden=false;pracBtn.hidden=false}
-  }catch(e){load.hidden=true;cntG.hidden=false;cntG.textContent="Kuch masla ho gaya \u2014 dobara try karein.";moreBtn.hidden=false;pracBtn.hidden=false}
+    else{cntG.hidden=false;cntG.textContent="No more new MCQs were found for this topic \u2014 tap More to try again.";moreBtn.hidden=false;pracBtn.hidden=false}
+  }catch(e){load.hidden=true;cntG.hidden=false;cntG.textContent="Something went wrong \u2014 please try again.";moreBtn.hidden=false;pracBtn.hidden=false}
   busy=false;
 });
 inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&mode==="global"){e.preventDefault();runGlobal()}});
