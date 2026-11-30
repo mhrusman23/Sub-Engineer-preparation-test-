@@ -1,6 +1,6 @@
 {
- "web": 95,
+ "web": 96,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "Global AI is now E23 AI Search, and searching shows a small floating pill at the bottom instead of a full-screen logo"
+ "note": "Important MCQs: questions repeated in past papers now carry a gold seal and a red IMPORTANT strip with the repeat count in Study Mode, Paper Mode and the test screen, plus an Important only revision filter in Study Mode"
 }
