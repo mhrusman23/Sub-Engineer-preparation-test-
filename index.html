@@ -15761,7 +15761,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=90;window.__EG_BUILD=BUILD;
+  var BUILD=91;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -16281,9 +16281,9 @@ moreBtn.addEventListener("click",async function(){
 });
 inp.addEventListener("keydown",function(e){
   if(e.key!=="Enter")return;
-  if(mode==="global"){e.preventDefault();runGlobal();return}
-  var wt=(cntW&&cntW.textContent)||"";
-  if(wt.indexOf("No matching question found")===0&&(inp.value||"").trim().length>=3){e.preventDefault();setMode("global");runGlobal()}
+  e.preventDefault();
+  if(mode!=="global")setMode("global");
+  runGlobal();
 });
 if(clr)clr.addEventListener("click",function(){lastList=[];lastTopic="";resG.textContent="";resG.hidden=true;pracBtn.hidden=true;moreBtn.hidden=true;cntG.textContent="";nbBtn.hidden=true});
 new MutationObserver(function(){

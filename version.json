@@ -1,6 +1,6 @@
 {
- "web": 90,
+ "web": 91,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "Paper Mode result now has two print buttons: Print Record (free for everyone) and Print with MCQs (Premium, as before)"
+ "note": "Global Search: pressing Enter now always runs the Global AI search (DEEP SEARCHING scanning) — no need to switch modes first"
 }
