@@ -2138,7 +2138,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function stCard(q,n){var os=q.opts.map(function(o,j){return '<div class="egsOpt'+(j===q.ans?" right":"")+'"><b>'+(L4[j]||(j+1))+"</b>"+escH(o)+(j===q.ans?' <span>\u2713</span>':"")+"</div>"}).join("");return '<div class="egsCard"><div class="egsTag">Q.'+n+(q.ch?" \u00B7 "+escH(String(q.ch).toUpperCase()):"")+'</div><div class="egsQ">'+escH(q.text)+"</div>"+os+'<div class="egsAns">\u2713 Answer: '+(L4[q.ans]||(q.ans+1))+" \u2014 "+escH(q.opts[q.ans])+"</div>"+stDetHtml(q,n)+"</div>"}
     function stMore(){var sent=document.getElementById("egsSent");if(!sent)return;var end=Math.min(ST.shown+50,ST.qs.length),h="";for(var k=ST.shown;k<end;k++)h+=stCard(ST.qs[k],k+1);sent.insertAdjacentHTML("beforebegin",h);ST.shown=end;var c=document.getElementById("egsCnt");if(c)c.textContent="Showing "+ST.shown+" of "+ST.qs.length+" MCQs";sent.textContent=ST.shown>=ST.qs.length?"\u2014 End \u00B7 sare "+ST.qs.length+" MCQs \u2014":"Loading more\u2026";stWire();stAutoScan()}
     function stApply(){var ov=document.getElementById("egStudy");if(!ov)return;ov.classList.toggle("hideAns",!ST.set.ans);ov.classList.toggle("hideDet",!ST.set.det);ov.classList.toggle("hideEx",!ST.set.ex);ov.classList.toggle("hideUr",!ST.set.ur);ov.classList.toggle("night",ST.set.night);ov.style.fontSize=[15,16.5,18][ST.set.fs]+"px";ov.querySelectorAll(".egsTog").forEach(function(b){var k=b.getAttribute("data-k");b.classList.toggle("on",k==="fs"?ST.set.fs>0:!!ST.set[k])});stAutoScan()}
-    window.__studyGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i))return;var qs=qsOfIdx(i);if(!qs.length){alert("Is subject me abhi apne MCQs nahi hain \u2014 Study Mode ke liye MCQs hona zaroori hain. AI Practice se practice kar sakte hain.");return}
+    window.__studyGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i)){if(window.__vipShow)window.__vipShow(sb.name);return}var qs=qsOfIdx(i);if(!qs.length){alert("Is subject me abhi apne MCQs nahi hain \u2014 Study Mode ke liye MCQs hona zaroori hain. AI Practice se practice kar sakte hain.");return}
       if(window.__useGate&&!window.__useGate("studyMode","Study Mode"))return;closeModes();ST.qs=qs;ST.shown=0;ST.guard=null;
       var ov=document.createElement("div");ov.id="egStudy";
       ov.innerHTML=logoSvg("egsWm")+'<div class="egsHead"><div class="egsKick">\u{1F4D6} STUDY MODE</div><button type="button" class="egsX" id="egsX">\u2715</button><div class="egsTitle">'+escH(sb.name)+'</div><div class="egsSub">'+escH(fieldOf(i))+" \u00B7 "+qs.length+" MCQs \u00B7 sare jawab lage hue \u2014 scroll karke parhein</div>"
@@ -2189,7 +2189,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var s1=document.getElementById("egpSub");if(s1)s1.style.display="none";var s2=document.getElementById("egpSub2");if(s2)s2.style.display="none";
       if(ov)ov.scrollTo(0,0);
     }
-    window.__paperGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i))return;var qs=qsOfIdx(i);if(!qs.length){alert("Is subject me abhi apne MCQs nahi hain \u2014 Paper Mode ke liye MCQs hona zaroori hain.");return}
+    window.__paperGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i)){if(window.__vipShow)window.__vipShow(sb.name);return}var qs=qsOfIdx(i);if(!qs.length){alert("Is subject me abhi apne MCQs nahi hain \u2014 Paper Mode ke liye MCQs hona zaroori hain.");return}
       if(window.__useGate&&!window.__useGate("paperMode","Paper Mode"))return;closeModes();
       PP={qs:qs,ans:{},sub:false,left:qs.length*60,t0:Date.now()};
       var info={name:"Student",id:"",phone:"",photo:"",verified:false};try{if(window.__studentInfo)info=window.__studentInfo()}catch(e){}
@@ -2217,6 +2217,12 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     window.__paperGoName=function(nm){var i=findIdxByName(nm);if(i>=0)window.__paperGo(i);else alert("Subject nahi mila.")};
     /* ACCA/CA centre cards par Study/Paper buttons (Real Exam wale pattern par) */
     function accMirror(c){["homeCards","yList"].forEach(function(id){var h=document.getElementById(id);if(!h)return;var on=!c.hidden;h.classList.toggle("egmStudyX",on&&c.classList.contains("egmStudy"));h.classList.toggle("egmPaperX",on&&c.classList.contains("egmPaper"))})}
+    var modeToastEl=null,modeToastT=null;
+    window.__modeToast=function(msg){try{
+      if(!modeToastEl){modeToastEl=document.createElement("div");modeToastEl.id="egModeToast";modeToastEl.style.cssText="position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:4000;background:#0B1530;color:#fff;font:800 13.5px system-ui,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(2,6,23,.35);opacity:0;pointer-events:none;transition:all .25s";document.body.appendChild(modeToastEl)}
+      modeToastEl.textContent=msg;modeToastEl.style.opacity="1";modeToastEl.style.transform="translateX(-50%) translateY(0)";
+      clearTimeout(modeToastT);modeToastT=setTimeout(function(){modeToastEl.style.opacity="0";modeToastEl.style.transform="translateX(-50%) translateY(-8px)"},2100);
+    }catch(e){}};
     function accEnh(){var c=document.getElementById("accaCaCentre");if(!c)return;accMirror(c);
     var bar=c.querySelector(".acViewBar");
     if(bar&&!bar.querySelector("[data-act]")){
@@ -2227,6 +2233,8 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
           c.classList.remove("egmStudy","egmPaper");
           bar.querySelectorAll("[data-act]").forEach(function(x){x.classList.remove("onx")});
           if(!on){c.classList.add(cls);bb.classList.add("onx")}
+          accMirror(c);
+          if(window.__modeToast)window.__modeToast(!on?((pr[0]==="study"?"\u{1F4D6} Study":"\u{1F4C4} Paper")+" Mode ON \u2014 ab koi subject kholein"):((pr[0]==="study"?"\u{1F4D6} Study":"\u{1F4C4} Paper")+" Mode OFF"));
         });
         bar.appendChild(bb);
       });
@@ -12392,8 +12400,8 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     sec.querySelectorAll(".acViewBar button[data-cm]").forEach(function(b){
       b.addEventListener("click",function(){
         var cm=b.getAttribute("data-cm");
-        if(effMode()!=="new"){if(window.__useDeny&&!window.__useDeny("newTemplate","New Template")){cardMode="exam";setMode("classic");return}cardMode=cm;builtFor="";setMode("new");return}
-        cardMode=(cardMode===cm)?"exam":cm;apply();if(cache[curCourseName])render();
+        if(effMode()!=="new"){if(window.__useDeny&&!window.__useDeny("newTemplate","New Template")){cardMode="exam";setMode("classic");return}cardMode=cm;builtFor="";setMode("new");if(window.__modeToast)window.__modeToast((cm==="study"?"\u{1F4D6} Study":"\u{1F4C4} Paper")+" Mode ON \u2014 ab koi subject kholein");return}
+        cardMode=(cardMode===cm)?"exam":cm;apply();if(cache[curCourseName])render();if(window.__modeToast)window.__modeToast(cardMode==="exam"?((cm==="study"?"\u{1F4D6} Study":"\u{1F4C4} Paper")+" Mode OFF"):((cm==="study"?"\u{1F4D6} Study":"\u{1F4C4} Paper")+" Mode ON \u2014 ab koi subject kholein"));
       });
     });
     listEl=sec.querySelector(".cc2List");titleEl=sec.querySelector("h2");kickEl=sec.querySelector(".cc2Kick");subEl=sec.querySelector(".cc2Sub");
@@ -15642,7 +15650,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=73;window.__EG_BUILD=BUILD;
+  var BUILD=74;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
