@@ -1,6 +1,6 @@
 {
-  "web": 82,
-  "apk": 1,
-  "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 82: Admin panel > Bank tab me naya 'Study data' file upload option \u2014 enrichment JSON (Urdu/Detail/Example) upload karne se Study Mode me saved data foran khulta hai, AI ka intezar nahi; data sitedata/enrich* me save hota hai."
+ "web": 83,
+ "apk": 1,
+ "apkUrl": "/engrgroup23.apk",
+ "note": "Classic is pure again (no Study/Paper buttons in Classic rows) · English Lab card is back in the IELTS folder · AI Practice now shows Ask AI, Hint and Urdu with 10 free uses for new users"
 }

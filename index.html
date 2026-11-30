@@ -1709,7 +1709,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         start([i]);
       });hd.appendChild(go);
       card.appendChild(hd);if(pn)card.appendChild(pn);
-      if(n>0){var mrow=el("div","hmrow");var bst=el("button","btn hmbtn","\u{1F4D6} Study Mode");bst.type="button";bst.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(window.__studyGo)window.__studyGo(i)});var bpp=el("button","btn hmbtn","\u{1F4C4} Paper Mode");bpp.type="button";bpp.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();if(window.__paperGo)window.__paperGo(i)});mrow.append(bst,bpp);card.appendChild(mrow)}
+      /* BUILD 83: Classic rows are pure classic — Study/Paper buttons removed on owner order (modes live only in the New Template card view) */
       if(ADM){
         /* admin / manager tools in one premium 3-dot menu */
         var kb=el("button","kebab","\u22EE");kb.type="button";kb.setAttribute("aria-label","Subject options");kb.setAttribute("aria-haspopup","menu");
@@ -2028,14 +2028,6 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +"#accaCaCentre.egmStudy .acc-paper-btn{display:none!important}"
 +"#accaCaCentre:not(.acClassic):not(.egmStudy) .acc-study-btn,#accaCaCentre:not(.acClassic):not(.egmPaper) .acc-paper-btn{display:none!important}"
 +"#accaCaCentre.egmPaper .acc-study-btn{display:none!important}"
-+"#homeCards.egmStudyX .hcard .hhead>.btn,#homeCards.egmPaperX .hcard .hhead>.btn{display:none!important}"
-+"#homeCards.egmStudyX .hmrow .hmbtn:last-child{display:none!important}"
-+"#homeCards.egmPaperX .hmrow .hmbtn:first-child{display:none!important}"
-+"#homeCards.egmStudyX .hmrow .hmbtn,#homeCards.egmPaperX .hmrow .hmbtn{padding:13px;font-size:15px}"
-+"#yList.egmStudyX .hcard .hhead>.btn,#yList.egmPaperX .hcard .hhead>.btn{display:none!important}"
-+"#yList.egmStudyX .hmrow .hmbtn:last-child{display:none!important}"
-+"#yList.egmPaperX .hmrow .hmbtn:first-child{display:none!important}"
-+"#yList.egmStudyX .hmrow .hmbtn,#yList.egmPaperX .hmrow .hmbtn{padding:13px;font-size:15px}"
 +"#accaCaCentre.egmStudy .acc-btn,#accaCaCentre.egmStudy .acc-exam-btn,#accaCaCentre.egmPaper .acc-btn,#accaCaCentre.egmPaper .acc-exam-btn{display:none!important}"
 +"#accaCaCentre .acViewBar button.onx{background:#0B7C7B;color:#fff}"
 +"#accaCaCentre.egmPaper .acViewBar button.onx{background:#B97E10}"
@@ -2236,7 +2228,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     window.__studyGoName=function(nm){var i=findIdxByName(nm);if(i>=0)window.__studyGo(i);else alert("Subject nahi mila.")};
     window.__paperGoName=function(nm){var i=findIdxByName(nm);if(i>=0)window.__paperGo(i);else alert("Subject nahi mila.")};
     /* ACCA/CA centre cards par Study/Paper buttons (Real Exam wale pattern par) */
-    function accMirror(c){var m=window.__egMode||"";["homeCards","yList"].forEach(function(id){var h=document.getElementById(id);if(!h)return;h.classList.toggle("egmStudyX",m==="study");h.classList.toggle("egmPaperX",m==="paper")})}
+    function accMirror(c){/* BUILD 83: classic lists par mode mirror khatam — Classic pure hai */}
     function egSync(){var m=window.__egMode||"";var c=document.getElementById("accaCaCentre");if(c){c.classList.toggle("egmStudy",m==="study");c.classList.toggle("egmPaper",m==="paper");accMirror(c)}
       document.querySelectorAll(".acViewBar button[data-act]").forEach(function(x){x.classList.toggle("onx",(x.getAttribute("data-act")||"")===m)});
       if(m)document.querySelectorAll(".acViewBar button[data-m]").forEach(function(x){x.classList.remove("on")});}
@@ -2578,6 +2570,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
   function urRefresh(id){
     var b=$("#qUrBox"),bt=$("#qUr");if(!b)return;
     try{var hbt=$("#qHint");if(hbt){var hok=!!window.__AI_ON&&hintAllowed(id);hbt.hidden=!hok;if(!hok){var hb0=$("#qHintBox");if(hb0){hb0.hidden=true;hb0.dataset.shown=""}}};var qab=$("#qAI");if(qab)qab.hidden=!window.__AI_ON}catch(e){}
+    try{if(aiFocusOn()){var fq=$("#qAI");if(fq)fq.hidden=false;var fh=$("#qHint");if(fh&&hintAllowed(id))fh.hidden=false}}catch(e){} /* BUILD 83: AI Practice me Ask AI + Hint show — use par 10-free VIP guard lagta hai */
     var okU=urduAllowed(id);if(bt)bt.hidden=!okU;if(!okU){b.hidden=true;b.textContent="";return}
     var hb=$("#qHintBox");if(hb&&hb.dataset.q!==String(id))hb.hidden=true;
     if(urOpen[id]){var tr=urGet(id);if(tr){urShow(id,tr);if(bt)bt.textContent="\u274C \u0627\u0631\u062f\u0648 \u00b7 Hide Urdu";return}}
@@ -2641,6 +2634,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     urOpen[id]=true;urAuto=true;
     var tr=urGet(id);
     if(tr){urShow(id,tr);bt.textContent=UR_HIDE;urPrefetch();return}
+    if(window.__vipAiGuard&&!window.__vipAiGuard("aiUrdu","AI Urdu")){urOpen[id]=false;return} /* BUILD 83 */
     if(!window.__aiStart){b.hidden=false;b.textContent="AI is not available right now. / اے آئی ابھی دستیاب نہیں۔";return}
     if(urUser)return;urUser=true;b.hidden=false;b.textContent="\u0627\u0631\u062f\u0648 \u0645\u06cc\u06ba \u062a\u0631\u062c\u0645\u06c1 \u06c1\u0648 \u0631\u06c1\u0627 \u06c1\u06d2... / Translating...";
     urTranslate(id,function(p){if(order[pos]===id&&urOpen[id])urShow(id,p)}).then(function(r){
@@ -15332,7 +15326,8 @@ function placeCard(){
   var sec=document.getElementById("courseCentre");
   var card=document.getElementById("engLabCard");
   var on=false;
-  if(sec&&!sec.hidden){var h=sec.querySelector("h2");if(h&&(h.textContent||"").indexOf("IELTS & English Tests")===0)on=true}
+  if(sec&&!sec.hidden){var h=sec.querySelector("h2");if(h&&(h.textContent||"").indexOf("IELTS & English Tests")===0)on=true
+    if(!on){var els=sec.querySelectorAll("*");for(var i=0;i<els.length&&i<60;i++){var t=els[i].textContent||"";if(t.indexOf("All courses")>-1&&t.indexOf("IELTS & English Tests")>-1){on=true;break}}}}
   if(!on){if(card)card.remove();return}
   if(!card)card=buildCard();
   if(card.parentNode!==sec){
@@ -15750,7 +15745,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=82;window.__EG_BUILD=BUILD;
+  var BUILD=83;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
