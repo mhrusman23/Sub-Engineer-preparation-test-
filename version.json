@@ -1,6 +1,6 @@
 {
- "web": 88,
+ "web": 89,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "Global Search: in Website mode, pressing Enter on a topic that is not on the website now starts the Global AI search automatically (DEEP SEARCHING scanning shows)"
+ "note": "New Template free uses now count exactly once per open (3 free opens, then Premium) — before, extra counts were used up by screen refreshes and it closed silently"
 }

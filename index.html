@@ -12059,13 +12059,13 @@ body.acNewMode #homeCards .ycard:not(.add){display:none!important}
     var bar=document.createElement("div");bar.className="acViewBar";
     bar.innerHTML='<button type="button" data-m="new">\u2728 New Template</button><button type="button" data-m="classic">\uD83D\uDCCB Classic</button>';
     bar.querySelectorAll("button").forEach(function(b){
-      b.addEventListener("click",function(){var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";setMode(mm)});
+      b.addEventListener("click",function(){var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";if(mm==="new"){if(window.__useCount)window.__useCount("newTemplate");window.__ntGrantedAt=Date.now()}setMode(mm)});
     });
     c.insertBefore(bar,c.firstChild);
   }
   function apply(){
     var c=centre(),m=getMode(),open=isOpen(c);
-    if(open&&m==="new"&&window.__useLeft){if(window.__useLeft("newTemplate")<=0)m="classic";else if(!apply._ntWas&&window.__useCount)window.__useCount("newTemplate")}
+    if(open&&m==="new"&&window.__useLeft){if(window.__useLeft("newTemplate")<=0&&!(window.__ntGrantedAt&&Date.now()-window.__ntGrantedAt<6000))m="classic"}
     apply._ntWas=!!(open&&m==="new");
     if(open)ensureBar(c);
     if(c)c.classList.toggle("acClassic",open&&m==="classic");
@@ -12487,7 +12487,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
       +'<div class="cc2List"></div>'
       +'<p class="cc2Note">Tip: Take the exam = practice with unlimited AI MCQs. Real Exam Test = timed test with this subject\'s own MCQs only - no AI, no help.</p></div>';
     sec.querySelectorAll(".acViewBar button[data-m]").forEach(function(b){
-      b.addEventListener("click",function(){cardMode="exam";if(window.__setEgMode)window.__setEgMode("");if(window.__modeToast)window.__modeToast("");var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";setMode(mm)});
+      b.addEventListener("click",function(){cardMode="exam";if(window.__setEgMode)window.__setEgMode("");if(window.__modeToast)window.__modeToast("");var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";if(mm==="new"){if(window.__useCount)window.__useCount("newTemplate");window.__ntGrantedAt=Date.now()}setMode(mm)});
     });
     sec.querySelectorAll(".acViewBar button[data-cm]").forEach(function(b){
       b.addEventListener("click",function(){
@@ -12643,7 +12643,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     if(apply._vsig!==undefined&&vsig!==apply._vsig&&cache[course])builtFor="";
     apply._vsig=vsig;
     var m=effMode();
-    if(m==="new"&&window.__useLeft){if(window.__useLeft("newTemplate")<=0)m="classic";else if(yvOpen()&&curCourseName&&!apply._ntWas&&window.__useCount)window.__useCount("newTemplate")}
+    if(m==="new"&&window.__useLeft){if(window.__useLeft("newTemplate")<=0&&!(window.__ntGrantedAt&&Date.now()-window.__ntGrantedAt<6000))m="classic"}
     apply._ntWas=(m==="new"&&yvOpen()&&!!curCourseName);
     sec.classList.toggle("cc2Classic",m==="classic");
     document.body.classList.toggle("acNewMode2",m==="new");
@@ -15759,7 +15759,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=88;window.__EG_BUILD=BUILD;
+  var BUILD=89;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
