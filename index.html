@@ -2122,9 +2122,12 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     var IMP=null;
     function impNorm(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
     function impCnt(t){if(!IMP){IMP={};try{for(var i2=0;i2<Q.length;i2++){var k2=impNorm(Q[i2]&&Q[i2].text);if(k2)IMP[k2]=(IMP[k2]||0)+1}}catch(e){}}return IMP[impNorm(t)]||0}
-    window.__impCnt=impCnt;
+    window.__impCnt=impCnt;window.__impNorm=impNorm;
+    function impMan(t){try{return !!(window.__impMarks&&window.__impMarks.has(impNorm(t)))}catch(e){return false}}
+    window.__impMan=impMan;
+    function impInfo(t){var n=impCnt(t),m=impMan(t);return{n:n,imp:n>=2||m,man:m}}
+    function impStrip(n){return '<div class="egsImp">\u{1F525} IMPORTANT'+(n>=2?' \u2014 asked '+n+' times in past papers':' \u2014 marked by admin')+'</div>'}
     function impSeal(){return '<svg class="egsSeal" viewBox="0 0 64 56"><path d="M32 2l5.5 8.2 9.6-2.3-2.3 9.6L53 23l-8.2 5.5 2.3 9.6-9.6-2.3L32 44l-5.5-8.2-9.6 2.3 2.3-9.6L11 23l8.2-5.5-2.3-9.6 9.6 2.3z" fill="#C9A227" transform="translate(2,6) scale(0.92)"/><circle cx="32" cy="29" r="15.5" fill="#17264C"/><path d="M32 20.5l2.5 5.6 6.1.6-4.6 4.2 1.3 6L32 34l-5.3 2.9 1.3-6-4.6-4.2 6.1-.6z" fill="#E9C46A"/></svg>'}
-    function impStrip(n){return '<div class="egsImp">\u{1F525} IMPORTANT \u2014 asked '+n+' times in past papers</div>'}
     /* ---------- STUDY MODE ---------- */
     var ST={qs:[],shown:0,obs:null,set:{ans:true,det:true,ex:true,fs:0,night:false,ur:false,lang:"en",imp:false}};
     try{var _sv=JSON.parse(localStorage.getItem("eg23study")||"null");if(_sv&&typeof _sv==="object")ST.set={ans:_sv.ans!==false,det:_sv.det!==false,ex:_sv.ex!==false,fs:Math.min(2,Math.max(0,+_sv.fs||0)),night:!!_sv.night,ur:!!_sv.ur,lang:_sv.lang==="ur"?"ur":(_sv.ur?"ur":"en"),imp:!!_sv.imp}}catch(e){}
@@ -2161,12 +2164,12 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       if(!ST.obs2){ST.obs2=new IntersectionObserver(function(en){en.forEach(function(e){if(!e.isIntersecting)return;var card=e.target;card._seen=1;card.querySelectorAll(".egsAiBtn").forEach(function(b){if(stKindOn(b.getAttribute("data-k")))stQueue(b)});ST.obs2.unobserve(card)})},{root:ov,rootMargin:"250px"})}
       ov.querySelectorAll(".egsCard").forEach(function(card){if(!card._ob){card._ob=1;ST.obs2.observe(card)}if(card._seen)card.querySelectorAll(".egsAiBtn").forEach(function(b){if(stKindOn(b.getAttribute("data-k")))stQueue(b)})})}
 
-    function stCard(q,n){var os=q.opts.map(function(o,j){return '<div class="egsOpt'+(j===q.ans?" right":"")+'"><b>'+(L4[j]||(j+1))+"</b>"+escH(o)+(j===q.ans?' <span>\u2713</span>':"")+"</div>"}).join("");var ic=impCnt(q.text);return '<div class="egsCard">'+(ic>=2?impStrip(ic)+impSeal():"")+'<div class="egsTag">Q.'+n+(q.ch?" \u00B7 "+escH(String(q.ch).toUpperCase()):"")+'</div><div class="egsQ">'+escH(q.text)+"</div>"+os+'<div class="egsAns">\u2713 Answer: '+(L4[q.ans]||(q.ans+1))+" \u2014 "+escH(q.opts[q.ans])+"</div>"+stDetHtml(q,n)+"</div>"}
+    function stCard(q,n){var os=q.opts.map(function(o,j){return '<div class="egsOpt'+(j===q.ans?" right":"")+'"><b>'+(L4[j]||(j+1))+"</b>"+escH(o)+(j===q.ans?' <span>\u2713</span>':"")+"</div>"}).join("");var ii=impInfo(q.text);return '<div class="egsCard">'+(ii.imp?impStrip(ii.n)+impSeal():"")+'<div class="egsTag">Q.'+n+(q.ch?" \u00B7 "+escH(String(q.ch).toUpperCase()):"")+'</div><div class="egsQ">'+escH(q.text)+"</div>"+os+'<div class="egsAns">\u2713 Answer: '+(L4[q.ans]||(q.ans+1))+" \u2014 "+escH(q.opts[q.ans])+"</div>"+stDetHtml(q,n)+"</div>"}
     function stMore(){var sent=document.getElementById("egsSent");if(!sent)return;var V=ST.view||ST.qs,end=Math.min(ST.shown+50,V.length),h="";for(var k=ST.shown;k<end;k++)h+=stCard(V[k],k+1);sent.insertAdjacentHTML("beforebegin",h);ST.shown=end;var c=document.getElementById("egsCnt");if(c)c.textContent="Showing "+ST.shown+" of "+V.length+" MCQs";sent.textContent=ST.shown>=V.length?"\u2014 End \u00B7 sare "+V.length+" MCQs \u2014":"Loading more\u2026";stWire();stAutoScan()}
-    function stImpApply(){ST.view=ST.set.imp?ST.qs.filter(function(q){return impCnt(q.text)>=2}):ST.qs;ST.shown=0;var w=document.querySelector("#egStudy .egsWrap");if(w)w.querySelectorAll(".egsCard").forEach(function(c){c.remove()});var c2=document.getElementById("egsCnt");if(c2&&!ST.view.length)c2.textContent="No repeated (important) MCQs in this subject yet.";stMore()}
+    function stImpApply(){ST.view=ST.set.imp?ST.qs.filter(function(q){return impInfo(q.text).imp}):ST.qs;ST.shown=0;var w=document.querySelector("#egStudy .egsWrap");if(w)w.querySelectorAll(".egsCard").forEach(function(c){c.remove()});var c2=document.getElementById("egsCnt");if(c2&&!ST.view.length)c2.textContent="No repeated (important) MCQs in this subject yet.";stMore()}
     function stApply(){var ov=document.getElementById("egStudy");if(!ov)return;ov.classList.toggle("hideAns",!ST.set.ans);ov.classList.toggle("hideDet",!ST.set.det);ov.classList.toggle("hideEx",!ST.set.ex);ov.classList.toggle("hideUr",ST.set.lang!=="ur");ov.classList.toggle("langUr",ST.set.lang==="ur");ov.classList.toggle("night",ST.set.night);ov.style.fontSize=[15,16.5,18][ST.set.fs]+"px";ov.querySelectorAll(".egsTog").forEach(function(b){var k=b.getAttribute("data-k");b.classList.toggle("on",k==="fs"?ST.set.fs>0:!!ST.set[k])});ov.querySelectorAll("[data-lang]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===ST.set.lang)});stAutoScan()}
     window.__studyGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i)){if(window.__vipShow)window.__vipShow(sb.name);return}var qs=qsOfIdx(i);if(!qs.length){alert("Is subject me abhi apne MCQs nahi hain \u2014 Study Mode ke liye MCQs hona zaroori hain. AI Practice se practice kar sakte hain.");return}
-      if(window.__useGate&&!window.__useGate("studyMode","Study Mode"))return;closeModes();ST.qs=qs;ST.shown=0;ST.guard=null;ST.view=ST.set.imp?qs.filter(function(q){return impCnt(q.text)>=2}):qs;
+      if(window.__useGate&&!window.__useGate("studyMode","Study Mode"))return;closeModes();ST.qs=qs;ST.shown=0;ST.guard=null;ST.view=ST.set.imp?qs.filter(function(q){return impInfo(q.text).imp}):qs;
       var ov=document.createElement("div");ov.id="egStudy";
       ov.innerHTML=logoSvg("egsWm")+'<div class="egsHead"><div class="egsKick">\u{1F4D6} STUDY MODE</div><button type="button" class="egsX" id="egsX">\u2715</button><div class="egsTitle">'+escH(sb.name)+'</div><div class="egsSub">'+escH(fieldOf(i))+" \u00B7 "+qs.length+" MCQs \u00B7 all answers marked \u2014 scroll to read</div>"
       +'<div class="egsTogs"><button type="button" class="egsTog" data-k="ans">\u2713 Answers</button><button type="button" class="egsTog" data-k="det">\u{1F4A1} Details</button><button type="button" class="egsTog" data-k="ex">\u{1F4CC} Examples</button><button type="button" class="egsTog" data-k="imp">⭐ Important only</button><button type="button" class="egsTog" data-k="fs">Aa Font +</button><span class="egsLang"><button type="button" class="egsTog" data-lang="en">English</button><button type="button" class="egsTog" data-lang="ur">اردو</button></span><button type="button" class="egsTog" data-k="night">\u{1F319} Night</button></div></div>'
@@ -2243,7 +2246,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var rows=[["Name",escH(nm)],["Student ID",escH(info.id||"\u2014")],["Phone",escH(info.phone||"\u2014")],["Field",escH(fieldOf(i))],["Subject",escH(sb.name)],["Total MCQs",qs.length+" \u00B7 Time "+qs.length+" min \u00B7 Marks "+qs.length]];
       var cand=rows.map(function(r){return '<div class="row"><span class="lb">'+r[0]+'</span><span class="vl">'+r[1]+"</span></div>"}).join("");
       var stampHtml=info.verified?stampSvg("egpSt1"):((window.__vipLocked&&window.__vipLocked("paperMode"))?trialSvg():"");
-      var qh=qs.map(function(q,qi){var os=q.opts.map(function(o,j){return '<span class="egpOpt" data-j="'+j+'"><span class="bb">'+(L4[j]||(j+1))+"</span>"+escH(o)+"</span>"}).join("");var ic=impCnt(q.text);return '<div class="egpQ" data-i="'+qi+'">'+(ic>=2?impStrip(ic):"")+'<div class="t"><b>Q.'+(qi+1)+"</b>"+escH(q.text)+'</div><div class="egpOs">'+os+"</div></div>"}).join("");
+      var qh=qs.map(function(q,qi){var os=q.opts.map(function(o,j){return '<span class="egpOpt" data-j="'+j+'"><span class="bb">'+(L4[j]||(j+1))+"</span>"+escH(o)+"</span>"}).join("");var ii=impInfo(q.text);return '<div class="egpQ" data-i="'+qi+'">'+(ii.imp?impStrip(ii.n):"")+'<div class="t"><b>Q.'+(qi+1)+"</b>"+escH(q.text)+'</div><div class="egpOs">'+os+"</div></div>"}).join("");
       var ov=document.createElement("div");ov.id="egPaper";
       ov.innerHTML='<div class="egpBar"><span class="tm" id="egpTm">\u23F1 '+ppFmt(PP.left)+'</span><span class="ct" id="egpCnt">Answered 0 / '+qs.length+'</span><button type="button" class="sb" id="egpSub">Submit Paper</button><button type="button" class="xb" id="egpX">\u2715</button></div>'
       +'<div class="egpSheet">'+wmTiles()+'<div class="egpPHd">'+logoSvg("egpPHdLg")+'<div class="egpPHdTx"><b>Engrgroup<i>23</i></b><span>FREE & PAID PAST PAPERS</span></div><div class="egpPHdLink">ppscengr.com</div></div><div class="egpPFt">\u{1F310} <b>ppscengr.com</b> \u2014 Engrgroup23 \u00B7 Free & Paid Past Papers & Solved MCQs</div>'+'<div class="egpBrand"><div class="lg">Engrgroup<i>23</i></div><p>FREE &amp; PAID PAST PAPERS</p></div><div class="egpKick">\u{1F4C4} PAPER MODE \u00B7 NEGATIVE MARKING \u22120.25</div>'
@@ -2883,6 +2886,8 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       qeEl.sv=el("button","btn primary","Save & publish");qeEl.sv.type="button";
       var cn=el("button","btn","Cancel");cn.type="button";cn.addEventListener("click",function(){qeEl.hidden=true;qeOpen=false});
       row.appendChild(qeEl.sv);row.appendChild(cn);bx.appendChild(row);
+      qeEl.impB=el("button","btn","⭐ Mark as Important");qeEl.impB.type="button";qeEl.impB.style.cssText="margin-top:10px;width:100%";bx.appendChild(qeEl.impB);
+      qeEl.impNote=el("div","label","");bx.appendChild(qeEl.impNote);
       qeEl.st=el("div","label st");bx.appendChild(qeEl.st);
       qeEl.appendChild(bx);document.body.appendChild(qeEl);
     }
@@ -2891,6 +2896,14 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     qeEl.tx.value=q.text;
     qeEl.rows.forEach(function(x,j){x.ti.value=o[j]||"";x.rd.checked=(j===a)});qeEl.paint();
     qeEl.st.textContent="";qeEl.st.className="label st";qeEl.sv.disabled=false;
+    var normT=function(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()};
+    function paintImp(){var man=!!(window.__impMarks&&window.__impMarks.has(normT(q.text))),n=window.__impCnt?window.__impCnt(q.text):0;
+      qeEl.impB.textContent=man?"★ Important (your mark) — tap to remove the mark":"⭐ Mark as Important";
+      qeEl.impNote.textContent=n>=2?("Auto-important: asked "+n+" times in past papers (students already see the red strip)."):""}
+    paintImp();
+    qeEl.impB.onclick=async function(){window.__impMarks=window.__impMarks||new Set();var k=normT(q.text),has=window.__impMarks.has(k);if(has)window.__impMarks.delete(k);else window.__impMarks.add(k);qeEl.impB.disabled=true;
+      try{await setDoc(doc(db,"sitedata","impmarks"),{list:Array.from(window.__impMarks),updatedAt:serverTimestamp()});qeEl.st.textContent=has?"Important mark removed.":"⭐ Marked as Important — students will see it in tests, Study Mode and Paper Mode.";qeEl.st.className="label st ok"}catch(e){qeEl.st.textContent="Could not save the mark — check internet and try again.";qeEl.st.className="label st err"}
+      qeEl.impB.disabled=false;paintImp();if(after)after()};
     qeEl.sv.onclick=function(){
       var text=qeEl.tx.value.trim(),opts=[],na=-1,bad="";
       qeEl.rows.forEach(function(x){var v=x.ti.value.trim();if(v){opts.push(v);if(x.rd.checked)na=opts.length-1}else if(x.rd.checked)bad="The correct option is empty."});
@@ -3162,8 +3175,8 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     try{
       var im=document.getElementById("qImp");
       if(!im){im=document.createElement("div");im.id="qImp";var qt=document.getElementById("qtext");qt.parentNode.insertBefore(im,qt)}
-      var ic2=window.__impCnt?window.__impCnt(q.text):0;
-      if(ic2>=2){im.style.display="block";im.textContent="\u{1F525} IMPORTANT \u2014 asked "+ic2+" times in past papers"}else{im.style.display="none"}
+      var ic2=window.__impCnt?window.__impCnt(q.text):0,man2=window.__impMan?window.__impMan(q.text):false;
+      if(ic2>=2||man2){im.style.display="block";im.textContent=ic2>=2?("\u{1F525} IMPORTANT \u2014 asked "+ic2+" times in past papers"):("\u{1F525} IMPORTANT \u2014 marked by admin")}else{im.style.display="none"}
     }catch(e){}
     $("#qtext").textContent=q.text;
     var box=$("#opts");box.textContent="";
@@ -7249,7 +7262,7 @@ function startApp(bank){
   try{bankWatch()}catch(_){}
   try{buildMockTests()}catch(e){console.error("Mock tests init failed",e)}
   try{aiqInit(bank)}catch(e){console.error("AI MCQs init failed",e)}
-  setTimeout(()=>{try{window.__enrichLoad&&window.__enrichLoad()}catch(_){}},3500);
+  setTimeout(()=>{try{window.__enrichLoad&&window.__enrichLoad()}catch(_){}try{window.__impLoad&&window.__impLoad()}catch(_){}},3500);
   setTimeout(()=>{try{hubSync(bank)}catch(_){} try{lgAutoSync(bank)}catch(_){}},6000);
   try{aimcqAutoStart()}catch(e){}
   try{updInstallUI()}catch(_){}
@@ -7454,6 +7467,9 @@ function bankWatch(){
 window.__ENRICH=null;window.__enrichLoading=false;
 window.__enrichNorm=function(x){return String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()};
 window.__enrichGet=function(t){var m=window.__ENRICH;if(!m)return null;try{return m[window.__enrichNorm(t)]||null}catch(e){return null}};
+/* BUILD 97: admin ke lagaye hue Important marks — sitedata/impmarks {list:[normalized question texts]} */
+window.__impMarks=new Set();
+window.__impLoad=async function(){try{const s=await getDoc(doc(db,"sitedata","impmarks"));if(s.exists()){const L=(s.data()||{}).list||[];window.__impMarks=new Set(L.map(x=>String(x)))}}catch(_){}};
 window.__enrichLoad=async function(){
   if(window.__ENRICH||window.__enrichLoading)return;window.__enrichLoading=true;
   try{
@@ -9172,7 +9188,9 @@ function buildBank(host){
       }catch(x){enSt.textContent="Could not upload: "+x.message}
     });
   };
-  host.append(info,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,enH,enHelp,uplEn,enSt);
+  const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
+    return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
+  host.append(info,impLine,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,enH,enHelp,uplEn,enSt);
   let pending=null,pendingReplace=false;
   function preview(b,msg){pending=b;pendingReplace=false;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent=msg+" Now tap Publish."}
   /* BUILD 93 · BANK SECURITY: a replace-all publish first needs Gmail verification + the Bank PIN.
@@ -15847,7 +15865,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=96;window.__EG_BUILD=BUILD;
+  var BUILD=97;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
