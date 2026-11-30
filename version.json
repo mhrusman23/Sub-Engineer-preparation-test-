@@ -1,6 +1,6 @@
 {
- "web": 89,
+ "web": 90,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "New Template free uses now count exactly once per open (3 free opens, then Premium) — before, extra counts were used up by screen refreshes and it closed silently"
+ "note": "Paper Mode result now has two print buttons: Print Record (free for everyone) and Print with MCQs (Premium, as before)"
 }

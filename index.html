@@ -2159,11 +2159,12 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function ppBar(){var c=document.getElementById("egpCnt");if(c)c.textContent="Answered "+ppCount()+" / "+PP.qs.length;var f=document.getElementById("egpFootC");if(f)f.textContent="Answered "+ppCount()+" / "+PP.qs.length}
     function ppPrint(){
       try{
-        var ov=document.getElementById("egPaper");if(!ov||ov.classList.contains("egpLock")){window.print();return}
+        var ov=document.getElementById("egPaper");if(!ov||(ov.classList.contains("egpLock")&&!PP._recOnly)){window.print();return}
         var sheet=ov.querySelector(".egpSheet");if(!sheet){window.print();return}
         var old=document.getElementById("egPaperPrint");if(old)old.remove();
         var cl=sheet.cloneNode(true);cl.id="egPaperPrint";
         cl.querySelectorAll(".row2,.egpFoot,#egpLockCard,.lkb").forEach(function(x){x.remove()});
+        if(PP._recOnly)cl.querySelectorAll(".egpQ").forEach(function(x){x.remove()});
         document.body.appendChild(cl);
         ov.classList.add("egpOff");
         var done=false;function clean(){if(done)return;done=true;if(cl.parentNode)cl.remove();ov.classList.remove("egpOff")}
@@ -2180,16 +2181,16 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var ov=document.getElementById("egPaper");if(ov)ov.classList.add("done");
       var res=document.getElementById("egpRes");if(!res)return;res.style.display="block";
       res.innerHTML='<div class="sc">'+(net%1?net.toFixed(2):net)+" / "+total+" \u00B7 "+pct+'%</div><div class="ln">'+(auto?"\u23F0 Time is up \u2014 the paper was submitted automatically.<br>":"")+"Sahi: <b>"+cor+"</b> \u00B7 Ghalat: <b>"+wr+"</b> (\u22120.25 each) \u00B7 Khaali: <b>"+(total-cor-wr)+"</b> \u00B7 Waqt: <b>"+ppFmt(used)+"</b><br>Neeche poora paper sahi jawabon ke sath check kar lein.</div>"
-      +'<div class="row2"><button type="button" class="pr" id="egpPrint">\u{1F4C4} Print / PDF</button><button type="button" class="cl" id="egpClose2">Close</button></div>';
+      +'<div class="row2"><button type="button" class="pr" id="egpPrintRec">\u{1F4C4} Print Record</button><button type="button" class="pr" id="egpPrint">\u{1F4C4} Print with MCQs</button><button type="button" class="cl" id="egpClose2">Close</button></div>';
       var pLock=!!(window.__vipLocked&&window.__vipLocked("paperPdf")),pRev=!pLock;
       if(pLock){
         ov.classList.add("egpLock");
         var ln=res.querySelector(".ln");if(ln)ln.innerHTML=ln.innerHTML.replace("Neeche poora paper sahi jawabon ke sath check kar lein.","");
         var lk=document.createElement("div");lk.className="egpLockCard";lk.id="egpLockCard";
         var left=(window.__useLeft?window.__useLeft("paperPdf",3):0);
-        if(total>100)lk.innerHTML='<div class="t1">\u{1F512} Full paper with answers \u2014 Premium</div><div class="t2">This paper has more than 100 MCQs \u2014 the full paper and Print / PDF are for VIP members only. Your record (total, correct, wrong) is shown above.</div>';
+        if(total>100)lk.innerHTML='<div class="t1">\u{1F512} Full paper with answers \u2014 Premium</div><div class="t2">This paper has more than 100 MCQs \u2014 the full paper with MCQs is for VIP members only. Your record (total, correct, wrong) is shown above \u2014 tap Print Record to print it free.</div>';
         else if(left>0)lk.innerHTML='<div class="t1">\u{1F512} Full paper with answers \u2014 Premium</div><div class="t2">Your record (total, correct, wrong) is shown above. The full paper and Print / PDF are VIP features \u2014 new users have <b>'+left+' free</b> downloads available.</div><button type="button" class="lkb" id="egpUnlock">\u{1F441} View full paper \u2014 Free ('+left+' left)</button>';
-        else lk.innerHTML='<div class="t1">\u{1F512} Full paper with answers \u2014 Premium</div><div class="t2">Your 3 free downloads are used up. The full paper and Print / PDF are for VIP members only.</div>';
+        else lk.innerHTML='<div class="t1">\u{1F512} Full paper with answers \u2014 Premium</div><div class="t2">Your 3 free downloads are used up. The full paper with MCQs is for VIP members only \u2014 your record above can still be printed free with Print Record.</div>';
         res.parentNode.insertBefore(lk,res.nextSibling);
         PP._reveal=function(){
           if(pRev)return true;
@@ -2200,6 +2201,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         var ub=document.getElementById("egpUnlock");if(ub)ub.addEventListener("click",function(){PP._reveal()});
       }
       document.getElementById("egpPrint").addEventListener("click",function(){if(!pRev){if(PP._reveal&&PP._reveal())setTimeout(function(){ppPrint()},350);return}ppPrint()});
+      document.getElementById("egpPrintRec").addEventListener("click",function(){PP._recOnly=true;try{ppPrint()}finally{PP._recOnly=false}});
       document.getElementById("egpClose2").addEventListener("click",closeModes);
       var s1=document.getElementById("egpSub");if(s1)s1.style.display="none";var s2=document.getElementById("egpSub2");if(s2)s2.style.display="none";
       if(ov)ov.scrollTo(0,0);
@@ -15759,7 +15761,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=89;window.__EG_BUILD=BUILD;
+  var BUILD=90;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
