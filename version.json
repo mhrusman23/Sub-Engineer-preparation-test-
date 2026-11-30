@@ -1,6 +1,6 @@
 {
-  "web": 75,
+  "web": 76,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 75: Paper Mode Print/PDF ab record ke sath poora paper (sab MCQs + sahi jawab) deta hai; update banner me sirf Update Now (details hide); New/Classic/Study/Paper me aik waqt me sirf aik active; Search Folder + Study header + toast English."
+  "note": "BUILD 76: Search Folder ki aakhri Urdu line bhi English; New/Classic tap par purana toast foran hide."
 }

@@ -2236,6 +2236,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function accMirror(c){["homeCards","yList"].forEach(function(id){var h=document.getElementById(id);if(!h)return;var on=!c.hidden;h.classList.toggle("egmStudyX",on&&c.classList.contains("egmStudy"));h.classList.toggle("egmPaperX",on&&c.classList.contains("egmPaper"))})}
     var modeToastEl=null,modeToastT=null;
     window.__modeToast=function(msg){try{
+      if(!msg){if(modeToastEl){modeToastEl.style.opacity="0"}clearTimeout(modeToastT);return}
       if(!modeToastEl){modeToastEl=document.createElement("div");modeToastEl.id="egModeToast";modeToastEl.style.cssText="position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:4000;background:#0B1530;color:#fff;font:800 13.5px system-ui,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(2,6,23,.35);opacity:0;pointer-events:none;transition:all .25s";document.body.appendChild(modeToastEl)}
       modeToastEl.textContent=msg;modeToastEl.style.opacity="1";modeToastEl.style.transform="translateX(-50%) translateY(0)";
       clearTimeout(modeToastT);modeToastT=setTimeout(function(){modeToastEl.style.opacity="0";modeToastEl.style.transform="translateX(-50%) translateY(-8px)"},2100);
@@ -2257,7 +2258,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         });
         bar.appendChild(bb);
       });
-      bar.addEventListener("click",function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute("data-m")){c.classList.remove("egmStudy","egmPaper");bar.querySelectorAll("[data-act]").forEach(function(x){x.classList.remove("onx")})}});
+      bar.addEventListener("click",function(e){var t=e.target;if(t&&t.getAttribute&&t.getAttribute("data-m")){if(window.__modeToast)window.__modeToast("");c.classList.remove("egmStudy","egmPaper");bar.querySelectorAll("[data-act]").forEach(function(x){x.classList.remove("onx")})}});
     }
     c.querySelectorAll(".acc-card").forEach(function(card){if(card.querySelector(".acc-study-btn"))return;var main=card.querySelector(".acc-btn");if(!main)return;var nm=main.getAttribute("data-name")||"";var anchor=card.querySelector(".acc-exam-btn")||main;
       var b1=document.createElement("button");b1.type="button";b1.className="acc-study-btn";b1.textContent="\u{1F4D6} Study Mode";b1.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();window.__studyGoName(nm)});
@@ -12414,7 +12415,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
       +'<div class="cc2List"></div>'
       +'<p class="cc2Note">Tip: Take the exam = practice with unlimited AI MCQs. Real Exam Test = timed test with this subject\'s own MCQs only - no AI, no help.</p></div>';
     sec.querySelectorAll(".acViewBar button[data-m]").forEach(function(b){
-      b.addEventListener("click",function(){cardMode="exam";var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";setMode(mm)});
+      b.addEventListener("click",function(){cardMode="exam";if(window.__modeToast)window.__modeToast("");var mm=b.getAttribute("data-m");if(mm==="new"&&window.__useDeny&&!window.__useDeny("newTemplate","New Template"))mm="classic";setMode(mm)});
     });
     sec.querySelectorAll(".acViewBar button[data-cm]").forEach(function(b){
       b.addEventListener("click",function(){
@@ -15669,7 +15670,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=75;window.__EG_BUILD=BUILD;
+  var BUILD=76;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -16103,7 +16104,7 @@ var pracBtn=document.createElement("button");pracBtn.type="button";pracBtn.class
 var moreBtn=document.createElement("button");moreBtn.type="button";moreBtn.className="gsGoBtn";moreBtn.textContent="\u{1F53D} More MCQs \u2014 aur 5 layein";moreBtn.hidden=true;card.appendChild(moreBtn);
 var nbBtn=document.createElement("button");nbBtn.type="button";nbBtn.className="gsGoBtn";nbBtn.textContent="\u{1F30D} Not on this website \u2014 search with Global AI";nbBtn.hidden=true;card.appendChild(nbBtn);
 var foldBtn=document.createElement("button");foldBtn.type="button";foldBtn.className="gsFoldBtn";foldBtn.textContent="\u{1F4C1} Global Search Folder \u2014 everyone's searched MCQs";foldBtn.addEventListener("click",function(){openFolder()});card.appendChild(foldBtn);
-if(!document.getElementById("egGsFold")){var fd=document.createElement("div");fd.id="egGsFold";fd.hidden=true;fd.innerHTML='<div class="gsfHead"><div class="gsfKick">\u{1F30D} GLOBAL SEARCH FOLDER</div><div class="gsfTitle">Searched MCQs</div><div class="gsfSub">Jo MCQs users ne Global AI se search ki \u2014 permanent yahan save hain, field ke hisab se.</div><button type="button" class="gsfX" aria-label="Close">\u2715</button></div><div class="gsfBody" id="gsfBody"></div>';document.body.appendChild(fd);fd.querySelector(".gsfX").addEventListener("click",function(){fd.hidden=true;document.body.style.overflow=""})}
+if(!document.getElementById("egGsFold")){var fd=document.createElement("div");fd.id="egGsFold";fd.hidden=true;fd.innerHTML='<div class="gsfHead"><div class="gsfKick">\u{1F30D} GLOBAL SEARCH FOLDER</div><div class="gsfTitle">Searched MCQs</div><div class="gsfSub">MCQs that users searched with Global AI \u2014 saved here permanently, sorted by field.</div><button type="button" class="gsfX" aria-label="Close">\u2715</button></div><div class="gsfBody" id="gsfBody"></div>';document.body.appendChild(fd);fd.querySelector(".gsfX").addEventListener("click",function(){fd.hidden=true;document.body.style.overflow=""})}
 foldEl=document.getElementById("egGsFold");
 document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest(".gsFoldBtn"):null;if(b)openFolder()});
 var load=document.createElement("div");load.id="egGsLoad";load.hidden=true;
