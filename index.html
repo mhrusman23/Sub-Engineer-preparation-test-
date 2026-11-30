@@ -2026,7 +2026,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +".egsUr{margin-top:6px;font-size:.92em;line-height:1.65;color:#0B5136;background:#EAFBF3;border-radius:10px;padding:8px 10px}"
 +"#egStudy.night .egsUr{background:#1D2C4D;color:#BDEBD3}"
 +"#accaCaCentre.egmStudy .acc-paper-btn{display:none!important}"
-+"#accaCaCentre:not(.acClassic) .acc-study-btn,#accaCaCentre:not(.acClassic) .acc-paper-btn{display:none!important}"
++"#accaCaCentre:not(.acClassic):not(.egmStudy) .acc-study-btn,#accaCaCentre:not(.acClassic):not(.egmPaper) .acc-paper-btn{display:none!important}"
 +"#accaCaCentre.egmPaper .acc-study-btn{display:none!important}"
 +"#homeCards.egmStudyX .hcard .hhead>.btn,#homeCards.egmPaperX .hcard .hhead>.btn{display:none!important}"
 +"#homeCards.egmStudyX .hmrow .hmbtn:last-child{display:none!important}"
@@ -2256,7 +2256,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
           var want=pr[0];
           if(window.__useDeny&&!window.__useDeny(want==="study"?"studyMode":"paperMode",want==="study"?"Study Mode":"Paper Mode"))return;
           var turnOn=(window.__egModeState?window.__egModeState():"")!==want;
-          if(turnOn&&!c.classList.contains("acClassic")){var cb=bar.querySelector('button[data-m="classic"]');if(cb)cb.click()}
+          if(turnOn&&c.classList.contains("acClassic")){var cb=bar.querySelector('button[data-m="new"]');if(cb)cb.click()}
           if(window.__setEgMode)window.__setEgMode(turnOn?want:"");
         });
         bar.appendChild(bb);
@@ -12444,7 +12444,8 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
         if(window.__useDeny&&!window.__useDeny(cm==="study"?"studyMode":"paperMode",cm==="study"?"Study Mode":"Paper Mode"))return;
         var cur=window.__egModeState?window.__egModeState():"";
         var turnOn=cur!==cm;
-        if(turnOn&&effMode()!=="classic")setMode("classic");
+        cardMode=turnOn?cm:"exam";
+        if(turnOn&&effMode()!=="new")setMode("new");else if(cache[curCourseName])render();
         if(window.__setEgMode)window.__setEgMode(turnOn?cm:"");
         apply();
       });
@@ -12470,7 +12471,11 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     if(act){var g=act;var gt=(g.title==="Subjects")?curCourseName:g.title;
       g.subjects.forEach(function(s){
         if(!firstNm)firstNm=s.name;
-        var btns='<button type="button" class="cc2Btn" data-cat="'+esc(g.title)+'" data-idx="'+s.idx+'">Take the exam</button><button type="button" class="cc2Rex" data-nm2="'+esc(s.name)+'">\u23F1 Real Exam Test</button>'+(((window.__vipMarked&&window.__vipMarked(curCourseName,s.name))||(window.__feat&&window.__feat("fullpdf")))?'<button type="button" class="cc2Full" data-nm3="'+esc(s.name)+'">\u{1F4E5} Full MCQs (PDF)</button>':"");
+        var btns=(cardMode==="study")
+          ?'<button type="button" class="cc2Study" data-idx="'+s.idx+'">\u{1F4D6} Study \u2014 '+esc(s.name)+'</button>'
+          :(cardMode==="paper")
+          ?'<button type="button" class="cc2Paper" data-idx="'+s.idx+'">\u{1F4C4} Paper \u2014 '+esc(s.name)+'</button>'
+          :'<button type="button" class="cc2Btn" data-cat="'+esc(g.title)+'" data-idx="'+s.idx+'">Take the exam</button><button type="button" class="cc2Rex" data-nm2="'+esc(s.name)+'">\u23F1 Real Exam Test</button>'+(((window.__vipMarked&&window.__vipMarked(curCourseName,s.name))||(window.__feat&&window.__feat("fullpdf")))?'<button type="button" class="cc2Full" data-nm3="'+esc(s.name)+'">\u{1F4E5} Full MCQs (PDF)</button>':"");
         html+='<div class="cc2Card" data-nm="'+esc(s.name.toLowerCase())+'"><div class="cc2Main"><div class="cc2Name">'+esc(s.name)+'</div><div class="cc2Type">'+esc(gt)+' \u00B7 Solved MCQs'+(s.n?' \u00B7 '+s.n+' Q':'')+'</div></div>'
           +'<span class="cc2Pill">'+esc(gt)+'</span><span class="cc2Pill cc2Unlock">\uD83D\uDD13 Unlocked \u00B7 Unlimited</span>'
           +btns
@@ -15691,7 +15696,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=79;window.__EG_BUILD=BUILD;
+  var BUILD=80;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -15714,7 +15719,7 @@ body.egBarOn #webAssist{bottom:102px}
   function show(kind){
     if(document.getElementById("egUpd"))return;
     var b=document.createElement("div");b.id="egUpd";
-    var t=document.createElement("div");t.className="t";t.textContent="\u{1F389} "+(kind==="apk"?"New app version available":"New update available");
+    var t=document.createElement("div");t.className="t";t.textContent="\u{1F389} "+(kind==="apk"?("New app version available \u00B7 v"+latest.apk):("New update available \u00B7 BUILD "+latest.web));
     var row=document.createElement("div");row.className="row";
     var up=document.createElement("button");up.type="button";up.className="up";up.textContent="\u2B06 Update now";
     var x=document.createElement("button");x.type="button";x.className="x";x.textContent="Later";

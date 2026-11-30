@@ -1,6 +1,6 @@
 {
-  "web": 79,
+  "web": 80,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 79: Strip me Study/Paper wapas (New/Classic ke sath charon, aik waqt me aik active) \u2014 Civil wali setting sab fields me; New Template ke cards ke andar Study/Paper nahi (sirf strip se, Classic rows par kaam karta hai)."
+  "note": "BUILD 80: Study/Paper strip tap ab New Template style khulta hai (cards usi mode ke ban jate hain, aik bara button har card par); Update banner me version (BUILD number) bhi nazar ata hai."
 }
