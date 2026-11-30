@@ -1,6 +1,6 @@
 {
-  "web": 74,
+  "web": 75,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 74: Study/Paper strip tap par ab foran jawab milta hai (toast + rows foran collapse); premium block par khamoshi ki jagah VIP sheet khulti hai."
+  "note": "BUILD 75: Paper Mode Print/PDF ab record ke sath poora paper (sab MCQs + sahi jawab) deta hai; update banner me sirf Update Now (details hide); New/Classic/Study/Paper me aik waqt me sirf aik active; Search Folder + Study header + toast English."
 }
