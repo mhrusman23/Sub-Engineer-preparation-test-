@@ -259,9 +259,21 @@ function clean(contents) {
     const role = c && c.role === "model" ? "model" : "user";
     const parts = c && Array.isArray(c.parts) ? c.parts : [];
     const text = parts.map((p) => (p && typeof p.text === "string" ? p.text : "")).join("").slice(0, MAX_TEXT);
-    if (!text.trim()) continue;
+    // BUILD 101 · Snap & Solve: ONE image part per message may pass through (Gemini vision), size-capped
+    let img = null;
+    for (const p of parts) {
+      const d = p && (p.inline_data || p.inlineData);
+      if (d && typeof d.data === "string" && /^image\/(jpeg|png|webp)$/.test(String(d.mime_type || d.mimeType || "")) && d.data.length <= 2800000) {
+        img = { inline_data: { mime_type: String(d.mime_type || d.mimeType), data: d.data } };
+        break;
+      }
+    }
+    if (!text.trim() && !img) continue;
     total += text.length;
-    out.push({ role, parts: [{ text }] });
+    const np = [];
+    if (text) np.push({ text });
+    if (img) np.push(img);
+    out.push({ role, parts: np });
   }
   while (out.length && out[0].role !== "user") out.shift();
   if (!out.length || out[out.length - 1].role !== "user" || total > MAX_TOTAL) return null;
