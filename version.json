@@ -1,6 +1,6 @@
 {
- "web": 99,
+ "web": 100,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "Study Mode gets a Sketch toggle next to Details and Examples, and study cards now refresh themselves when the study data finishes loading"
+ "note": "Sketches now have their own separate file and upload option in the Admin panel (Study data stays separate)"
 }

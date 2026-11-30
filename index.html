@@ -2143,8 +2143,9 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       if(u)h+='<div class="egsUr">\u{1F310} <b>Urdu:</b> '+escH(u)+"</div>";else h+='<div class="egsUr egsAiSlot"><button type="button" class="egsAiBtn" data-k="ur" data-i="'+i+'">\u{1F310} Urdu detail (AI)</button></div>';
       var ue=c[q.text+"|uex"];
       if(ue)h+='<div class="egsUex">\u{1F4CC} <b>Example (Urdu):</b> '+escH(ue)+"</div>";else h+='<div class="egsUex egsAiSlot"><button type="button" class="egsAiBtn" data-k="uex" data-i="'+i+'">\u{1F4CC} Urdu example (AI)</button></div>';
-      var _dg=null;try{_dg=window.__enrichGet?window.__enrichGet(q.text):null}catch(_){}
-      if(_dg&&_dg.dg)h+='<div class="egsDg"><div style="font-weight:700;font-size:.85em;color:#41527A;text-align:left">\u{1F4D0} Sketch</div>'+_dg.dg+"</div>";
+      var _dg=null,_skv=null;try{_dg=window.__enrichGet?window.__enrichGet(q.text):null;_skv=window.__sketchGet?window.__sketchGet(q.text):null}catch(_){}
+      var _svg=_skv||(_dg&&_dg.dg);
+      if(_svg)h+='<div class="egsDg"><div style="font-weight:700;font-size:.85em;color:#41527A;text-align:left">\u{1F4D0} Sketch</div>'+_svg+"</div>";
       return h}
     function stWire(){var w=document.getElementById("egStudy");if(!w)return;w.querySelectorAll(".egsAiBtn").forEach(function(b){if(b._w)return;b._w=1;b.addEventListener("click",function(){stAiGen(b)})})}
     function stAiGen(b,cb,auto){var i=+b.getAttribute("data-i"),k=b.getAttribute("data-k"),q=ST.qs[i];function done(){if(cb)cb()}if(!q){done();return}
@@ -7264,7 +7265,7 @@ function startApp(bank){
   try{bankWatch()}catch(_){}
   try{buildMockTests()}catch(e){console.error("Mock tests init failed",e)}
   try{aiqInit(bank)}catch(e){console.error("AI MCQs init failed",e)}
-  setTimeout(()=>{try{window.__enrichLoad&&window.__enrichLoad()}catch(_){}try{window.__impLoad&&window.__impLoad()}catch(_){}},3500);
+  setTimeout(()=>{try{window.__enrichLoad&&window.__enrichLoad()}catch(_){}try{window.__impLoad&&window.__impLoad()}catch(_){}try{window.__sketchLoad&&window.__sketchLoad()}catch(_){}},3500);
   setTimeout(()=>{try{hubSync(bank)}catch(_){} try{lgAutoSync(bank)}catch(_){}},6000);
   try{aimcqAutoStart()}catch(e){}
   try{updInstallUI()}catch(_){}
@@ -7486,6 +7487,26 @@ window.__enrichLoad=async function(){
     try{idbSet("enrich",{version:ver,map})}catch(_){}
   }catch(_){if(!window.__ENRICH)window.__ENRICH={}}
   window.__enrichLoading=false;
+};
+/* BUILD 100: Sketches ka alag data — sitedata/sketchP* + sketchmeta {parts,count,version}; map = normalized question text -> SVG string */
+window.__SKETCH=null;window.__sketchloading=false;
+window.__sketchNorm=function(x){return String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()};
+window.__sketchGet=function(t){var m=window.__SKETCH;if(!m)return null;try{return m[window.__sketchNorm(t)]||null}catch(e){return null}};
+window.__sketchLoad=async function(){
+  if(window.__SKETCH||window.__sketchloading)return;window.__sketchloading=true;
+  try{
+    const meta=await getDoc(doc(db,"sitedata","sketchmeta"));
+    if(!meta.exists()){window.__SKETCH={};return}
+    const md=meta.data(),ver=+md.version||0;
+    try{const c=await idbGet("sketch");if(c&&c.version===ver&&c.map){window.__SKETCH=c.map;try{if(window.__studyRefresh)window.__studyRefresh()}catch(_){}return}}catch(_){}
+    const parts=+md.parts||0,chunks=[];
+    for(let i=0;i<parts;i++){const d=await getDoc(doc(db,"sitedata","sketchP"+i));if(d.exists())chunks.push(String(d.data().data||""))}
+    let map={};try{map=JSON.parse(chunks.join("")||"{}")}catch(_){}
+    window.__SKETCH=map;
+    try{idbSet("sketch",{version:ver,map})}catch(_){}
+    try{if(window.__studyRefresh)window.__studyRefresh()}catch(_){}
+  }catch(_){if(!window.__SKETCH)window.__SKETCH={}}
+  window.__sketchloading=false;
 };
 
 /* ---------------- admin panel ---------------- */
@@ -9176,7 +9197,7 @@ function buildBank(host){
         const data=JSON.parse(t);
         const norm=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
         const map={};let total=0;
-        const eat=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const d=String(q.detail||"").trim(),ex=String(q.example||"").trim(),u=String(q.urdu||"").trim(),ue=String(q.urdu_example||"").trim(),dg=String(q.diagram_svg||"").trim();if(!d&&!ex&&!u&&!ue&&!dg)return;const o={d,e:ex,u};if(ue)o.ue=ue;if(dg)o.dg=dg;map[norm(tx)]=o;total++};
+        const eat=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const d=String(q.detail||"").trim(),ex=String(q.example||"").trim(),u=String(q.urdu||"").trim(),ue=String(q.urdu_example||"").trim(),dg=String(q.diagram_svg||"").trim();if(!d&&!ex&&!u&&!ue&&!dg)return;const o={d,e:ex,u};if(ue)o.ue=ue;if(dg)o.dg=dg;const kk=norm(tx),pv=map[kk];if(pv){if(!pv.d&&o.d)pv.d=o.d;if(!pv.e&&o.e)pv.e=o.e;if(!pv.u&&o.u)pv.u=o.u;if(!pv.ue&&o.ue)pv.ue=o.ue;if(!pv.dg&&o.dg)pv.dg=o.dg}else map[kk]=o;total++};
         if(data&&Array.isArray(data.subjects))data.subjects.forEach(s=>(s.mcqs||[]).forEach(eat));
         else if(data&&Array.isArray(data.mcqs))data.mcqs.forEach(eat);
         else if(Array.isArray(data))data.forEach(eat);
@@ -9190,9 +9211,40 @@ function buildBank(host){
       }catch(x){enSt.textContent="Could not upload: "+x.message}
     });
   };
+  const skH=el("div","label","📐 Sketches — diagram file upload (separate)");
+  skH.style.marginTop="14px";
+  const skHelp=el("div","label","Upload the sketches JSON file (question text + SVG sketch). Students see the sketch in Study Mode under the answer. Uploading a new file replaces the old sketches. This is separate from the study data above.");
+  const pickSk=el("input");pickSk.type="file";pickSk.accept=".json,application/json";pickSk.hidden=true;
+  const uplSk=el("label","btn","⬆ Upload sketches file (JSON)");uplSk.appendChild(pickSk);
+  uplSk.style.cssText="display:block;text-align:center;cursor:pointer;margin-top:8px";
+  const skSt=el("div","label st");
+  try{getDoc(doc(db,"sitedata","sketchmeta")).then(d=>{if(d.exists()){const md=d.data();skSt.textContent="Sketches live: "+(md.count||0)+" MCQs · uploaded "+new Date(+md.version||Date.now()).toLocaleString()}}).catch(()=>{})}catch(_){}
+  pickSk.onchange=e=>{
+    const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+    readText(f,async t=>{
+      try{
+        skSt.textContent="Reading file…";
+        const data=JSON.parse(t);
+        const norm=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+        const map={};
+        const eat=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();const svg=String(q.svg||q.diagram_svg||"").trim();if(!tx||!svg||svg.indexOf("<svg")!==0)return;map[norm(tx)]=svg};
+        if(data&&Array.isArray(data.sketches))data.sketches.forEach(eat);
+        else if(data&&Array.isArray(data.subjects))data.subjects.forEach(s=>(s.mcqs||[]).forEach(eat));
+        else if(data&&Array.isArray(data.mcqs))data.mcqs.forEach(eat);
+        else if(Array.isArray(data))data.forEach(eat);
+        const keys=Object.keys(map);
+        if(!keys.length){skSt.textContent="No usable sketches found in this file (need text + svg).";return}
+        const json=JSON.stringify(map),CH=700000,parts=Math.ceil(json.length/CH);
+        for(let i=0;i<parts;i++){skSt.textContent="Uploading part "+(i+1)+" of "+parts+"…";await setDoc(doc(db,"sitedata","sketchP"+i),{data:json.slice(i*CH,(i+1)*CH)})}
+        await setDoc(doc(db,"sitedata","sketchmeta"),{parts,count:keys.length,version:Date.now()});
+        try{window.__SKETCH=map}catch(_){}
+        skSt.textContent="✓ Sketches uploaded: "+keys.length+" MCQs live for everyone ("+parts+" part"+(parts>1?"s":"")+").";
+      }catch(x){skSt.textContent="Could not upload: "+x.message}
+    });
+  };
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
-  host.append(info,impLine,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,enH,enHelp,uplEn,enSt);
+  host.append(info,impLine,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,enH,enHelp,uplEn,enSt,skH,skHelp,uplSk,skSt);
   let pending=null,pendingReplace=false;
   function preview(b,msg){pending=b;pendingReplace=false;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent=msg+" Now tap Publish."}
   /* BUILD 93 · BANK SECURITY: a replace-all publish first needs Gmail verification + the Bank PIN.
@@ -15867,7 +15919,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=99;window.__EG_BUILD=BUILD;
+  var BUILD=100;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
