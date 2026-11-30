@@ -1,6 +1,6 @@
 {
- "web": 92,
+ "web": 93,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "Ask AI inside Mock Test / HTML quiz files is now subject-aware too — the last PPSC/Civil-only prompt is removed; AI answers in the context of the question's own subject"
+ "note": "Security update: replacing the whole question bank now needs Gmail verification + a Bank PIN; the admin Gmail is permanent and no longer shown on the login, Settings or public pages; Global AI Search now works for Civil topics too"
 }

@@ -4237,7 +4237,8 @@ function acInit(key){
   try{initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(key),isTokenAutoRefreshEnabled:true});__acDone=true}catch(_){}
 }
 try{acInit(String(localStorage.getItem("eg23ackey")||""))}catch(_){}
-const ADMINS=(CFG.admins||[]).map(e=>String(e).toLowerCase());
+const OWNER_MAIN="maherusman1947@gmail.com"; /* BUILD 93: permanent admin — always the owner; it cannot be changed or removed inside the website. More admins can only be ADDED (CFG.admins here + the same list in the server rules). */
+const ADMINS=[...new Set([OWNER_MAIN].concat((CFG.admins||[]).map(e=>String(e).toLowerCase())))];
 let started=false,busy=false,BANK_JSON="",BANK_META=null,ME="",IS_ADMIN=false,IS_OWNER=false;
 /* ---- Student view (v3.4.0): admin/manager apni site user ki tarah dekh sakta hai ---- */
 let PV=false,PM=false,REAL_OWNER=false;
@@ -5526,7 +5527,7 @@ function buildWebset(){
   const lab2=el("div","label","Description (tagline):");box.appendChild(lab2);
   const wdesc=el("input");wdesc.id="wsDesc";wdesc.placeholder="Past papers & solved MCQs for all subjects.";wdesc.style.cssText="width:100%";box.appendChild(wdesc);
   box.appendChild(el("div","label","\u{1F4E7} Contact Gmail \u2014 the email shown on the website (Contact / About / Privacy pages):"));
-  const wmail=el("input");wmail.id="wsEmail";wmail.type="email";wmail.placeholder="maherusman1947@gmail.com";wmail.style.cssText="width:100%";box.appendChild(wmail);
+  const wmail=el("input");wmail.id="wsEmail";wmail.type="email";wmail.placeholder="Contact email";wmail.style.cssText="width:100%";box.appendChild(wmail);
   box.appendChild(el("div","label","The Gmail you enter and Save here will automatically appear on all three pages \u2014 Contact, About and Privacy. This is only the contact email; your owner login Gmail does not change."));
   const lab3=el("div","label","\ud83d\udce2 Announcement strip (login screen + top of the app; empty = off):");box.appendChild(lab3);
   const wannc=el("input");wannc.id="wsAnnc";wannc.placeholder="New PPSC 2026 papers added!";wannc.style.cssText="width:100%";box.appendChild(wannc);
@@ -7826,15 +7827,16 @@ const AIQ_CIVIL_RX=/cement|concrete|theodolite|total station|bitumen|bituminous|
 async function aiqLive(n,subject){
   const u=auth.currentUser;if(!u||n<=0)return [];
   let tok="";try{tok=await u.getIdToken()}catch(_){return []}
+  const isGS=(window.__AIQ_FEAT==="gsearch"); /* BUILD 93: Global Search topics are NOT course subjects — the anti-Civil-leak filter must not eat genuine on-topic (e.g. Civil) questions */
   const avoid=AIQ.buf.slice(-30).map(m=>m.question);
   /* non-civil subjects (ACCA, CA, Electrical, IT ...): write the MCQs with an explicit subject instruction, so they are never civil questions */
   if(!/^civil/i.test(aiqCanon(subject||"Civil Engineering"))){
     const got=[];
     try{
       for(let left=n;left>0;left-=10)
-        got.push(...await aimcqGenerate(String(subject)+". STRICT RULE: every question must be only about "+String(subject)+" (its own syllabus and exam topics). Do NOT write civil engineering questions",Math.min(10,left),avoid.concat(got.map(m=>m.question)),false));
+        got.push(...await aimcqGenerate(isGS?("Topic: "+String(subject)+". STRICT RULE: every question must be only about this topic."):(String(subject)+". STRICT RULE: every question must be only about "+String(subject)+" (its own syllabus and exam topics). Do NOT write civil engineering questions"),Math.min(10,left),avoid.concat(got.map(m=>m.question)),false));
     }catch(_){}
-    const hh=aiqHave(),res=got.filter(m=>{const k=aiqKey(m);if(!k||hh.has(k)||AIQ_CIVIL_RX.test(m.question))return false;hh.add(k);return true});
+    const hh=aiqHave(),res=got.filter(m=>{const k=aiqKey(m);if(!k||hh.has(k)||(!isGS&&AIQ_CIVIL_RX.test(m.question)))return false;hh.add(k);return true});
     if(res.length)return res;
   }
   const one=async k=>{
@@ -7852,7 +7854,7 @@ async function aiqLive(n,subject){
   };
   const jobs=[];for(let left=n;left>0;left-=10)jobs.push(one(Math.min(10,left)));
   const h=aiqHave();
-  return (await Promise.all(jobs)).flat().filter(m=>{const k=aiqKey(m);if(!k||h.has(k)||(!/^civil/i.test(aiqCanon(subject||"Civil Engineering"))&&AIQ_CIVIL_RX.test(m.question)))return false;h.add(k);return true});
+  return (await Promise.all(jobs)).flat().filter(m=>{const k=aiqKey(m);if(!k||h.has(k)||(!isGS&&!/^civil/i.test(aiqCanon(subject||"Civil Engineering"))&&AIQ_CIVIL_RX.test(m.question)))return false;h.add(k);return true});
 }
 async function aiqPoolSave(list,subject){
   for(const m of list){
@@ -9082,6 +9084,7 @@ function buildBank(host){
   const pick=el("input");pick.type="file";pick.accept=".json,application/json";pick.hidden=true;
   const upl=el("label","btn","Upload bank JSON (replaces all questions)");upl.appendChild(pick);
   upl.style.cssText="display:block;text-align:center;cursor:pointer";
+  const pinB=el("button","btn","🔒 Bank PIN — set / change (for replace-all publish)");pinB.type="button";pinB.style.cssText="display:block;width:100%;margin-top:8px";
   const go=el("button","btn primary","Publish uploaded file");go.type="button";go.hidden=true;
   const dl=el("button","btn","Download backup (current questions)");dl.type="button";
   const ij=el("button","btn","+ Import JSON files (new mock tests)");ij.type="button";ij.onclick=()=>{const e=document.getElementById("edFileJson");if(e)e.click();else alert("The import box did not load — refresh the page and try again.")};
@@ -9135,9 +9138,53 @@ function buildBank(host){
       }catch(x){enSt.textContent="Could not upload: "+x.message}
     });
   };
-  host.append(info,upl,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,enH,enHelp,uplEn,enSt);
-  let pending=null;
-  function preview(b,msg){pending=b;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent=msg+" Now tap Publish."}
+  host.append(info,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,enH,enHelp,uplEn,enSt);
+  let pending=null,pendingReplace=false;
+  function preview(b,msg){pending=b;pendingReplace=false;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent=msg+" Now tap Publish."}
+  /* BUILD 93 · BANK SECURITY: a replace-all publish first needs Gmail verification + the Bank PIN.
+     The PIN is kept only as a salted, iterated SHA-256 hash inside meta/aikeys (an admin-read-only doc). */
+  async function pinHash(pin){let h=String(pin)+"|"+String(ME||"").toLowerCase();const enc=new TextEncoder();for(let i=0;i<8000;i++){const b=await crypto.subtle.digest("SHA-256",enc.encode(h));h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}return h}
+  async function getPinHash(){try{const d=await getDoc(doc(db,"meta","aikeys"));return d.exists()?String(d.data().bankpin||""):""}catch(_){return ""}}
+  function gateModal(setup){return new Promise(res=>{
+    const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;background:rgba(6,12,24,.72);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px";
+    const card=document.createElement("div");card.style.cssText="background:#fff;color:#13222d;border-radius:16px;max-width:360px;width:100%;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.4)";
+    card.innerHTML="<div style='font-weight:800;font-size:17px'>🔒 Bank security check</div><div class='label' style='margin-top:6px'>"+(setup?"This publish will <b>replace ALL questions</b>. First set your Bank PIN, then verify it is you.":"This publish will <b>replace ALL questions</b>. Verify it is really you before it goes live.")+"</div>";
+    const mk=(ph,type)=>{const i=document.createElement("input");i.type=type;i.placeholder=ph;i.style.cssText="width:100%;margin-top:10px";i.autocomplete="off";i.spellcheck=false;return i};
+    const g=mk("Type your admin Gmail","email"),p=mk(setup?"Create a 6-digit PIN":"Bank PIN (6 digits)","password");p.inputMode="numeric";p.maxLength=6;card.append(g,p);
+    let p2=null;if(setup){p2=mk("Repeat the PIN","password");p2.inputMode="numeric";p2.maxLength=6;card.append(p2)}
+    const err=el("div","label st");err.style.cssText="color:#b91c1c;margin-top:8px";card.append(err);
+    const row=document.createElement("div");row.style.cssText="display:flex;gap:8px;margin-top:12px";
+    const ok=el("button","btn primary",setup?"Set PIN & continue":"Verify & publish");ok.type="button";ok.style.flex="1";
+    const no=el("button","btn","Cancel");no.type="button";no.style.flex="1";
+    row.append(ok,no);card.append(row);ov.append(card);document.body.append(ov);
+    let tries=0;
+    no.onclick=()=>{ov.remove();res(false)};
+    ok.onclick=async()=>{
+      const gv=g.value.trim().toLowerCase(),pv=p.value.trim();
+      if(gv!==String(ME||"").toLowerCase()){err.textContent="That Gmail does not match the signed-in admin Gmail.";return}
+      if(!/^\d{6}$/.test(pv)){err.textContent="PIN must be exactly 6 digits.";return}
+      ok.disabled=true;err.textContent="Checking…";
+      try{
+        const h=await pinHash(pv);
+        if(setup){
+          if(!p2||p2.value.trim()!==pv){err.textContent="The two PINs do not match.";ok.disabled=false;return}
+          await setDoc(doc(db,"meta","aikeys"),{bankpin:h},{merge:true});
+          ov.remove();res(true);
+        }else{
+          const saved=await getPinHash();
+          if(saved&&h===saved){ov.remove();res(true)}
+          else{tries++;err.textContent="Wrong PIN — attempt "+tries+" of 3.";ok.disabled=false;if(tries>=3){ov.remove();res(false)}}
+        }
+      }catch(e){err.textContent="Could not check: "+(e.code||e.message);ok.disabled=false}
+    };
+  })}
+  async function bankGate(change){
+    if(!IS_OWNER)return false;
+    const saved=await getPinHash();
+    if(change){if(saved){const ok1=await gateModal(false);if(!ok1)return false}return gateModal(true)}
+    return gateModal(!saved);
+  }
+  pinB.onclick=async()=>{pinB.disabled=true;const ok=await bankGate(true);st.textContent=ok?"✓ Bank PIN saved. It will be asked on every replace-all publish.":"Bank PIN change cancelled.";pinB.disabled=false};
   function curBank(){if(!BANK_JSON){st.textContent="Upload a full bank JSON first (there is no question bank yet).";go.hidden=true;return null}return JSON.parse(BANK_JSON)}
   function readText(f,cb){const rd=new FileReader();rd.onload=()=>cb(String(rd.result).replace(/^\uFEFF/,""));rd.readAsText(f)}
   pickAdd.onchange=e=>{
@@ -9251,13 +9298,15 @@ function buildBank(host){
     const rd=new FileReader();
     rd.onload=()=>{
       try{const b=JSON.parse(rd.result),bad=validBank(b);if(bad){st.textContent=bad;go.hidden=true;return}
-        pending=b;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent="File looks good. Now tap Publish."}
+        pending=b;pendingReplace=true;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent="File looks good. Now tap Publish — a security check (Gmail + PIN) will open first."}
       catch(x){st.textContent="Could not read the file: "+x.message;go.hidden=true}
     };
     rd.readAsText(f);e.target.value="";
   };
   go.onclick=async()=>{
-    if(!pending)return;go.disabled=true;st.textContent="Publishing...";
+    if(!pending)return;
+    if(pendingReplace){const ok=await bankGate(false);if(!ok){st.textContent="Publish cancelled — the security check was not completed. Nothing was changed.";return}}
+    go.disabled=true;st.textContent="Publishing...";
     try{await publishBank(pending);pending=null;go.hidden=true;rl.hidden=false;st.textContent="Published. Now tap 'Reload app'.";refresh()}
     catch(e){st.textContent="Publish fail: "+(e.code||e.message)}
     go.disabled=false;
@@ -10581,15 +10630,17 @@ function buildLibAdmin(host){
 /* ================= MANAGERS (owner only) ================= */
 function buildManagers(host){
   const note=el("div","label","Managers get full control of Users, Questions, MCQ answer editing, Home options, Library and Settings. Only the owner can change the list of managers.");
+  const lockRow=el("div","label","🔒 Permanent admin: "+OWNER_MAIN+" — this Gmail is fixed in the website code and the server rules. It cannot be changed or removed. In an emergency you can only ADD another manager below; the permanent admin always stays.");lockRow.style.cssText="margin-top:8px;font-weight:700";
   const ta=el("textarea");ta.rows=3;ta.placeholder="Manager Gmail or phone number (one per line, or separated by commas)";
   const add=el("button","btn primary","Add manager");add.type="button";
   const st=el("div","label st"),list=el("div");
-  host.append(note,ta,add,st,list);
+  host.append(note,lockRow,ta,add,st,list);
   let M=[];
   function render(){
     list.textContent="";st.textContent=M.length+" manager(s)";
     M.forEach(m=>{
       const r=el("div","urow"),w=el("div","who");w.appendChild(el("span","",m));
+      if(m===OWNER_MAIN){w.appendChild(el("span",""," 🔒 Permanent admin"));r.append(w);list.appendChild(r);return}
       const dl=el("button","btn danger","Remove");dl.type="button";let arm=false;
       dl.onclick=async()=>{
         if(!arm){arm=true;dl.textContent="Confirm?";setTimeout(()=>{arm=false;dl.textContent="Remove"},3000);return}
@@ -10603,7 +10654,8 @@ function buildManagers(host){
     catch(e){st.textContent=admDeny(e)}
   }
   add.onclick=async()=>{
-    const em=parseIds(ta.value);
+    let em=parseIds(ta.value);
+    if(em.includes(OWNER_MAIN)){em=em.filter(x=>x!==OWNER_MAIN);st.textContent="The permanent admin is already the owner — it cannot be added as a manager.";if(!em.length){ta.value="";return}}
     if(!em.length){st.textContent="No valid Gmail or phone number found.";return}
     add.disabled=true;st.textContent="Saving...";
     try{
@@ -15761,7 +15813,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=92;window.__EG_BUILD=BUILD;
+  var BUILD=93;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
