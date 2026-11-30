@@ -15323,18 +15323,29 @@ function buildCard(){
   return card;
 }
 function placeCard(){
-  var sec=document.getElementById("courseCentre");
+  /* BUILD 84: pehchan window.__curCourseName() se — card ab Classic view (#homeCards)
+     me bhi lagta hai, sirf New Template centre (#courseCentre) me nahi */
   var card=document.getElementById("engLabCard");
-  var on=false;
-  if(sec&&!sec.hidden){var h=sec.querySelector("h2");if(h&&(h.textContent||"").indexOf("IELTS & English Tests")===0)on=true
-    if(!on){var els=sec.querySelectorAll("*");for(var i=0;i<els.length&&i<60;i++){var t=els[i].textContent||"";if(t.indexOf("All courses")>-1&&t.indexOf("IELTS & English Tests")>-1){on=true;break}}}}
-  if(!on){if(card)card.remove();return}
+  var cn="";try{cn=window.__curCourseName?String(window.__curCourseName()||""):""}catch(e){}
+  if(cn!=="IELTS & English Tests"){if(card)card.remove();return}
   if(!card)card=buildCard();
-  if(card.parentNode!==sec){
-    var bar=sec.querySelector(".acViewBar");
-    if(bar&&bar.nextSibling)sec.insertBefore(card,bar.nextSibling);
-    else if(bar)sec.appendChild(card);
-    else sec.insertBefore(card,sec.firstChild);
+  var sec=document.getElementById("courseCentre");
+  if(sec&&!sec.hidden){
+    if(card.parentNode!==sec){
+      var bar=sec.querySelector(".acViewBar");
+      if(bar&&bar.nextSibling)sec.insertBefore(card,bar.nextSibling);
+      else if(bar)sec.appendChild(card);
+      else sec.insertBefore(card,sec.firstChild);
+    }
+    return;
+  }
+  var hc=document.getElementById("homeCards");
+  if(hc&&(hc.offsetWidth||hc.offsetHeight)){
+    if(card.parentNode!==hc){
+      var bk=hc.querySelector(".ycard.add");
+      if(bk&&bk.nextSibling)hc.insertBefore(card,bk.nextSibling);
+      else hc.insertBefore(card,hc.firstChild);
+    }
   }
 }
 window.__openEnglishLab=openLab;
@@ -15745,7 +15756,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=83;window.__EG_BUILD=BUILD;
+  var BUILD=84;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
