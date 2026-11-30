@@ -2028,6 +2028,16 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +"#egStudy.hideUr .egsUr{display:none}"
 +".egsUr{margin-top:6px;font-size:.92em;line-height:1.65;color:#0B5136;background:#EAFBF3;border-radius:10px;padding:8px 10px}"
 +"#egStudy.night .egsUr{background:#1D2C4D;color:#BDEBD3}"
++"#egStudy.hideDet .egsUr{display:none}"
++"#egStudy.hideEx .egsUex{display:none}"
++".egsUex{margin-top:6px;font-size:.92em;line-height:1.65;color:#0B5136;background:#EAFBF3;border-radius:10px;padding:8px 10px}"
++"#egStudy.night .egsUex{background:#1D2C4D;color:#BDEBD3}"
++"#egStudy.langUr .egsDet,#egStudy.langUr .egsEx{display:none}"
++"#egStudy:not(.langUr) .egsUr,#egStudy:not(.langUr) .egsUex{display:none}"
++".egsDg{margin-top:6px;background:#fff;border:1px solid #E3E9F4;border-radius:10px;padding:8px 10px;text-align:center}"
++".egsDg svg{max-width:100%;height:auto}"
++"#egStudy.night .egsDg{background:#1D2C4D;border-color:#2A3D63}"
++".egsLang{display:inline-flex;gap:4px}"
 +"#accaCaCentre.egmStudy .acc-paper-btn{display:none!important}"
 +"#accaCaCentre:not(.acClassic):not(.egmStudy) .acc-study-btn,#accaCaCentre:not(.acClassic):not(.egmPaper) .acc-paper-btn{display:none!important}"
 +"#accaCaCentre.egmPaper .acc-study-btn{display:none!important}"
@@ -2104,8 +2114,8 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     }
     function stampSvg(cls){return '<svg class="'+cls+'" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="none" stroke="#0B7A43" stroke-width="3.4"/><circle cx="60" cy="60" r="47" fill="none" stroke="#0B7A43" stroke-width="1.4"/><circle cx="60" cy="60" r="33" fill="none" stroke="#0B7A43" stroke-width="1.4"/><defs><path id="egtp'+cls+'" d="M60,20 a40,40 0 1,1 -0.1,0"/></defs><text font-size="10.2" font-weight="800" fill="#0B7A43" letter-spacing="2.2"><textPath href="#egtp'+cls+'">ENGRGROUP23 \u2605 OFFICIAL \u2605 ENGRGROUP23 \u2605</textPath></text><text x="60" y="57" text-anchor="middle" font-size="16.5" font-weight="900" fill="#0B7A43">\u2713</text><text x="60" y="74" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0B7A43" letter-spacing="1">VERIFIED</text></svg>'}
     /* ---------- STUDY MODE ---------- */
-    var ST={qs:[],shown:0,obs:null,set:{ans:true,det:true,ex:true,fs:0,night:false,ur:false}};
-    try{var _sv=JSON.parse(localStorage.getItem("eg23study")||"null");if(_sv&&typeof _sv==="object")ST.set={ans:_sv.ans!==false,det:_sv.det!==false,ex:_sv.ex!==false,fs:Math.min(2,Math.max(0,+_sv.fs||0)),night:!!_sv.night,ur:!!_sv.ur}}catch(e){}
+    var ST={qs:[],shown:0,obs:null,set:{ans:true,det:true,ex:true,fs:0,night:false,ur:false,lang:"en"}};
+    try{var _sv=JSON.parse(localStorage.getItem("eg23study")||"null");if(_sv&&typeof _sv==="object")ST.set={ans:_sv.ans!==false,det:_sv.det!==false,ex:_sv.ex!==false,fs:Math.min(2,Math.max(0,+_sv.fs||0)),night:!!_sv.night,ur:!!_sv.ur,lang:_sv.lang==="ur"?"ur":(_sv.ur?"ur":"en")}}catch(e){}
     function stSave(){try{localStorage.setItem("eg23study",JSON.stringify(ST.set))}catch(e){}}
     function stDet(q){if(!q.exp)return "";var d=q.exp,ex="",m=/example\s*:/i.exec(d);if(m){ex=d.slice(m.index+m[0].length).trim();d=d.slice(0,m.index).trim()}var h="";if(d)h+='<div class="egsDet">\u{1F4A1} <b>Detail:</b> '+escH(d)+"</div>";if(ex)h+='<div class="egsEx">\u{1F4CC} <b>Example:</b> '+escH(ex)+"</div>";return h}
     window.__egDetC=window.__egDetC||{};
@@ -2115,38 +2125,43 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         if(e)h+='<div class="egsEx">\u{1F4CC} <b>Example:</b> '+escH(e)+"</div>";else h+='<div class="egsEx egsAiSlot"><button type="button" class="egsAiBtn" data-k="ex" data-i="'+i+'">\u{1F4CC} Get Example (AI)</button></div>'}
       var u=c[q.text+"|ur"];
       if(u)h+='<div class="egsUr">\u{1F310} <b>Urdu:</b> '+escH(u)+"</div>";else h+='<div class="egsUr egsAiSlot"><button type="button" class="egsAiBtn" data-k="ur" data-i="'+i+'">\u{1F310} Urdu detail (AI)</button></div>';
+      var ue=c[q.text+"|uex"];
+      if(ue)h+='<div class="egsUex">\u{1F4CC} <b>Example (Urdu):</b> '+escH(ue)+"</div>";else h+='<div class="egsUex egsAiSlot"><button type="button" class="egsAiBtn" data-k="uex" data-i="'+i+'">\u{1F4CC} Urdu example (AI)</button></div>';
+      var _dg=null;try{_dg=window.__enrichGet?window.__enrichGet(q.text):null}catch(_){}
+      if(_dg&&_dg.dg)h+='<div class="egsDg"><div style="font-weight:700;font-size:.85em;color:#41527A;text-align:left">\u{1F4D0} Sketch</div>'+_dg.dg+"</div>";
       return h}
     function stWire(){var w=document.getElementById("egStudy");if(!w)return;w.querySelectorAll(".egsAiBtn").forEach(function(b){if(b._w)return;b._w=1;b.addEventListener("click",function(){stAiGen(b)})})}
     function stAiGen(b,cb,auto){var i=+b.getAttribute("data-i"),k=b.getAttribute("data-k"),q=ST.qs[i];function done(){if(cb)cb()}if(!q){done();return}
       var _en=window.__enrichGet?window.__enrichGet(q.text):null;
-      if(_en){var _tx=k==="det"?_en.d:k==="ex"?_en.e:_en.u;if(_tx){try{window.__egDetC[q.text+"|"+k]=_tx}catch(_){} if(b.parentNode)b.parentNode.innerHTML=(k==="det"?'\u{1F4A1} <b>Detail:</b> ':k==="ex"?'\u{1F4CC} <b>Example:</b> ':'\u{1F310} <b>Urdu:</b> ')+escH(_tx);done();return}}
+      if(_en){var _tx=k==="det"?_en.d:k==="ex"?_en.e:k==="uex"?_en.ue:_en.u;if(_tx){try{window.__egDetC[q.text+"|"+k]=_tx}catch(_){} if(b.parentNode)b.parentNode.innerHTML=(k==="det"?'\u{1F4A1} <b>Detail:</b> ':k==="ex"?'\u{1F4CC} <b>Example:</b> ':k==="uex"?'\u{1F4CC} <b>Example (Urdu):</b> ':'\u{1F310} <b>Urdu:</b> ')+escH(_tx);done();return}}
       if(auto&&ST.guard&&ST.guard[k]){done();return}
       if(auto&&window.__vipLocked&&window.__vipLocked("aiAsk")){ST.guard=ST.guard||{};ST.guard[k]=1;done();return}
       if(window.__vipAiGuard&&!window.__vipAiGuard("aiAsk","Ask AI")){ST.guard=ST.guard||{};ST.guard[k]=1;if(!auto){b.textContent="Premium only";setTimeout(function(){if(b.isConnected){b.disabled=false;b.textContent="Tap to try again"}},600)}done();return}
       if(!window.__aiStart||window.__AI_ON===false){b.textContent="AI is not available right now";b.disabled=true;done();return}
       b.disabled=true;b.textContent="\u23F3";
       var LT="ABCD",opts=q.opts.map(function(o,j){return LT[j]+". "+o}).join(" | "),pr=k==="det"?("Explain in 2-3 short lines of simple English why this answer is correct.\nQuestion: "+q.text+"\nOptions: "+opts+"\nCorrect answer: "+LT[q.ans]+". "+q.opts[q.ans]):k==="ex"?("Give ONE short real-life example (1-2 lines, simple English) that illustrates this question's concept.\nQuestion: "+q.text+"\nCorrect answer: "+LT[q.ans]+". "+q.opts[q.ans]):("Explain in simple Urdu script (not Roman) in 2-3 short lines why this answer is correct.\nQuestion: "+q.text+"\nOptions: "+opts+"\nCorrect answer: "+LT[q.ans]+". "+q.opts[q.ans]);
-      window.__aiStart("You are an expert tutor for exam MCQs. Follow the instruction exactly and keep the answer short.","askai").then(function(sx){return sx.send(pr)}).then(function(txt){txt=String(txt||"").replace(/\n[^\n]*FOLLOW-?UPS?[\s\S]*$/i,"").trim();if(!txt){b.disabled=false;b.textContent="Tap to try again";done();return}window.__egDetC[q.text+"|"+k]=txt;b.parentNode.innerHTML=(k==="det"?'\u{1F4A1} <b>Detail:</b> ':k==="ex"?'\u{1F4CC} <b>Example:</b> ':'\u{1F310} <b>Urdu:</b> ')+escH(txt);done()}).catch(function(){b.disabled=false;b.textContent="AI is busy \u2014 tap again";done()})}
+      window.__aiStart("You are an expert tutor for exam MCQs. Follow the instruction exactly and keep the answer short.","askai").then(function(sx){return sx.send(pr)}).then(function(txt){txt=String(txt||"").replace(/\n[^\n]*FOLLOW-?UPS?[\s\S]*$/i,"").trim();if(!txt){b.disabled=false;b.textContent="Tap to try again";done();return}window.__egDetC[q.text+"|"+k]=txt;b.parentNode.innerHTML=(k==="det"?'\u{1F4A1} <b>Detail:</b> ':k==="ex"?'\u{1F4CC} <b>Example:</b> ':k==="uex"?'\u{1F4CC} <b>Example (Urdu):</b> ':'\u{1F310} <b>Urdu:</b> ')+escH(txt);done()}).catch(function(){b.disabled=false;b.textContent="AI is busy \u2014 tap again";done()})}
     var stQ=[],stBusy=0;
     function stPump(){while(stBusy<2&&stQ.length){var b=stQ.shift();if(!document.body.contains(b)||b.disabled||b._gen)continue;b._gen=1;stBusy++;stAiGen(b,function(){stBusy--;stPump()},true)}}
     function stQueue(b){if(b._q||b._gen)return;b._q=1;stQ.push(b);stPump()}
+    function stKindOn(k){if(k==="det")return ST.set.det&&ST.set.lang!=="ur";if(k==="ex")return ST.set.ex&&ST.set.lang!=="ur";if(k==="ur")return ST.set.det&&ST.set.lang==="ur";if(k==="uex")return ST.set.ex&&ST.set.lang==="ur";return !!ST.set[k]}
     function stAutoScan(){var ov=document.getElementById("egStudy");if(!ov)return;
-      if(!ST.obs2){ST.obs2=new IntersectionObserver(function(en){en.forEach(function(e){if(!e.isIntersecting)return;var card=e.target;card._seen=1;card.querySelectorAll(".egsAiBtn").forEach(function(b){if(ST.set[b.getAttribute("data-k")])stQueue(b)});ST.obs2.unobserve(card)})},{root:ov,rootMargin:"250px"})}
-      ov.querySelectorAll(".egsCard").forEach(function(card){if(!card._ob){card._ob=1;ST.obs2.observe(card)}if(card._seen)card.querySelectorAll(".egsAiBtn").forEach(function(b){if(ST.set[b.getAttribute("data-k")])stQueue(b)})})}
+      if(!ST.obs2){ST.obs2=new IntersectionObserver(function(en){en.forEach(function(e){if(!e.isIntersecting)return;var card=e.target;card._seen=1;card.querySelectorAll(".egsAiBtn").forEach(function(b){if(stKindOn(b.getAttribute("data-k")))stQueue(b)});ST.obs2.unobserve(card)})},{root:ov,rootMargin:"250px"})}
+      ov.querySelectorAll(".egsCard").forEach(function(card){if(!card._ob){card._ob=1;ST.obs2.observe(card)}if(card._seen)card.querySelectorAll(".egsAiBtn").forEach(function(b){if(stKindOn(b.getAttribute("data-k")))stQueue(b)})})}
 
     function stCard(q,n){var os=q.opts.map(function(o,j){return '<div class="egsOpt'+(j===q.ans?" right":"")+'"><b>'+(L4[j]||(j+1))+"</b>"+escH(o)+(j===q.ans?' <span>\u2713</span>':"")+"</div>"}).join("");return '<div class="egsCard"><div class="egsTag">Q.'+n+(q.ch?" \u00B7 "+escH(String(q.ch).toUpperCase()):"")+'</div><div class="egsQ">'+escH(q.text)+"</div>"+os+'<div class="egsAns">\u2713 Answer: '+(L4[q.ans]||(q.ans+1))+" \u2014 "+escH(q.opts[q.ans])+"</div>"+stDetHtml(q,n)+"</div>"}
     function stMore(){var sent=document.getElementById("egsSent");if(!sent)return;var end=Math.min(ST.shown+50,ST.qs.length),h="";for(var k=ST.shown;k<end;k++)h+=stCard(ST.qs[k],k+1);sent.insertAdjacentHTML("beforebegin",h);ST.shown=end;var c=document.getElementById("egsCnt");if(c)c.textContent="Showing "+ST.shown+" of "+ST.qs.length+" MCQs";sent.textContent=ST.shown>=ST.qs.length?"\u2014 End \u00B7 sare "+ST.qs.length+" MCQs \u2014":"Loading more\u2026";stWire();stAutoScan()}
-    function stApply(){var ov=document.getElementById("egStudy");if(!ov)return;ov.classList.toggle("hideAns",!ST.set.ans);ov.classList.toggle("hideDet",!ST.set.det);ov.classList.toggle("hideEx",!ST.set.ex);ov.classList.toggle("hideUr",!ST.set.ur);ov.classList.toggle("night",ST.set.night);ov.style.fontSize=[15,16.5,18][ST.set.fs]+"px";ov.querySelectorAll(".egsTog").forEach(function(b){var k=b.getAttribute("data-k");b.classList.toggle("on",k==="fs"?ST.set.fs>0:!!ST.set[k])});stAutoScan()}
+    function stApply(){var ov=document.getElementById("egStudy");if(!ov)return;ov.classList.toggle("hideAns",!ST.set.ans);ov.classList.toggle("hideDet",!ST.set.det);ov.classList.toggle("hideEx",!ST.set.ex);ov.classList.toggle("hideUr",ST.set.lang!=="ur");ov.classList.toggle("langUr",ST.set.lang==="ur");ov.classList.toggle("night",ST.set.night);ov.style.fontSize=[15,16.5,18][ST.set.fs]+"px";ov.querySelectorAll(".egsTog").forEach(function(b){var k=b.getAttribute("data-k");b.classList.toggle("on",k==="fs"?ST.set.fs>0:!!ST.set[k])});ov.querySelectorAll("[data-lang]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===ST.set.lang)});stAutoScan()}
     window.__studyGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i)){if(window.__vipShow)window.__vipShow(sb.name);return}var qs=qsOfIdx(i);if(!qs.length){alert("Is subject me abhi apne MCQs nahi hain \u2014 Study Mode ke liye MCQs hona zaroori hain. AI Practice se practice kar sakte hain.");return}
       if(window.__useGate&&!window.__useGate("studyMode","Study Mode"))return;closeModes();ST.qs=qs;ST.shown=0;ST.guard=null;
       var ov=document.createElement("div");ov.id="egStudy";
       ov.innerHTML=logoSvg("egsWm")+'<div class="egsHead"><div class="egsKick">\u{1F4D6} STUDY MODE</div><button type="button" class="egsX" id="egsX">\u2715</button><div class="egsTitle">'+escH(sb.name)+'</div><div class="egsSub">'+escH(fieldOf(i))+" \u00B7 "+qs.length+" MCQs \u00B7 all answers marked \u2014 scroll to read</div>"
-      +'<div class="egsTogs"><button type="button" class="egsTog" data-k="ans">\u2713 Answers</button><button type="button" class="egsTog" data-k="det">\u{1F4A1} Details</button><button type="button" class="egsTog" data-k="ex">\u{1F4CC} Examples</button><button type="button" class="egsTog" data-k="fs">Aa Font +</button><button type="button" class="egsTog" data-k="ur">\u{1F310} Urdu</button><button type="button" class="egsTog" data-k="night">\u{1F319} Night</button></div></div>'
+      +'<div class="egsTogs"><button type="button" class="egsTog" data-k="ans">\u2713 Answers</button><button type="button" class="egsTog" data-k="det">\u{1F4A1} Details</button><button type="button" class="egsTog" data-k="ex">\u{1F4CC} Examples</button><button type="button" class="egsTog" data-k="fs">Aa Font +</button><span class="egsLang"><button type="button" class="egsTog" data-lang="en">English</button><button type="button" class="egsTog" data-lang="ur">اردو</button></span><button type="button" class="egsTog" data-k="night">\u{1F319} Night</button></div></div>'
       +'<div class="egsWrap"><div id="egsList"></div><div class="egsSent" id="egsSent">Loading\u2026</div><div class="egsCnt" id="egsCnt"></div></div>';
       document.body.appendChild(ov);document.body.style.overflow="hidden";
       document.getElementById("egsX").addEventListener("click",closeModes);
       document.getElementById("egsSent").addEventListener("click",stMore);
-      ov.querySelectorAll(".egsTog").forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-k");if(k==="fs")ST.set.fs=(ST.set.fs+1)%3;else ST.set[k]=!ST.set[k];stSave();stApply()})});
+      ov.querySelectorAll(".egsTog").forEach(function(b){b.addEventListener("click",function(){var lg=b.getAttribute("data-lang");if(lg){ST.set.lang=lg;stSave();stApply();return}var k=b.getAttribute("data-k");if(k==="fs")ST.set.fs=(ST.set.fs+1)%3;else ST.set[k]=!ST.set[k];stSave();stApply()})});
       document.getElementById("egsList").addEventListener("click",function(ev){var a=ev.target&&ev.target.closest?ev.target.closest(".egsAns"):null;if(a&&a.parentNode)a.parentNode.classList.toggle("peek")});
       stApply();stMore();
       if(window.IntersectionObserver){ST.obs=new IntersectionObserver(function(en){if(en[0]&&en[0].isIntersecting&&ST.shown<ST.qs.length)stMore()},{root:ov,rootMargin:"600px"});ST.obs.observe(document.getElementById("egsSent"));window.__egStudyObs=ST.obs}
@@ -9124,7 +9139,7 @@ function buildBank(host){
         const data=JSON.parse(t);
         const norm=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
         const map={};let total=0;
-        const eat=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const d=String(q.detail||"").trim(),ex=String(q.example||"").trim(),u=String(q.urdu||"").trim();if(!d&&!ex&&!u)return;map[norm(tx)]={d,e:ex,u};total++};
+        const eat=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const d=String(q.detail||"").trim(),ex=String(q.example||"").trim(),u=String(q.urdu||"").trim(),ue=String(q.urdu_example||"").trim(),dg=String(q.diagram_svg||"").trim();if(!d&&!ex&&!u&&!ue&&!dg)return;const o={d,e:ex,u};if(ue)o.ue=ue;if(dg)o.dg=dg;map[norm(tx)]=o;total++};
         if(data&&Array.isArray(data.subjects))data.subjects.forEach(s=>(s.mcqs||[]).forEach(eat));
         else if(data&&Array.isArray(data.mcqs))data.mcqs.forEach(eat);
         else if(Array.isArray(data))data.forEach(eat);
@@ -15813,7 +15828,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=93;window.__EG_BUILD=BUILD;
+  var BUILD=94;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
