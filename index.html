@@ -7442,6 +7442,20 @@ async function hubSync(bank){
   }catch(_){}
 }
 
+/* BUILD 107 · SHARED UPLOAD PROGRESS (Design 1 pill): percentage, net speed, uploaded/total, remaining time.
+   Har bari upload isay use karti hai — AUTO upload (study data + sketches) aur har bank publish
+   (Bank JSON, Add JSON, CSV, Answer Fix, editor imports — sab ka publish yahin se jata hai). */
+window.__upSt=null;
+window.__upMB=b=>(b/1048576).toFixed(1)+" MB";
+window.__upT=s=>{if(!isFinite(s)||s<0)return"—";s=Math.round(s);if(s<60)return"~"+s+" s";const m=Math.floor(s/60),r=s%60;return"~"+m+" min"+(r?" "+r+" s":"")};
+window.__upEl=()=>{let p=document.getElementById("egUpPill");if(!p){p=document.createElement("div");p.id="egUpPill";p.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:100070;width:min(430px,92vw);background:#14224D;color:#fff;border:1.5px solid #C9A227;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;line-height:1.45";p.addEventListener("click",()=>{if(p.dataset.done)p.remove()});document.body.appendChild(p)}return p};
+window.__upRender=()=>{const st=window.__upSt;if(!st)return;const p=window.__upEl();delete p.dataset.done;const el=(Date.now()-st.t0)/1000,sp=el>1?st.done/el:0,pct=st.total?Math.min(100,Math.round(st.done/st.total*100)):0,rem=sp>0?(st.total-st.done)/sp:Infinity;
+  p.innerHTML="⬆ <b>Uploading in the background</b><div style=\"opacity:.85;word-break:break-all\">"+st.name+"</div><div style=\"font-size:26px;font-weight:800;color:#E9C46A;margin:4px 0 0\">"+pct+"%</div><div style=\"height:8px;background:rgba(255,255,255,.22);border-radius:99px;margin:6px 0 8px;overflow:hidden\"><div style=\"height:100%;width:"+pct+"%;background:linear-gradient(90deg,#C9A227,#E9C46A);border-radius:99px;transition:width .3s\"></div></div><div style=\"display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap\"><span>⚡ <b style=\"color:#E9C46A\">"+(sp>=1048576?(sp/1048576).toFixed(2)+" MB/s":Math.max(0,Math.round(sp/1024))+" KB/s")+"</b></span><span>📦 <b style=\"color:#E9C46A\">"+window.__upMB(st.done)+" / "+window.__upMB(st.total)+"</b></span><span>⏳ <b style=\"color:#E9C46A\">"+window.__upT(rem)+"</b> left</span></div><div style=\"display:flex;justify-content:space-between;gap:6px;margin-top:3px;opacity:.9\"><span>"+st.label+"</span><span>"+window.__upMB(Math.max(0,st.total-st.done))+" remaining</span></div>"};
+window.__upStart=(name,total,label)=>{window.__upSt={name:String(name||"file").replace(/[<>&"]/g,""),total:Math.max(1,total||1),done:0,t0:Date.now(),label:label||""};window.__auBusy=true;try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{window.__upWL=w}).catch(()=>{})}catch(_){}window.__upRender()};
+window.__upAdd=(bytes,label)=>{const st=window.__upSt;if(!st)return;st.done+=bytes||0;if(label)st.label=label;window.__upRender()};
+window.__upEnd=(ok,text)=>{window.__upSt=null;window.__auBusy=false;try{if(window.__upWL){window.__upWL.release();window.__upWL=null}}catch(_){}
+  const p=window.__upEl();p.dataset.done="1";p.innerHTML=(ok?"✓ <b>Upload complete</b> — ":"✕ <b>Upload failed</b> — ")+String(text||"").replace(/[<>&"]/g,"")+"<br><span style=\"opacity:.85\">Tap to close.</span>";if(ok)setTimeout(()=>{try{p.remove()}catch(_){}},15000)};
+
 async function publishBank(bank){
   const bad=validBank(bank);if(bad)throw new Error(bad);
   /* BUILD 55 · STALE-COPY GUARD: agar server par is copy se NAYI bank pehle hi publish
@@ -7482,10 +7496,11 @@ async function publishBank(bank){
       if(v.length){free=Object.assign({},full,{Q0:f});vipQs=v;premNames=Array.from(prem)}
     }
   }
+  let _upVipLen=0;
   const CH=200000,splitStr=function(str){const pieces=[];for(let i=0;i<str.length;){let e=Math.min(i+CH,str.length);if(e<str.length){const c=str.charCodeAt(e-1);if(c>=0xD800&&c<=0xDBFF)e--}pieces.push(str.slice(i,e));i=e}return pieces};
   window.__VIPBANK_OK=true;
   if(vipQs.length){
-    const vpieces=splitStr(JSON.stringify({Q0:vipQs,subjects:premNames})),vver=Date.now();
+    const vpieces=splitStr(JSON.stringify({Q0:vipQs,subjects:premNames})),vver=Date.now();_upVipLen=vpieces.reduce((a,p)=>a+p.length,0);
     let voldParts=0;try{const vm=await getDoc(doc(db,"meta","vipbank"));if(vm.exists())voldParts=vm.data().parts||0}catch(_){}
     const vb=writeBatch(db);
     vpieces.forEach((p,i)=>vb.set(doc(db,"vipbank","p"+i),{i,v:vver,data:p}));
@@ -7494,6 +7509,7 @@ async function publishBank(bank){
     try{await vb.commit();_vipCache={version:vver,qs:vipQs,subjects:premNames};window.__VIP_SPLIT="on"}catch(e){window.__VIPBANK_OK=false;throw e}
   }
   const json=JSON.stringify(free),version=Date.now(),pieces=splitStr(json);
+  const _upTotLen=pieces.reduce((a,p)=>a+p.length,0);window.__upStart("Website bank — publishing to everyone",_upVipLen+_upTotLen,"Publishing bank…");if(_upVipLen)window.__upAdd(_upVipLen,"Premium bank saved · publishing main bank…");
   let oldParts=0;
   try{const m=await getDoc(doc(db,"meta","bank"));if(m.exists())oldParts=m.data().parts||0}catch(e){}
   const b=writeBatch(db);
@@ -7501,7 +7517,8 @@ async function publishBank(bank){
   for(let i=pieces.length;i<oldParts;i++)b.delete(doc(db,"bank","p"+i));
   b.set(doc(db,"meta","bank"),{version,parts:pieces.length,count:free.Q0.length,updatedAt:serverTimestamp()});
   window.__BANKV=version;
-  await b.commit();
+  try{await b.commit()}catch(e){window.__upEnd(false,"Bank publish failed: "+(e&&e.message||e));throw e}
+  window.__upAdd(_upTotLen,"Finalizing…");
   if(vipKnown&&!vipQs.length){
     /* kuch bhi premium nahi raha — purana vipbank saaf kar do (best effort, fail ho to
        bhi nuqsan nahi: merge dedupe duplicate nahi banata) */
@@ -7519,6 +7536,8 @@ async function publishBank(bank){
   /* BUILD 101 · naye MCQs publish hon to sab students ko notification (bell) */
   try{const _nt=full.Q0.length,_lt=+localStorage.getItem("eg23lastBankTotal")||0;localStorage.setItem("eg23lastBankTotal",String(_nt));if(_lt&&_nt>_lt&&window.__notifAdd)window.__notifAdd({t:"mcqs",title:"New MCQs added",body:(_nt-_lt)+" new MCQs added — total is now "+_nt+". Happy studying!",admin:false})}catch(_){}
   hubSync(full); try{lgAutoSync(full)}catch(_){}
+  try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Bank publish complete",body:free.Q0.length+" MCQs are now live for everyone.",admin:true})}catch(_){}
+  window.__upEnd(true,free.Q0.length+" MCQs live for everyone.");
 }
 
 /* ---------------- live bank update: naye MCQs bina reload, peeche se live shamil ----------------
@@ -9273,11 +9292,18 @@ function buildBank(host){
   const auLive=()=>{try{getDoc(doc(db,"sitedata","enrichmeta")).then(d=>{if(d.exists()){const md=d.data();auSt.textContent="Study data live: "+(md.count||0)+" MCQs \u00B7 uploaded "+new Date(+md.version||Date.now()).toLocaleString()}}).catch(()=>{})}catch(_){}
     try{getDoc(doc(db,"sitedata","sketchmeta")).then(d=>{if(d.exists()){const md=d.data();auSt.textContent+=(auSt.textContent?"  \u00B7  ":"")+"Sketches live: "+(md.count||0)+" MCQs \u00B7 uploaded "+new Date(+md.version||Date.now()).toLocaleString()}}).catch(()=>{})}catch(_){}};
   auLive();
+  /* BUILD 107 · BACKGROUND UPLOAD: progress pill + wake lock + completion/failure notification */
+  const auBg=el("input");auBg.type="checkbox";auBg.checked=true;auBg.style.cssText="width:18px;height:18px;flex:none";
+  const auBgWrap=el("label","label");auBgWrap.style.cssText="display:flex;align-items:center;gap:8px;margin-top:9px;cursor:pointer";
+  auBgWrap.append(auBg,document.createTextNode("⬆ Background upload — uploading keeps running with a progress pill even if you close this panel, and you get a notification when it completes."));
+  if(!window.__auUnloadHook){window.__auUnloadHook=1;window.addEventListener("beforeunload",e=>{if(window.__auBusy){e.preventDefault();e.returnValue=""}})}
   pickAu.onchange=e=>{
     const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
+    if(window.__auBusy){auSt.textContent="An upload is already running in the background — please wait for its completion notification.";return}
+    const bgOn=auBg.checked,fName=String(f.name||"file.json").replace(/[<>&"]/g,"");
     readText(f,async t=>{
       try{
-        auSt.textContent="Reading file\u2026";
+        auSt.textContent="Reading file…";
         const data=JSON.parse(t);
         const norm=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
         const sMap={},kMap={};
@@ -9291,25 +9317,35 @@ function buildBank(host){
         const sKeys=Object.keys(sMap),kKeys=Object.keys(kMap);
         if(!sKeys.length&&!kKeys.length){auSt.textContent="No usable entries found in this file (need MCQs with detail/example/urdu, or sketches with text + svg).";return}
         const CH=700000,done=[];
-        if(sKeys.length){const json=JSON.stringify(sMap),parts=Math.ceil(json.length/CH);
-          for(let i=0;i<parts;i++){auSt.textContent="Uploading study data part "+(i+1)+" of "+parts+"\u2026";await setDoc(doc(db,"sitedata","enrichP"+i),{data:json.slice(i*CH,(i+1)*CH)})}
-          await setDoc(doc(db,"sitedata","enrichmeta"),{parts,count:sKeys.length,version:Date.now()});
-          try{window.__ENRICH=sMap}catch(_){}
-          try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Study data upload complete",body:sKeys.length+" MCQs of study data are now live.",admin:true})}catch(_){}
-          done.push("\u{1F4DA} "+sKeys.length+" study MCQs")}
-        if(kKeys.length){const json=JSON.stringify(kMap),parts=Math.ceil(json.length/CH);
-          for(let i=0;i<parts;i++){auSt.textContent="Uploading sketches part "+(i+1)+" of "+parts+"\u2026";await setDoc(doc(db,"sitedata","sketchP"+i),{data:json.slice(i*CH,(i+1)*CH)})}
-          await setDoc(doc(db,"sitedata","sketchmeta"),{parts,count:kKeys.length,version:Date.now()});
-          try{window.__SKETCH=kMap}catch(_){}
-          try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Sketches upload complete",body:kKeys.length+" sketches are now live.",admin:true})}catch(_){}
-          done.push("\u{1F4D0} "+kKeys.length+" sketches")}
-        auSt.textContent="\u2713 AUTO upload complete: "+done.join(" \u00B7 ")+" \u2014 live for everyone.";
-      }catch(x){auSt.textContent="Could not upload: "+x.message}
+        const sJson=sKeys.length?JSON.stringify(sMap):"",kJson=kKeys.length?JSON.stringify(kMap):"";
+        const sParts=sJson?Math.ceil(sJson.length/CH):0,kParts=kJson?Math.ceil(kJson.length/CH):0;
+        const total=(sParts?sParts+1:0)+(kParts?kParts+1:0);let step=0;
+        window.__auBusy=true;if(bgOn)window.__upStart(fName,Math.max(1,sJson.length+kJson.length),"Preparing…")
+        const prog=msg=>{auSt.textContent=msg;if(bgOn)window.__upAdd(0,msg)};
+        try{
+          if(sKeys.length){
+            for(let i=0;i<sParts;i++){const sl=sJson.slice(i*CH,(i+1)*CH);prog("Uploading study data part "+(i+1)+" of "+sParts+"…");await setDoc(doc(db,"sitedata","enrichP"+i),{data:sl});step++;if(bgOn)window.__upAdd(sl.length,"Part "+(i+1)+" of "+sParts+" · Study data")}
+            await setDoc(doc(db,"sitedata","enrichmeta"),{parts:sParts,count:sKeys.length,version:Date.now()});step++;
+            try{window.__ENRICH=sMap}catch(_){}
+            try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Study data upload complete",body:sKeys.length+" MCQs of study data are now live.",admin:true})}catch(_){}
+            done.push("📚 "+sKeys.length+" study MCQs")}
+          if(kKeys.length){
+            for(let i=0;i<kParts;i++){const sl=kJson.slice(i*CH,(i+1)*CH);prog("Uploading sketches part "+(i+1)+" of "+kParts+"…");await setDoc(doc(db,"sitedata","sketchP"+i),{data:sl});step++;if(bgOn)window.__upAdd(sl.length,"Part "+(i+1)+" of "+kParts+" · Sketches")}
+            await setDoc(doc(db,"sitedata","sketchmeta"),{parts:kParts,count:kKeys.length,version:Date.now()});step++;
+            try{window.__SKETCH=kMap}catch(_){}
+            try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Sketches upload complete",body:kKeys.length+" sketches are now live.",admin:true})}catch(_){}
+            done.push("📐 "+kKeys.length+" sketches")}
+        }finally{window.__auBusy=false}
+        auSt.textContent="✓ AUTO upload complete: "+done.join(" · ")+" — live for everyone.";
+        if(bgOn)window.__upEnd(true,done.join(" · ")+" — live for everyone.")
+      }catch(x){auSt.textContent="Could not upload: "+x.message;
+        try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Upload failed",body:fName+" could not be uploaded: "+String(x.message||x).slice(0,120),admin:true})}catch(_){}
+        if(bgOn)window.__upEnd(false,fName+" — "+String(x.message||x).slice(0,140))}
     });
   };
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
-  host.append(info,impLine,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,auH,auHelp,uplAu,auSt);
+  host.append(info,impLine,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,auH,auHelp,uplAu,auBgWrap,auSt);
   let pending=null,pendingReplace=false;
   function preview(b,msg){pending=b;pendingReplace=false;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent=msg+" Now tap Publish."}
   /* BUILD 93 · BANK SECURITY: a replace-all publish first needs Gmail verification + the Bank PIN.
@@ -10875,10 +10911,12 @@ var HIST=[
  {at:D(2026,11,1,17,10),t:"feature",title:"Auto upload: study data + sketches in one file",body:"Admins can now upload ONE file \u2014 study data, sketches, or both combined \u2014 and the system detects the content automatically and updates each store."},
  {at:D(2026,11,1,17,20),t:"feature",title:"Snap & Solve PREMIUM: 100 MCQs per PDF",body:"Snap & Solve now reads the WHOLE PDF (up to 100 MCQs), solves in batches with a premium gold-steps screen, and shows every answer as a neat card with the correct option and a clear detail. Photos get the same premium cards."},
  {at:D(2026,11,1,17,40),t:"feature",title:"Snap & Solve: plan limits, website matching, Solved Records",body:"Per-file limits are now Free 10, Premium 100, Premium Pro 200 MCQs (Admin unlimited). Every solved question is first matched with the website MCQs - matched answers come from the website bank itself - and all solved MCQs are saved in Solved Records folders inside Snap & Solve."},
- {at:D(2026,11,1,18,5),t:"feature",title:"Searched + Solved folders on the dashboard",body:"Two folders are now on the dashboard, right under E23 AI Search: Searched MCQs (your saved search topics) and Solved MCQs (everything Snap & Solve solved, saved in subject folders). Both show live counts that update automatically."}
+ {at:D(2026,11,1,18,5),t:"feature",title:"Searched + Solved folders on the dashboard",body:"Two folders are now on the dashboard, right under E23 AI Search: Searched MCQs (your saved search topics) and Solved MCQs (everything Snap & Solve solved, saved in subject folders). Both show live counts that update automatically."},{at:D(2026,11,1,19,20),t:"feature",title:"Background upload in Admin",body:"Uploads now run in the background with a live progress pill: percentage, net speed, uploaded size and remaining time. This works for study data, sketches and every bank publish (JSON, CSV, HTML imports), and an admin notification arrives when an upload completes."},
+ {at:D(2026,11,1,19,40),t:"feature",title:"My Progress + folder tabs",body:"My Progress (VIP gold rings) is on the dashboard, and the Searched + Solved folders now open with Topics and All MCQs tabs \u2014 take tests, study or open a paper from any saved topic."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
+function isOwn(){try{return !!IS_OWNER}catch(e){return false}}
 var items=[],seen=+ls("eg23notifSeen")||0,loaded=false;
 function verItems(){try{var a=JSON.parse(ls("eg23verHist")||"[]");return a.map(function(x){return{at:x.at,t:"version",title:"Website updated",body:"New version (BUILD "+x.b+") is live — enjoy the latest features."}})}catch(e){return[]}}
 function noteVersion(){try{var b=+window.__EG_BUILD||0;if(!b)return;var last=+ls("eg23lastBuild")||0;if(last===b)return;ls("eg23lastBuild",String(b));if(last){var a=[];try{a=JSON.parse(ls("eg23verHist")||"[]")}catch(e){}a.push({at:Date.now(),b:b});ls("eg23verHist",JSON.stringify(a.slice(-10)))}}catch(e){}}
@@ -10917,13 +10955,13 @@ var sty=document.createElement("style");sty.id="egNotifCss";sty.textContent=css;
 function openSheet(){
   var old=document.getElementById("egNotif");if(old)old.remove();
   var ov=document.createElement("div");ov.id="egNotif";
-  var adm=isAdm()&&!(typeof PV!=="undefined"&&PV);
+  var adm=isOwn()&&!(typeof PV!=="undefined"&&PV);
   var h='<div class="pnl"><div class="hd"><b>🔔 Notifications</b><button type="button" id="egNx">✕ Close</button></div><div class="lst">';
   var list=merged();
   if(!list.length)h+='<div class="egNEmpty">No notifications yet.</div>';
-  list.forEach(function(x){h+='<div class="egNI"><div class="ic">'+(ICONS[x.t]||"📢")+'</div><div class="tx"><b>'+esc(x.title)+(x.admin?'<span class="tag">Admin only</span>':"")+'</b><p>'+esc(x.body)+'</p><span>'+fmt(x.at)+'</span></div>'+(adm&&x.id?'<button type="button" class="del" data-del="'+x.id+'" title="Delete">✕</button>':"")+'</div>'});
+  list.forEach(function(x){h+='<div class="egNI"><div class="ic">'+(ICONS[x.t]||"📢")+'</div><div class="tx"><b>'+esc(x.title)+(x.admin?'<span class="tag">Admin only</span>':"")+'</b><span>'+fmt(x.at)+'</span></div>'+(adm&&x.id?'<button type="button" class="del" data-del="'+x.id+'" title="Delete">✕</button>':"")+'</div>'});
   h+='</div>';
-  if(adm)h+='<div class="cmp"><b>＋ Add notification (admin)</b><div class="row"><select id="egNt"><option value="mcqs">📚 New MCQs</option><option value="version">🚀 New version</option><option value="feature">✨ New feature</option><option value="info">📢 Info</option></select><select id="egNa"><option value="">Everyone</option><option value="admin">Admin only</option></select></div><input id="egNti" type="text" maxlength="90" placeholder="Title — e.g. New MCQs added"><input id="egNb" type="text" maxlength="240" placeholder="Details — e.g. 500 new MCQs in Electrical"><button type="button" class="add" id="egNadd">Add notification</button></div>';
+  if(adm)h+='<div class="cmp"><b>＋ Add notification (owner only)</b><div class="row"><select id="egNt"><option value="mcqs">📚 New MCQs</option><option value="version">🚀 New version</option><option value="feature">✨ New feature</option><option value="info">📢 Info</option></select><select id="egNa"><option value="">Everyone</option><option value="admin">Admin only</option></select></div><input id="egNti" type="text" maxlength="90" placeholder="Feature name — e.g. New MCQs added"><button type="button" class="add" id="egNadd">Add notification</button></div>';
   h+='</div>';
   ov.innerHTML=h;document.body.appendChild(ov);
   seen=Date.now();try{ls("eg23notifSeen",String(seen))}catch(e){}badge();
@@ -10932,7 +10970,7 @@ function openSheet(){
   if(adm){
     ov.querySelectorAll("[data-del]").forEach(function(b){b.onclick=async function(){b.textContent="…";await window.__notifDel(b.getAttribute("data-del"));openSheet()}});
     var addB=ov.querySelector("#egNadd");
-    addB.onclick=async function(){var ti=ov.querySelector("#egNti").value.trim(),bd=ov.querySelector("#egNb").value.trim();if(!ti){ov.querySelector("#egNti").focus();return}addB.textContent="Adding…";var ok=await window.__notifAdd({t:ov.querySelector("#egNt").value,title:ti,body:bd,admin:ov.querySelector("#egNa").value==="admin"});if(ok)openSheet();else{addB.textContent="Add notification";alert("Could not add — check your connection and try again.")}};
+    addB.onclick=async function(){var ti=ov.querySelector("#egNti").value.trim(),bd="";if(!ti){ov.querySelector("#egNti").focus();return}addB.textContent="Adding…";var ok=await window.__notifAdd({t:ov.querySelector("#egNt").value,title:ti,body:bd,admin:ov.querySelector("#egNa").value==="admin"});if(ok)openSheet();else{addB.textContent="Add notification";alert("Could not add — check your connection and try again.")}};
   }
 }
 window.__openNotifs=openSheet;
@@ -14667,7 +14705,9 @@ function openSolved(){
     ov.querySelector("#egSolvedX").addEventListener("click",closeSolved);
   }
   ov.style.display="flex";document.body.style.overflow="hidden";
-  showFolders();
+  if(window.__fvFolder){var recs0=recsLoad(),byF0={},ord0=[];recs0.forEach(function(r){var f=r.folder||"General Solves";if(!byF0[f]){byF0[f]=[];ord0.push(f)}byF0[f].push(r)});
+    window.__fvFolder(ov.querySelector("#egSolvedBody"),{accent:"#0B7A43",emptyText:"No solved MCQs yet. Use \u{1F4F8} Snap & Solve to solve a photo or PDF \u2014 the solved MCQs will be saved here.",onExit:function(){closeSolved()},heads:ord0.sort().map(function(f){return{head:f,cards:byF0[f].map(function(r){var d=new Date(r.at||Date.now());return{name:r.name||"Solve",sub:(r.items||[]).length+" MCQs \u00B7 "+d.toLocaleDateString(),count:(r.items||[]).length,load:function(){return Promise.resolve((r.items||[]).map(function(it){return{q:it.q,opts:null,ans:null,correctText:it.correct||"",detail:it.detail||"",bank:!!it.bank}}))}}})}})});
+  }else{showFolders()}
   function closeSolved(){ov.style.display="none";if(!window.__egModesOpen)document.body.style.overflow=""}
   function showFolders(){
     var recs=recsLoad(),body=ov.querySelector("#egSolvedBody");
@@ -16540,7 +16580,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=106;window.__EG_BUILD=BUILD;
+  var BUILD=108;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -16893,6 +16933,194 @@ body.egBarOn #webAssist{bottom:102px}
 @keyframes gslBarA{0%{transform:translateX(-70%)}100%{transform:translateX(290%)}}
 </style>
 <script>
+/* ===== BUILD 108: Folders Design 5 (Topics | All MCQs) for Searched + Solved folders + My Progress (VIP Gold Rings) ===== */
+(function(){
+"use strict";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9\u0600-\u06FF]+/g," ").trim()}
+if(!document.getElementById("fvCss")){var st=document.createElement("style");st.id="fvCss";st.textContent=
+".fvTabs{display:flex;gap:8px;margin:2px 0 12px}.fvTabs button{flex:1;border:1.5px solid #D5DCEA;background:#fff;color:#14224D;font:800 13.5px system-ui;border-radius:11px;padding:10px 6px;cursor:pointer}.fvTabs button.on{background:linear-gradient(135deg,#C9A227,#E9C46A);color:#231a02;border-color:#C9A227}"
++".fvStrip{display:flex;background:#E8EDF5;border-radius:99px;padding:3px;margin-bottom:12px}.fvStrip button{flex:1;border:0;background:none;font:700 12px system-ui;color:#5A6B8C;padding:7px 2px;border-radius:99px;cursor:pointer}.fvStrip button.on{background:#14224D;color:#E9C46A}"
++".fvHead{font:800 13px system-ui;color:#8A6D1F;margin:13px 0 8px}"
++".fvCard{background:#fff;border:1.5px solid #E3E8F2;border-radius:14px;padding:12px 13px;margin-bottom:9px;box-shadow:0 2px 8px rgba(20,34,77,.05)}"
++".fvNm{font:800 14px system-ui;color:#14224D}.fvSub{font:600 12px system-ui;color:#5A6B8C;margin:2px 0 10px}"
++".fvBtns{display:flex;gap:8px}.fvB{flex:1;border:0;border-radius:10px;padding:10px 4px;font:800 12.5px system-ui;cursor:pointer;color:#fff;background:linear-gradient(135deg,#14224D,#33507e)}.fvB.gold{background:linear-gradient(135deg,#C9A227,#E9C46A);color:#231a02}.fvB.big{width:100%;padding:12px 4px;font-size:13.5px}"
++".fvRow{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #E3E8F2;border-radius:12px;padding:10px 12px;margin-bottom:8px}.fvRow .fvNm{font-size:13.5px}.fvRow .fvSub{margin:1px 0 0}.fvRow .fvB{flex:0 0 auto;padding:9px 13px}"
++".fvQ{background:#fff;border:1.5px solid #E3E8F2;border-radius:13px;padding:11px 13px;margin-bottom:9px}"
++".fvQt{font:700 13.5px/1.5 system-ui;color:#14224D;margin-bottom:7px}.fvN{display:inline-block;background:#14224D;color:#E9C46A;font:800 11px system-ui;border-radius:7px;padding:2px 7px;margin-right:7px;vertical-align:2px}"
++".fvO{font:600 12.5px system-ui;color:#33507e;padding:4px 9px;border-radius:8px}.fvO.ok{background:#DFF5E7;color:#0B7A43;font-weight:800}"
++".fvCor{font:800 12.5px system-ui;color:#0B7A43;margin-top:5px}.fvDet{font:600 12.5px/1.55 system-ui;color:#44546E;margin-top:6px;background:#F7F9FC;border-radius:9px;padding:8px 10px}.fvDet b{color:#14224D}"
++".fvBk{display:inline-block;background:#FFF3D6;color:#8A6D1F;font:800 10.5px system-ui;border-radius:99px;padding:2px 9px;margin-left:8px;vertical-align:2px}"
++".fvBack{background:#EEF1F6;border:1.5px solid #D8DEE9;border-radius:9px;padding:7px 13px;font:800 12px system-ui;color:#14224D;margin-bottom:10px;cursor:pointer}"
++".fvTitle{font:800 15px system-ui;color:#14224D;margin-bottom:10px}"
++".fvSrch{width:100%;border:1.5px solid #D5DCEA;border-radius:11px;padding:10px 13px;font:600 13px system-ui;margin-bottom:6px;background:#fff;color:#14224D}"
++".fvNote{font:600 12.5px system-ui;color:#5A6B82;text-align:center;padding:16px 8px;line-height:1.6}"
++".fvKey{width:100%;border:0;border-radius:11px;padding:12px;font:800 13.5px system-ui;cursor:pointer;background:linear-gradient(135deg,#C9A227,#E9C46A);color:#231a02;margin-top:4px}"
++".fvPaper .fvO.ok{background:none;color:#33507e;font-weight:600}.fvPaper.showKey .fvO.ok{background:#DFF5E7;color:#0B7A43;font-weight:800}"
++".fvDg{margin-top:8px;background:#fff;border:1px solid #E3E8F2;border-radius:10px;padding:6px}.fvDg svg{width:100%;height:auto;display:block}"
++"#egProgCard{display:flex;width:100%;text-align:left;border:0;border-radius:15px;padding:13px 14px;color:#fff;background:linear-gradient(135deg,#14224D,#2A3F77);box-shadow:0 4px 14px rgba(20,34,77,.25);cursor:pointer;margin:9px 0 2px;align-items:center;gap:10px}"
++"#egProg{position:fixed;inset:0;z-index:100062;background:linear-gradient(165deg,#0A1430,#14224D 60%,#1E3568);color:#fff;overflow-y:auto;padding:16px 14px calc(20px + env(safe-area-inset-bottom,0px));font-family:system-ui,sans-serif}"
++".pgRings{display:flex;gap:8px;margin-bottom:12px}.pgRing{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:13px 4px 11px;text-align:center}.pgRing svg{display:block;margin:0 auto 6px}.pgRing b{font-size:12.5px;display:block}.pgRing span{font-size:10.5px;opacity:.8}"
++".pgCard{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:18px;padding:14px;margin-bottom:12px}.pgCard>b{font-size:13.5px;display:block;margin-bottom:11px}"
++".pgBars{display:flex;align-items:flex-end;gap:9px;height:86px;padding:0 4px}.pgBar{flex:1;background:linear-gradient(180deg,#E9C46A,#C9A227);border-radius:7px 7px 3px 3px;position:relative;min-height:4px}.pgBar.dim{background:rgba(255,255,255,.22)}.pgBar i{position:absolute;top:-19px;left:0;right:0;text-align:center;font-style:normal;font-size:10px;color:#E9C46A;font-weight:700}"
++".pgDays{display:flex;gap:9px;padding:6px 4px 0}.pgDays span{flex:1;text-align:center;font-size:10.5px;opacity:.75}"
++".pgStats{display:flex;gap:9px}.pgStat{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:15px;padding:10px 4px;text-align:center}.pgStat b{font-size:16px;color:#E9C46A;display:block}.pgStat span{font-size:10.5px;opacity:.8}";
+document.head.appendChild(st)}
+async function fillOpts(items){
+  var needy=items.filter(function(x){return !x.opts||x.ans==null});
+  if(needy.length&&window.__qsByTexts){
+    try{var m=window.__qsByTexts(needy.map(function(x){return x.q}))||[];var map={};m.forEach(function(mm){map[norm(mm.q)]=mm});
+      items=items.map(function(x){if(x.opts&&x.ans!=null)return x;var mm=map[norm(x.q)];if(mm)return{q:x.q,opts:mm.opts,ans:mm.ans,detail:x.detail||"",correctText:x.correctText||"",bank:true};return x});
+    }catch(e){}
+  }
+  return items;
+}
+function qCard(it,i,showAns){
+  var h='<div class="fvQ"><div class="fvQt"><span class="fvN">Q'+(i+1)+'</span>'+esc(it.q)+(it.bank?'<span class="fvBk">📌 Website MCQ</span>':"")+'</div>';
+  if(it.opts&&it.opts.length){it.opts.forEach(function(o,j){h+='<div class="fvO'+(showAns&&j===it.ans?" ok":"")+'">'+"ABCD"[j]+". "+esc(o)+(showAns&&j===it.ans?" ✓":"")+'</div>'})}
+  else if(showAns&&it.correctText){h+='<div class="fvCor">✓ Correct: '+esc(it.correctText)+'</div>'}
+  if(showAns){
+    var det=it.detail||"",ex=null;
+    try{if(window.__enrichGet)ex=window.__enrichGet(it.q)}catch(e){}
+    if(!det&&ex&&ex.d)det=ex.d;
+    if(det)h+='<div class="fvDet"><b>Detail:</b> '+esc(det)+'</div>';
+    if(ex&&ex.e)h+='<div class="fvDet"><b>Example:</b> '+esc(ex.e)+'</div>';
+    if(ex&&ex.u)h+='<div class="fvDet"><b>Urdu:</b> '+esc(ex.u)+'</div>';
+    var svg=null;try{if(window.__sketchGet)svg=window.__sketchGet(it.q)}catch(e){}
+    if(!svg&&ex&&ex.dg)svg=ex.dg;
+    if(svg)h+='<div class="fvDg">'+svg+'</div>';
+  }
+  return h+'</div>';
+}
+window.__fvFolder=function(body,cfg){
+  var mode="new",cache={};
+  var cards=[];(cfg.heads||[]).forEach(function(hd){(hd.cards||[]).forEach(function(c){c._head=hd.head;cards.push(c)})});
+  async function getItems(c){if(cache[c.name])return cache[c.name];var it=[];try{it=await c.load()}catch(e){}it=await fillOpts(it||[]);cache[c.name]=it;return it}
+  function tabsHTML(on){return '<div class="fvTabs"><button type="button" data-tab="topics" class="'+(on==="topics"?"on":"")+'">📚 Topics</button><button type="button" data-tab="all" class="'+(on==="all"?"on":"")+'">📖 All MCQs</button></div>'}
+  function wireTabs(on){body.querySelectorAll("[data-tab]").forEach(function(b){b.addEventListener("click",function(){if(b.getAttribute("data-tab")!==on){if(b.getAttribute("data-tab")==="all")renderAll();else renderTopics()}})})}
+  function renderTopics(){
+    var h=tabsHTML("topics")+'<div class="fvStrip">'
+      +'<button type="button" data-m="new" class="'+(mode==="new"?"on":"")+'">✨ New</button>'
+      +'<button type="button" data-m="classic" class="'+(mode==="classic"?"on":"")+'">📋 Classic</button>'
+      +'<button type="button" data-m="study" class="'+(mode==="study"?"on":"")+'">📖 Study</button>'
+      +'<button type="button" data-m="paper" class="'+(mode==="paper"?"on":"")+'">📄 Paper</button></div>';
+    if(!cards.length)h+='<div class="fvNote">'+esc(cfg.emptyText||"Nothing saved yet.")+'</div>';
+    (cfg.heads||[]).forEach(function(hd){
+      if(!(hd.cards||[]).length)return;
+      h+='<div class="fvHead">📁 '+esc(hd.head)+'</div>';
+      hd.cards.forEach(function(c){var ci=cards.indexOf(c);
+        if(mode==="classic"){h+='<div class="fvRow"><div style="flex:1;min-width:0"><div class="fvNm">'+esc(c.name)+'</div><div class="fvSub">'+esc(c.sub)+'</div></div><button type="button" class="fvB gold" data-act="exam" data-ci="'+ci+'">▶ Start test</button></div>'}
+        else if(mode==="study"){h+='<div class="fvCard"><button type="button" class="fvB big" data-act="study" data-ci="'+ci+'">📖 Study — '+esc(c.name)+'</button></div>'}
+        else if(mode==="paper"){h+='<div class="fvCard"><button type="button" class="fvB big" data-act="paper" data-ci="'+ci+'">📄 Paper — '+esc(c.name)+'</button></div>'}
+        else{h+='<div class="fvCard"><div class="fvNm">'+esc(c.name)+'</div><div class="fvSub">'+esc(c.sub)+'</div><div class="fvBtns"><button type="button" class="fvB gold" data-act="exam" data-ci="'+ci+'">Take the exam</button><button type="button" class="fvB" data-act="rex" data-ci="'+ci+'">⏱ Real Exam Test</button></div></div>'}
+      });
+    });
+    body.innerHTML=h;wireTabs("topics");
+    body.querySelectorAll("[data-m]").forEach(function(b){b.addEventListener("click",function(){mode=b.getAttribute("data-m");renderTopics()})});
+    body.querySelectorAll("[data-act]").forEach(function(b){b.addEventListener("click",function(){act(b.getAttribute("data-act"),cards[+b.getAttribute("data-ci")])})});
+    body.scrollTop=0;
+  }
+  async function act(a,c){
+    if(!c)return;
+    if(a==="study"){if(window.__useGate&&!window.__useGate("studyMode","Study Mode"))return;renderRead(c,false)}
+    else if(a==="paper"){if(window.__useGate&&!window.__useGate("paperMode","Paper Mode"))return;renderRead(c,true)}
+    else{ /* exam / rex */
+      body.innerHTML=tabsHTML("topics")+'<div class="fvNote">⏳ Preparing test…</div>';
+      var items=await getItems(c);
+      var quiz=items.filter(function(x){return x.opts&&x.opts.length&&x.ans!=null}).map(function(x){return{q:x.q,opts:x.opts,ans:x.ans,sub:c.name}});
+      if(!quiz.length){alert("These MCQs are saved for reading only — their options were not saved, so a test cannot start. Open them from Study or the All MCQs tab.");renderTopics();return}
+      if(cfg.onExit)cfg.onExit();
+      var real=a==="rex";
+      window.__quizBox.exam(quiz,(real?"⏱ Real Exam — ":"▶ ")+c.name,real?{mins:Math.max(5,Math.min(90,quiz.length))}:{},function(res){
+        try{if(window.__hxAdd&&res)window.__hxAdd({ts:Date.now(),t:c.name+" (Folder)",a:res.total,n:res.right,p:res.pct,o:res.right,b:0,time:res.secs,subs:[{n:c.name,o:res.right,t:res.total}]})}catch(e){}
+      });
+    }
+  }
+  async function renderRead(c,paper){
+    body.innerHTML=tabsHTML("topics")+'<div class="fvNote">⏳ Loading MCQs…</div>';wireTabs("topics");
+    var items=await getItems(c);
+    var h=tabsHTML("topics")+'<button type="button" class="fvBack" id="fvBack">‹ Topics</button><div class="fvTitle">'+(paper?"📄 ":"📖 ")+esc(c.name)+' · '+items.length+' MCQs</div><div class="'+(paper?"fvPaper":"")+'" id="fvReadW">';
+    if(!items.length)h+='<div class="fvNote">No MCQs found.</div>';
+    items.forEach(function(it,i){h+=qCard(it,i,!paper)});
+    h+='</div>';
+    if(paper&&items.length)h+='<button type="button" class="fvKey" id="fvKey">🔑 Show answer key</button>';
+    body.innerHTML=h;wireTabs("topics");
+    body.querySelector("#fvBack").addEventListener("click",renderTopics);
+    var k=body.querySelector("#fvKey");if(k)k.addEventListener("click",function(){var w=body.querySelector("#fvReadW");if(w)w.classList.add("showKey");k.textContent="✓ Answer key shown";k.disabled=true});
+    body.scrollTop=0;
+  }
+  async function renderAll(){
+    var h=tabsHTML("all")+'<input class="fvSrch" id="fvSrch" type="text" placeholder="🔎 Search MCQs in this folder…"><div id="fvAllW">';
+    if(!cards.length)h+='<div class="fvNote">'+esc(cfg.emptyText||"Nothing saved yet.")+'</div>';
+    (cfg.heads||[]).forEach(function(hd){(hd.cards||[]).forEach(function(c){h+='<div class="fvHead">📁 '+esc(hd.head)+' · '+esc(c.name)+'</div><div class="fvGrp" data-grp="'+esc(c.name)+'"><div class="fvNote">⏳ Loading…</div></div>'})});
+    h+='</div>';body.innerHTML=h;wireTabs("all");
+    var inp=body.querySelector("#fvSrch");
+    if(inp)inp.addEventListener("input",function(){var q=inp.value.trim().toLowerCase();body.querySelectorAll(".fvQ").forEach(function(el){el.style.display=(!q||el.textContent.toLowerCase().indexOf(q)>-1)?"":"none"})});
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i],slot=body.querySelector('[data-grp="'+c.name.replace(/"/g,'\\"')+'"]');
+      if(!slot)continue;
+      var items=await getItems(c);
+      if(!document.body.contains(body))return;
+      slot.innerHTML=items.length?items.map(function(it,j){return qCard(it,j,true)}).join(""):'<div class="fvNote">No MCQs.</div>';
+      if(inp&&inp.value)inp.dispatchEvent(new Event("input"));
+    }
+    body.scrollTop=0;
+  }
+  renderTopics();
+};
+/* ---------- My Progress — VIP Gold Rings (Design 1) ---------- */
+function pgL(k){try{return localStorage.getItem(k)}catch(e){return null}}
+var pgHist=null,pgHistAt=0;
+function pgGetHist(cb){var now=Date.now();if(pgHist&&now-pgHistAt<20000)return cb(pgHist);if(!window.__hxGetHist)return cb([]);window.__hxGetHist().then(function(l){pgHist=Array.isArray(l)?l:[];pgHistAt=Date.now();cb(pgHist)}).catch(function(){cb([])})}
+function pgStats(l){
+  var ans=0,ok=0,subs={};l.forEach(function(r){ans+=+r.a||0;ok+=+r.o||0;if(r.subs&&r.subs.length)r.subs.forEach(function(s){if(s&&s.n)subs[s.n]=1});else if(r.t)subs[r.t]=1});
+  var totalSubs=230,hs=document.getElementById("heroStats");if(hs){var m=hs.textContent.match(/(\d[\d,]*)\s*Subjects/);if(m)totalSubs=+m[1].replace(/,/g,"")||230}
+  var started=Object.keys(subs).length;
+  var st={};try{st=JSON.parse(pgL("eg23daily")||"{}")}catch(e){}
+  var streak=0;if(st.last){var ds=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};var td=new Date(),yd=new Date();yd.setDate(yd.getDate()-1);if(st.last===ds(td)||st.last===ds(yd))streak=st.streak||0}
+  var week=[];for(var i=6;i>=0;i--){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);var t0=d.getTime(),s=0;l.forEach(function(r){if(r.ts>=t0&&r.ts<t0+86400000)s+=+r.a||0});week.push({d:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()],n:s,today:i===0})}
+  return{overall:totalSubs?Math.min(100,Math.round(started/totalSubs*100)):0,acc:ans?Math.round(ok/ans*100):0,streak:streak,week:week,total:ans,started:started,tests:l.length};
+}
+function pgRing(txt,pct,color,label,sub){var c=2*Math.PI*31,off=c*(1-Math.max(0,Math.min(100,pct))/100);return '<div class="pgRing"><svg width="76" height="76"><circle cx="38" cy="38" r="31" stroke="rgba(255,255,255,.16)" stroke-width="8" fill="none"/><circle cx="38" cy="38" r="31" stroke="'+color+'" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 38 38)"/><text x="38" y="43" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">'+txt+'</text></svg><b>'+label+'</b><span>'+sub+'</span></div>'}
+function pgOpen(){
+  var old=document.getElementById("egProg");if(old)old.remove();
+  var ov=document.createElement("div");ov.id="egProg";
+  ov.innerHTML='<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px"><b style="font-size:17px;flex:1">📊 My Progress</b><span style="background:linear-gradient(135deg,#C9A227,#E9C46A);color:#14224D;font-weight:900;font-size:11px;border-radius:99px;padding:4px 11px">👑 VIP</span><button type="button" id="pgX" style="background:rgba(255,255,255,.14);border:0;color:#fff;width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer">✕</button></div><div id="pgBody"><div style="text-align:center;padding:26px;font:600 13px system-ui;opacity:.85">⏳ Loading your progress…</div></div>';
+  document.body.appendChild(ov);document.body.style.overflow="hidden";
+  ov.querySelector("#pgX").addEventListener("click",function(){ov.remove();if(!window.__egModesOpen)document.body.style.overflow=""});
+  pgGetHist(function(l){
+    var s=pgStats(l),b=ov.querySelector("#pgBody");if(!b)return;
+    var max=1;s.week.forEach(function(w){if(w.n>max)max=w.n});
+    var bars=s.week.map(function(w){return '<div class="pgBar'+(w.today?"":" dim")+'" style="height:'+Math.max(5,Math.round(w.n/max*100))+'%"><i>'+(w.n||"")+'</i></div>'}).join("");
+    var days=s.week.map(function(w){return "<span>"+w.d+"</span>"}).join("");
+    b.innerHTML='<div class="pgRings">'
+      +pgRing(s.overall+"%",s.overall,"#E9C46A","Overall","Syllabus covered")
+      +pgRing(s.acc+"%",s.acc,"#2ED3A3","Accuracy","Answers correct")
+      +pgRing(String(s.streak),Math.min(100,s.streak*10),"#6FB7FF","Day Streak","Keep it going")
+      +'</div>'
+      +'<div class="pgCard"><b>📅 This Week — MCQs per day</b><div class="pgBars">'+bars+'</div><div class="pgDays">'+days+'</div></div>'
+      +'<div class="pgStats"><div class="pgStat"><b>'+s.total.toLocaleString()+'</b><span>Total solved</span></div><div class="pgStat"><b>'+s.started+'</b><span>Subjects started</span></div><div class="pgStat"><b>'+s.tests+'</b><span>Tests taken</span></div></div>'
+      +(l.length?"":'<div style="text-align:center;font:600 12.5px system-ui;opacity:.85;margin-top:14px;line-height:1.6">No tests yet — complete your first test and your rings will start filling here.</div>');
+  });
+}
+window.__openProgress=pgOpen;
+function pgBuild(){
+  var row=document.getElementById("egFoldRow");if(!row||document.getElementById("egProgCard"))return;
+  var card=document.createElement("button");card.type="button";card.id="egProgCard";
+  card.innerHTML='<span style="font-size:20px">📊</span><span style="flex:1;min-width:0"><span style="font:800 13.5px system-ui;display:block">My Progress <span style="background:linear-gradient(135deg,#C9A227,#E9C46A);color:#14224D;border-radius:99px;padding:1px 8px;font-size:10px;vertical-align:2px">👑 VIP</span></span><span class="pgLine" style="font:600 11.5px system-ui;opacity:.88;display:block;margin-top:2px">Your rings, accuracy &amp; streak</span></span><span style="font:800 12px system-ui;color:#E9C46A">View ›</span>';
+  row.parentNode.insertBefore(card,row.nextSibling);
+  card.addEventListener("click",pgOpen);
+  pgPaint();
+}
+function pgPaint(){
+  var el=document.querySelector("#egProgCard .pgLine");if(!el)return;
+  pgGetHist(function(l){var s=pgStats(l);var e2=document.querySelector("#egProgCard .pgLine");if(e2)e2.textContent="Overall "+s.overall+"% · Accuracy "+s.acc+"% · 🔥 "+s.streak+" day streak"});
+}
+setInterval(function(){pgBuild();pgPaint()},4000);
+})();
+
+</script>
+<script>
 /* ===== BUILD 66: E23 AI Search (mode switch in the search card) ===== */
 (function(){
 "use strict";
@@ -16937,7 +17165,9 @@ async function openFolder(){
   try{
     var rows=await Promise.race([window.__gsFolderList(),new Promise(function(_,rej){setTimeout(function(){rej(new Error("timeout"))},9000)})]);foldCache=rows;foldField=null;
     if(!rows.length){body.innerHTML='<div class="gsfNote">The folder is empty for now \u2014 MCQs from your first E23 AI Search will be saved here.</div>';return}
-    foldHome(body);
+    if(window.__fvFolder){var byF={},ord=[];(rows||[]).forEach(function(r){var f=r.field||"General Knowledge";if(!byF[f]){byF[f]=[];ord.push(f)}byF[f].push(r)});
+      window.__fvFolder(body,{accent:"#14224D",emptyText:"The folder is empty for now \u2014 MCQs from your first E23 AI Search will be saved here.",onExit:function(){foldEl.hidden=true;document.body.style.overflow=""},heads:ord.map(function(f){return{head:f,cards:byF[f].map(function(r){return{name:r.topic,sub:r.count+" MCQs \u00B7 "+f,count:r.count,load:async function(){var l=await window.__gsFolderGet(r.topic);return (l||[]).map(function(m){return{q:m.question,opts:m.options,ans:(typeof m.correct==="number"?m.correct:null),detail:m.explanation||""}})}}})}})});
+    }else{foldHome(body)}
   }catch(e){body.innerHTML='<div class="gsfNote">The folder could not load \u2014 check your internet and try again.</div>'}
 }
 async function openTopic(topic){
