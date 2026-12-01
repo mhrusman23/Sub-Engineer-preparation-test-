@@ -10867,7 +10867,8 @@ var HIST=[
  {at:D(2026,11,1,1,5),t:"feature",title:"Notifications are here",body:"This bell! From now on, every new MCQ pack, update and feature will appear here with its date and time."},
  {at:D(2026,11,1,1,30),t:"feature",title:"Listen Mode · Challenge · Snap & Solve",body:"Study Mode now speaks — tap 🎧 Listen and hear every question with its answer. Challenge a friend with the same 10 MCQs, and solve any book question from a photo or PDF with Snap & Solve."},
  {at:D(2026,11,1,9,45),t:"feature",title:"Listen in every test · Snap & Challenge in Quick Tools",body:"Every test question now has a 🎧 Listen button — hear the question and its options read aloud. Snap & Solve and Challenge a Friend are also inside ⚡ Quick Tools. The site now has 24,700+ solved MCQs."},
- {at:D(2026,11,1,17,10),t:"feature",title:"Auto upload: study data + sketches in one file",body:"Admins can now upload ONE file \u2014 study data, sketches, or both combined \u2014 and the system detects the content automatically and updates each store."}
+ {at:D(2026,11,1,17,10),t:"feature",title:"Auto upload: study data + sketches in one file",body:"Admins can now upload ONE file \u2014 study data, sketches, or both combined \u2014 and the system detects the content automatically and updates each store."},
+ {at:D(2026,11,1,17,20),t:"feature",title:"Snap & Solve PREMIUM: 100 MCQs per PDF",body:"Snap & Solve now reads the WHOLE PDF (up to 100 MCQs), solves in batches with a premium gold-steps screen, and shows every answer as a neat card with the correct option and a clear detail. Photos get the same premium cards."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -10951,7 +10952,7 @@ window.__snapSolveImg=async function(dataUrl){
   var m=/^data:(image\/[a-z]+);base64,(.+)$/.exec(dataUrl||"");
   if(!m)throw new Error("bad image");
   var tok="";try{tok=await auth.currentUser.getIdToken()}catch(e){}
-  var body={feature:"askai",contents:[{role:"user",parts:[{text:"Look at the question in this image. Write the question, all its options, the correct answer, and a short simple detail explaining why that answer is correct. If the image has several questions, solve each one briefly in the same way."},{inline_data:{mime_type:m[1],data:m[2]}}]}]};
+  var body={feature:"askai",contents:[{role:"user",parts:[{text:"Look at the question(s) in this image. Solve EVERY question visible, in order. Return ONLY a JSON array - no markdown, no introduction, no extra text. Each item must be: {\"q\":\"the question text\",\"correct\":\"the correct option with its letter, like B. option text\",\"detail\":\"two short, simple lines explaining why this answer is correct\"}. Choose every correct option carefully and double-check facts, formulas and dates."},{inline_data:{mime_type:m[1],data:m[2]}}]}]};
   var r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify(body)});
   var tx=await r.text(),out="";
   tx.split("\n").forEach(function(ln){ln=ln.trim();if(ln.indexOf("data:")!==0)return;try{var j=JSON.parse(ln.slice(5));var ps=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];ps.forEach(function(p){if(p.text)out+=p.text})}catch(e){}});
@@ -14618,20 +14619,65 @@ function snapOpen(){
   var old=document.getElementById("egSnap");if(old)old.remove();
   var ov=document.createElement("div");ov.id="egSnap";
   ov.style.cssText="position:fixed;inset:0;z-index:100060;background:rgba(8,12,26,.52);display:flex;align-items:flex-end;justify-content:center;font-family:system-ui,sans-serif";
-  ov.innerHTML='<div style="background:#fff;width:100%;max-width:520px;max-height:86vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))">'
+  ov.innerHTML='<div style="background:#fff;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))">'
    +'<div style="display:flex;align-items:center"><b style="font:800 17px system-ui;color:#14224D;flex:1">📸 Snap & Solve</b><button type="button" id="egSnapX" style="background:#F1F3F7;border:0;border-radius:10px;padding:6px 11px;font:700 13px system-ui;cursor:pointer">✕</button></div>'
-   +'<p style="font:600 12.5px system-ui;color:#5A6B82;margin-top:5px">Take a photo of any question from a book or paper — or send a PDF — and AI will solve it with the answer and a short detail.</p>'
+   +'<p style="font:600 12.5px system-ui;color:#5A6B82;margin-top:5px">Take a photo of any question from a book or paper — or send a PDF (up to 100 MCQs) — and AI will solve each one with the correct answer and a clear detail.</p>'
    +'<div style="display:flex;gap:8px;margin-top:12px"><label style="flex:1;text-align:center;background:#14224D;color:#fff;font:800 14px system-ui;border-radius:12px;padding:12px;cursor:pointer">📷 Photo<input id="egSnapImg" type="file" accept="image/*" hidden></label>'
    +'<label style="flex:1;text-align:center;background:#14224D;color:#fff;font:800 14px system-ui;border-radius:12px;padding:12px;cursor:pointer">📄 PDF<input id="egSnapPdf" type="file" accept=".pdf,application/pdf" hidden></label></div>'
+   +'<div id="egSnapSteps" style="display:none;margin-top:13px;border:1.5px solid #E9C46A;background:#FFFBEF;border-radius:14px;padding:13px"></div>'
    +'<div id="egSnapSt" style="font:700 13px system-ui;color:#8A6D1F;margin-top:12px"></div>'
-   +'<div id="egSnapOut" style="display:none;margin-top:10px;background:#F2FBF5;border:1.5px solid #0B7A43;border-radius:14px;padding:13px;font:600 13.5px system-ui;line-height:1.6;color:#223;white-space:pre-wrap"></div>'
+   +'<div id="egSnapOut" style="display:none;margin-top:10px"></div>'
    +'</div>';
   document.body.appendChild(ov);
   ov.addEventListener("click",function(e){if(e.target===ov)ov.remove()});
   ov.querySelector("#egSnapX").onclick=function(){ov.remove()};
-  var st=ov.querySelector("#egSnapSt"),out=ov.querySelector("#egSnapOut");
-  function show(t){out.style.display="block";out.style.borderColor="#0B7A43";out.style.background="#F2FBF5";out.textContent=t;st.textContent=""}
-  function fail(t){out.style.display="block";out.style.borderColor="#D7263D";out.style.background="#FDECEF";out.textContent=t;st.textContent=""}
+  var st=ov.querySelector("#egSnapSt"),out=ov.querySelector("#egSnapOut"),steps=ov.querySelector("#egSnapSteps");
+  var SNAP_FMT="Solve EVERY question in the text below, in order. Return ONLY a JSON array - no markdown, no introduction, no extra text. Each item must be: {\"q\":\"the question text\",\"correct\":\"the correct option with its letter, like B. option text\",\"detail\":\"two short, simple lines explaining why this answer is correct\"}. Choose every correct option carefully and double-check facts, formulas, dates and units.\n\nTEXT:\n";
+  function fail(t){steps.style.display="none";out.style.display="block";out.innerHTML='<div style="background:#FDECEF;border:1.5px solid #D7263D;border-radius:13px;padding:12px;font:600 13px system-ui;line-height:1.55;color:#7a1220">'+esc2(t)+"</div>";st.textContent=""}
+  function stepsShow(labels){
+    out.style.display="none";st.textContent="";steps.style.display="block";
+    steps.innerHTML='<div style="height:9px;background:#E8ECF3;border-radius:6px;overflow:hidden"><i id="egSnapBar" style="display:block;height:100%;width:0%;background:linear-gradient(90deg,#B8860B,#E9C46A);border-radius:6px;transition:width .4s"></i></div>'
+     +labels.map(function(l,k){return '<div id="egSnapStep'+k+'" style="font:700 13px system-ui;color:#A5B0BF;margin-top:8px">○ '+l+"</div>"}).join("");
+  }
+  function stepSet(k,mode,txt){
+    var elx=steps.querySelector("#egSnapStep"+k);if(!elx)return;
+    if(mode==="done"){elx.style.color="#0B7A43";elx.textContent="✓ "+txt}
+    else if(mode==="now"){elx.style.color="#8A6D1F";elx.textContent="✨ "+txt}
+  }
+  function barSet(p){var b=steps.querySelector("#egSnapBar");if(b)b.style.width=Math.max(0,Math.min(100,p))+"%"}
+  function parseSnap(t){
+    try{
+      var a=String(t||""),i=a.indexOf("["),j=a.lastIndexOf("]");
+      if(i<0||j<=i)return null;
+      var arr=JSON.parse(a.slice(i,j+1));
+      if(!Array.isArray(arr))return null;
+      var o=[];
+      arr.forEach(function(x){if(x&&x.q)o.push({q:String(x.q||"").trim(),correct:String(x.correct||x.answer||"").trim(),detail:String(x.detail||"").trim()})});
+      return o.length?o:null;
+    }catch(e){return null}
+  }
+  function renderCards(items,note){
+    steps.style.display="none";st.textContent="";
+    var h='<div style="font:800 14px system-ui;color:#0B7A43">✅ '+items.length+" MCQ"+(items.length>1?"s":"")+" solved</div>";
+    if(note)h+='<div style="font:600 12px system-ui;color:#8A6D1F;margin-top:4px">'+esc2(note)+"</div>";
+    items.forEach(function(it,k){
+      h+='<div style="border:1.5px solid #0B7A43;background:#F2FBF5;border-radius:13px;padding:11px 12px;margin-top:9px">'
+        +'<div style="font:800 13.5px system-ui;color:#14224D;line-height:1.45"><span style="display:inline-block;background:#14224D;color:#fff;border-radius:7px;padding:1px 8px;margin-right:7px;font-size:11.5px">Q'+(k+1)+"</span>"+esc2(it.q)+"</div>"
+        +(it.correct?'<div style="font:800 12.5px system-ui;color:#0B7A43;margin-top:6px">✓ Correct: '+esc2(it.correct)+"</div>":"")
+        +(it.detail?'<div style="font:600 12.5px system-ui;color:#33475E;line-height:1.55;margin-top:3px">Detail: '+esc2(it.detail)+"</div>":"")
+        +"</div>";
+    });
+    out.innerHTML=h;out.style.display="block";
+  }
+  function snapChunks(tx){
+    var o=[],i=0;
+    while(i<tx.length){
+      var end=Math.min(tx.length,i+5200);
+      if(end<tx.length){var cut=tx.lastIndexOf("\n",end);if(cut>i+2000)end=cut}
+      o.push(tx.slice(i,end));i=end;
+    }
+    return o;
+  }
   ov.querySelector("#egSnapImg").addEventListener("change",function(){
     var f=this.files&&this.files[0];this.value="";if(!f)return;
     if(window.__useGate&&!window.__useGate("snapSolve","Snap & Solve")){ov.remove();return}
@@ -14643,8 +14689,17 @@ function snapOpen(){
         var cv=document.createElement("canvas");cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
         cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
         var du=cv.toDataURL("image/jpeg",0.82);
-        st.textContent="✨ AI is solving…";
-        window.__snapSolveImg(du).then(show).catch(function(){fail("Could not solve this photo. Please try a clearer, straight photo of the question.")});
+        stepsShow(["Photo ready","AI is solving…","Preparing cards…"]);
+        stepSet(0,"done","Photo ready");barSet(25);stepSet(1,"now","AI is solving…");
+        window.__snapSolveImg(du).then(function(resp){
+          var arr=parseSnap(resp);
+          stepSet(1,"done","Solved");stepSet(2,"done","Cards ready");barSet(100);
+          if(arr){renderCards(arr,"");return}
+          steps.style.display="none";
+          var clean=String(resp||"").replace(/\*\*/g,"").replace(/^\s*\*\s*/gm,"• ");
+          out.innerHTML='<div style="border:1.5px solid #0B7A43;background:#F2FBF5;border-radius:13px;padding:12px;font:600 13px system-ui;line-height:1.6;color:#223;white-space:pre-wrap">'+esc2(clean)+"</div>";
+          out.style.display="block";
+        }).catch(function(){fail("Could not solve this photo. Please try a clearer, straight photo of the question.")});
       }catch(e){st.textContent="Could not read this image."}
     };
     img.onerror=function(){st.textContent="Could not read this image."};
@@ -14653,12 +14708,31 @@ function snapOpen(){
   ov.querySelector("#egSnapPdf").addEventListener("change",function(){
     var f=this.files&&this.files[0];this.value="";if(!f)return;
     if(window.__useGate&&!window.__useGate("snapSolve","Snap & Solve")){ov.remove();return}
-    st.textContent="Reading PDF…";
-    snapPdfText(f).then(function(tx){
-      if(!tx||tx.length<20){st.textContent="No readable text found in this PDF.";return}
-      st.textContent="✨ AI is solving…";
-      return window.__snapSolveText("Here are questions from a student's PDF. Solve them one by one: for each, write the question, the correct option, and one short line of detail. Keep it simple and clear.\n\n"+tx.slice(0,6000)).then(show);
-    }).catch(function(){st.textContent="Could not read this PDF. Please try another file."});
+    stepsShow(["Reading PDF…","Preparing questions…","Solving…","Preparing cards…"]);
+    stepSet(0,"now","Reading PDF…");
+    snapPdfText(f).then(async function(r){
+      var tx=(r&&r.text)||"";
+      if(!tx||tx.length<20){steps.style.display="none";st.textContent="No readable text found in this PDF.";return}
+      stepSet(0,"done","PDF read — "+((r&&r.pages)||1)+" pages");barSet(12);
+      tx=tx.slice(0,60000);
+      var chunks=snapChunks(tx);
+      stepSet(1,"done","Questions ready — "+chunks.length+" batch"+(chunks.length>1?"es":""));barSet(20);
+      var all=[],capped=false;
+      for(var k=0;k<chunks.length;k++){
+        stepSet(2,"now","Solving batch "+(k+1)+" of "+chunks.length+"…");
+        try{
+          var resp=await window.__snapSolveText(SNAP_FMT+chunks[k]);
+          var arr=parseSnap(resp);
+          if(arr)all=all.concat(arr);
+        }catch(e){}
+        if(all.length>=100){all=all.slice(0,100);capped=true;break}
+        barSet(20+Math.round(70*(k+1)/chunks.length));
+      }
+      if(!all.length){fail("Could not solve questions from this PDF. Please try a clearer, text-based PDF.");return}
+      stepSet(2,"done","Solved "+all.length+" MCQs");barSet(94);
+      stepSet(3,"done","Cards ready");barSet(100);
+      renderCards(all,capped?"Only the first 100 MCQs were solved (one-file limit). For the rest, please upload the remaining pages as a separate PDF.":"");
+    }).catch(function(){steps.style.display="none";st.textContent="Could not read this PDF. Please try another file."});
   });
 }
 var _pdfjs=null;
@@ -14666,9 +14740,9 @@ function snapPdfText(f){
   function go(){
     return f.arrayBuffer().then(function(buf){
       return _pdfjs.getDocument({data:buf}).promise.then(function(pdf){
-        var n=Math.min(pdf.numPages,8),jobs=[];
+        var n=Math.min(pdf.numPages,80),jobs=[];
         for(var i=1;i<=n;i++)(function(pn){jobs.push(pdf.getPage(pn).then(function(pg){return pg.getTextContent()}).then(function(tc){return tc.items.map(function(it){return it.str}).join(" ")}))})(i);
-        return Promise.all(jobs).then(function(pgs){return pgs.join("\n")});
+        return Promise.all(jobs).then(function(pgs){return {text:pgs.join("\n"),pages:n}});
       });
     });
   }
@@ -16288,7 +16362,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=103;window.__EG_BUILD=BUILD;
+  var BUILD=104;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
