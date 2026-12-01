@@ -1,6 +1,6 @@
 {
-  "web": 111,
+  "web": 112,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "Folder zero fix: owners/managers see all searched topics, students see their own; Update & Fix no longer deletes Solved Records, streak or mistakes"
+  "note": "Upload progress now shows the real file size and stays on the Admin page (uploads still run in the background)"
 }

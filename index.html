@@ -7478,12 +7478,14 @@ window.__upSt=null;
 window.__upMB=b=>(b/1048576).toFixed(1)+" MB";
 window.__upT=s=>{if(!isFinite(s)||s<0)return"—";s=Math.round(s);if(s<60)return"~"+s+" s";const m=Math.floor(s/60),r=s%60;return"~"+m+" min"+(r?" "+r+" s":"")};
 window.__upEl=()=>{let p=document.getElementById("egUpPill");if(!p){p=document.createElement("div");p.id="egUpPill";p.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:100070;width:min(430px,92vw);background:#14224D;color:#fff;border:1.5px solid #C9A227;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;line-height:1.45";p.addEventListener("click",()=>{if(p.dataset.done)p.remove()});document.body.appendChild(p)}return p};
-window.__upRender=()=>{const st=window.__upSt;if(!st)return;const p=window.__upEl();delete p.dataset.done;const el=(Date.now()-st.t0)/1000,sp=el>1?st.done/el:0,pct=st.total?Math.min(100,Math.round(st.done/st.total*100)):0,rem=sp>0?(st.total-st.done)/sp:Infinity;
+window.__upRender=()=>{const st=window.__upSt;if(!st)return;const p=window.__upHost();delete p.dataset.done;const el=(Date.now()-st.t0)/1000,sp=el>1?st.done/el:0,pct=st.total?Math.min(100,Math.round(st.done/st.total*100)):0,rem=sp>0?(st.total-st.done)/sp:Infinity;
   p.innerHTML="⬆ <b>Uploading in the background</b><div style=\"opacity:.85;word-break:break-all\">"+st.name+"</div><div style=\"font-size:26px;font-weight:800;color:#E9C46A;margin:4px 0 0\">"+pct+"%</div><div style=\"height:8px;background:rgba(255,255,255,.22);border-radius:99px;margin:6px 0 8px;overflow:hidden\"><div style=\"height:100%;width:"+pct+"%;background:linear-gradient(90deg,#C9A227,#E9C46A);border-radius:99px;transition:width .3s\"></div></div><div style=\"display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap\"><span>⚡ <b style=\"color:#E9C46A\">"+(sp>=1048576?(sp/1048576).toFixed(2)+" MB/s":Math.max(0,Math.round(sp/1024))+" KB/s")+"</b></span><span>📦 <b style=\"color:#E9C46A\">"+window.__upMB(st.done)+" / "+window.__upMB(st.total)+"</b></span><span>⏳ <b style=\"color:#E9C46A\">"+window.__upT(rem)+"</b> left</span></div><div style=\"display:flex;justify-content:space-between;gap:6px;margin-top:3px;opacity:.9\"><span>"+st.label+"</span><span>"+window.__upMB(Math.max(0,st.total-st.done))+" remaining</span></div>"};
 window.__upStart=(name,total,label)=>{window.__upSt={name:String(name||"file").replace(/[<>&"]/g,""),total:Math.max(1,total||1),done:0,t0:Date.now(),label:label||""};window.__auBusy=true;try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{window.__upWL=w}).catch(()=>{})}catch(_){}window.__upRender()};
 window.__upAdd=(bytes,label)=>{const st=window.__upSt;if(!st)return;st.done+=bytes||0;if(label)st.label=label;window.__upRender()};
+window.__upFrac=(frac,label)=>{const st=window.__upSt;if(!st)return;st.done=Math.max(st.done,Math.round(st.total*Math.min(1,Math.max(0,frac||0))));if(label)st.label=label;window.__upRender()};
+window.__upHost=()=>{if(window.__upFileMode){const h=document.getElementById("auProg");if(h){const p=document.getElementById("egUpPill");if(p)p.style.display="none";h.style.display="block";return h}}const p=window.__upEl();p.style.display="";return p};
 window.__upEnd=(ok,text)=>{window.__upSt=null;window.__auBusy=false;try{if(window.__upWL){window.__upWL.release();window.__upWL=null}}catch(_){}
-  const p=window.__upEl();p.dataset.done="1";p.innerHTML=(ok?"✓ <b>Upload complete</b> — ":"✕ <b>Upload failed</b> — ")+String(text||"").replace(/[<>&"]/g,"")+"<br><span style=\"opacity:.85\">Tap to close.</span>";if(ok)setTimeout(()=>{try{p.remove()}catch(_){}},15000)};
+  const p=window.__upHost();window.__upFileMode=false;p.dataset.done="1";p.innerHTML=(ok?"✓ <b>Upload complete</b> — ":"✕ <b>Upload failed</b> — ")+String(text||"").replace(/[<>&"]/g,"")+(p.id==="egUpPill"?"<br><span style=\"opacity:.85\">Tap to close.</span>":"");if(ok)setTimeout(()=>{try{if(p.id==="egUpPill")p.remove();else{p.innerHTML="";p.style.display="none"}}catch(_){}},15000)};
 
 async function publishBank(bank){
   const bad=validBank(bank);if(bad)throw new Error(bad);
@@ -9330,13 +9332,14 @@ function buildBank(host){
   const uplAu=el("label","btn","\u2B06 Upload file (JSON) \u2014 auto detect");uplAu.appendChild(pickAu);
   uplAu.style.cssText="display:block;text-align:center;cursor:pointer;margin-top:8px";
   const auSt=el("div","label st");
+  const auProg=el("div");auProg.id="auProg";auProg.style.cssText="display:none;background:#14224D;color:#fff;border:1.5px solid #C9A227;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.45;margin-top:10px";
   const auLive=()=>{try{getDoc(doc(db,"sitedata","enrichmeta")).then(d=>{if(d.exists()){const md=d.data();auSt.textContent="Study data live: "+(md.count||0)+" MCQs \u00B7 uploaded "+new Date(+md.version||Date.now()).toLocaleString()}}).catch(()=>{})}catch(_){}
     try{getDoc(doc(db,"sitedata","sketchmeta")).then(d=>{if(d.exists()){const md=d.data();auSt.textContent+=(auSt.textContent?"  \u00B7  ":"")+"Sketches live: "+(md.count||0)+" MCQs \u00B7 uploaded "+new Date(+md.version||Date.now()).toLocaleString()}}).catch(()=>{})}catch(_){}};
   auLive();
   /* BUILD 107 · BACKGROUND UPLOAD: progress pill + wake lock + completion/failure notification */
   const auBg=el("input");auBg.type="checkbox";auBg.checked=true;auBg.style.cssText="width:18px;height:18px;flex:none";
   const auBgWrap=el("label","label");auBgWrap.style.cssText="display:flex;align-items:center;gap:8px;margin-top:9px;cursor:pointer";
-  auBgWrap.append(auBg,document.createTextNode("⬆ Background upload — uploading keeps running with a progress pill even if you close this panel, and you get a notification when it completes."));
+  auBgWrap.append(auBg,document.createTextNode("⬆ Background upload — uploading keeps running even if you close this panel; the progress shows here in this section, and you get a notification when it completes."));
   if(!window.__auUnloadHook){window.__auUnloadHook=1;window.addEventListener("beforeunload",e=>{if(window.__auBusy){e.preventDefault();e.returnValue=""}})}
   pickAu.onchange=e=>{
     const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
@@ -9361,18 +9364,18 @@ function buildBank(host){
         const sJson=sKeys.length?JSON.stringify(sMap):"",kJson=kKeys.length?JSON.stringify(kMap):"";
         const sParts=sJson?Math.ceil(sJson.length/CH):0,kParts=kJson?Math.ceil(kJson.length/CH):0;
         const total=(sParts?sParts+1:0)+(kParts?kParts+1:0);let step=0;
-        window.__auBusy=true;if(bgOn)window.__upStart(fName,Math.max(1,sJson.length+kJson.length),"Preparing…")
+        window.__auBusy=true;if(bgOn){window.__upFileMode=true;window.__upStart(fName,Math.max(1,f.size||1),"Preparing…")}
         const prog=msg=>{auSt.textContent=msg;if(bgOn)window.__upAdd(0,msg)};
         try{
           if(sKeys.length){
-            for(let i=0;i<sParts;i++){const sl=sJson.slice(i*CH,(i+1)*CH);prog("Uploading study data part "+(i+1)+" of "+sParts+"…");await setDoc(doc(db,"sitedata","enrichP"+i),{data:sl});step++;if(bgOn)window.__upAdd(sl.length,"Part "+(i+1)+" of "+sParts+" · Study data")}
-            await setDoc(doc(db,"sitedata","enrichmeta"),{parts:sParts,count:sKeys.length,version:Date.now()});step++;
+            for(let i=0;i<sParts;i++){const sl=sJson.slice(i*CH,(i+1)*CH);prog("Uploading study data part "+(i+1)+" of "+sParts+"…");await setDoc(doc(db,"sitedata","enrichP"+i),{data:sl});step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+sParts+" · Study data")}
+            await setDoc(doc(db,"sitedata","enrichmeta"),{parts:sParts,count:sKeys.length,version:Date.now()});step++;if(bgOn)window.__upFrac(step/total,"Study data saved · finishing…");
             try{window.__ENRICH=sMap}catch(_){}
             try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Study data upload complete",body:sKeys.length+" MCQs of study data are now live.",admin:true})}catch(_){}
             done.push("📚 "+sKeys.length+" study MCQs")}
           if(kKeys.length){
-            for(let i=0;i<kParts;i++){const sl=kJson.slice(i*CH,(i+1)*CH);prog("Uploading sketches part "+(i+1)+" of "+kParts+"…");await setDoc(doc(db,"sitedata","sketchP"+i),{data:sl});step++;if(bgOn)window.__upAdd(sl.length,"Part "+(i+1)+" of "+kParts+" · Sketches")}
-            await setDoc(doc(db,"sitedata","sketchmeta"),{parts:kParts,count:kKeys.length,version:Date.now()});step++;
+            for(let i=0;i<kParts;i++){const sl=kJson.slice(i*CH,(i+1)*CH);prog("Uploading sketches part "+(i+1)+" of "+kParts+"…");await setDoc(doc(db,"sitedata","sketchP"+i),{data:sl});step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+kParts+" · Sketches")}
+            await setDoc(doc(db,"sitedata","sketchmeta"),{parts:kParts,count:kKeys.length,version:Date.now()});step++;if(bgOn)window.__upFrac(step/total,"Sketches saved · finishing…");
             try{window.__SKETCH=kMap}catch(_){}
             try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Sketches upload complete",body:kKeys.length+" sketches are now live.",admin:true})}catch(_){}
             done.push("📐 "+kKeys.length+" sketches")}
@@ -9386,7 +9389,8 @@ function buildBank(host){
   };
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
-  host.append(info,impLine,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,auH,auHelp,uplAu,auBgWrap,auSt);
+  host.append(info,impLine,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,auH,auHelp,uplAu,auBgWrap,auSt,auProg);
+  if(window.__upSt&&window.__upRender)try{window.__upRender()}catch(_){}
   let pending=null,pendingReplace=false;
   function preview(b,msg){pending=b;pendingReplace=false;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent=msg+" Now tap Publish."}
   /* BUILD 93 · BANK SECURITY: a replace-all publish first needs Gmail verification + the Bank PIN.
@@ -10956,7 +10960,8 @@ var HIST=[
  {at:D(2026,11,1,19,40),t:"feature",title:"My Progress + folder tabs",body:"My Progress (VIP gold rings) is on the dashboard, and the Searched + Solved folders now open with Topics and All MCQs tabs \u2014 take tests, study or open a paper from any saved topic."},
  {at:D(2026,11,1,19,45),t:"info",title:"Snap & Solve plan display updated",body:"The plan line in Snap & Solve now shows Free, Premium and Premium Pro limits only."},
  {at:D(2026,11,1,19,55),t:"feature",title:"Folders: classic tests, Premium + personal",body:"Searched and Solved folder tests now open in the classic test screen, just like Civil subjects. Both folders are Premium to open, and inside you see only your own searched and solved MCQs."},
- {at:D(2026,11,1,20,5),t:"feature",title:"Folder counts fixed",body:"Dashboard folders no longer show zero: owners and managers see all searched topics, students see their own. Update & Fix Website no longer deletes Solved Records, streaks or the Mistake Book."}
+ {at:D(2026,11,1,20,5),t:"feature",title:"Folder counts fixed",body:"Dashboard folders no longer show zero: owners and managers see all searched topics, students see their own. Update & Fix Website no longer deletes Solved Records, streaks or the Mistake Book."},
+ {at:D(2026,11,1,20,10),t:"feature",title:"Upload progress: real file size, on the Admin page",body:"The AUTO upload progress now shows the real file size and lives inside the Admin Bank section instead of floating over the app. Uploads still run in the background and notify on completion."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16625,7 +16630,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=111;window.__EG_BUILD=BUILD;
+  var BUILD=112;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
