@@ -10912,7 +10912,8 @@ var HIST=[
  {at:D(2026,11,1,17,20),t:"feature",title:"Snap & Solve PREMIUM: 100 MCQs per PDF",body:"Snap & Solve now reads the WHOLE PDF (up to 100 MCQs), solves in batches with a premium gold-steps screen, and shows every answer as a neat card with the correct option and a clear detail. Photos get the same premium cards."},
  {at:D(2026,11,1,17,40),t:"feature",title:"Snap & Solve: plan limits, website matching, Solved Records",body:"Per-file limits are now Free 10, Premium 100, Premium Pro 200 MCQs (Admin unlimited). Every solved question is first matched with the website MCQs - matched answers come from the website bank itself - and all solved MCQs are saved in Solved Records folders inside Snap & Solve."},
  {at:D(2026,11,1,18,5),t:"feature",title:"Searched + Solved folders on the dashboard",body:"Two folders are now on the dashboard, right under E23 AI Search: Searched MCQs (your saved search topics) and Solved MCQs (everything Snap & Solve solved, saved in subject folders). Both show live counts that update automatically."},{at:D(2026,11,1,19,20),t:"feature",title:"Background upload in Admin",body:"Uploads now run in the background with a live progress pill: percentage, net speed, uploaded size and remaining time. This works for study data, sketches and every bank publish (JSON, CSV, HTML imports), and an admin notification arrives when an upload completes."},
- {at:D(2026,11,1,19,40),t:"feature",title:"My Progress + folder tabs",body:"My Progress (VIP gold rings) is on the dashboard, and the Searched + Solved folders now open with Topics and All MCQs tabs \u2014 take tests, study or open a paper from any saved topic."}
+ {at:D(2026,11,1,19,40),t:"feature",title:"My Progress + folder tabs",body:"My Progress (VIP gold rings) is on the dashboard, and the Searched + Solved folders now open with Topics and All MCQs tabs \u2014 take tests, study or open a paper from any saved topic."},
+ {at:D(2026,11,1,19,45),t:"info",title:"Snap & Solve plan display updated",body:"The plan line in Snap & Solve now shows Free, Premium and Premium Pro limits only."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -14781,7 +14782,7 @@ function snapOpen(){
   ov.innerHTML='<div style="background:#fff;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))">'
    +'<div style="display:flex;align-items:center"><b style="font:800 17px system-ui;color:#14224D;flex:1">📸 Snap & Solve</b><button type="button" id="egSnapX" style="background:#F1F3F7;border:0;border-radius:10px;padding:6px 11px;font:700 13px system-ui;cursor:pointer">✕</button></div>'
    +'<p style="font:600 12.5px system-ui;color:#5A6B82;margin-top:5px">Take a photo of any question from a book or paper — or send a PDF — and each question is first matched with the website MCQs; matched answers come from the website bank, the rest are solved by AI with a clear detail.</p>'
-   +'<div style="margin-top:9px"><span style="display:inline-block;background:linear-gradient(135deg,#E9C46A,#C9A227);color:#231a02;border-radius:999px;padding:4px 12px;font:800 12px system-ui">👑 Your plan: '+esc2(TIER.name)+" · up to "+(TIER.cap===Infinity?"Unlimited":TIER.cap)+' MCQs per file</span> <span style="font:600 11.5px system-ui;color:#8A97A8">Free 10 · Premium 100 · Premium Pro 200 · Admin Unlimited</span></div>'
+   +'<div style="margin-top:9px"><span style="display:inline-block;background:linear-gradient(135deg,#E9C46A,#C9A227);color:#231a02;border-radius:999px;padding:4px 12px;font:800 12px system-ui">👑 Your plan: '+esc2(TIER.name)+(TIER.cap===Infinity?"":" · up to "+TIER.cap+" MCQs per file")+'</span> <span style="font:600 11.5px system-ui;color:#8A97A8">Free 10 · Premium 100 · Premium Pro 200</span></div>'
    +'<div style="display:flex;gap:8px;margin-top:12px"><label style="flex:1;text-align:center;background:#14224D;color:#fff;font:800 14px system-ui;border-radius:12px;padding:12px;cursor:pointer">📷 Photo<input id="egSnapImg" type="file" accept="image/*" hidden></label>'
    +'<label style="flex:1;text-align:center;background:#14224D;color:#fff;font:800 14px system-ui;border-radius:12px;padding:12px;cursor:pointer">📄 PDF<input id="egSnapPdf" type="file" accept=".pdf,application/pdf" hidden></label></div>'
    +'<button type="button" id="egSnapRecBtn" style="width:100%;margin-top:9px;background:#F7F9FC;border:1.5px solid #D8DEE9;color:#14224D;font:800 13.5px system-ui;border-radius:12px;padding:11px;cursor:pointer">📁 Solved Records — saved MCQs</button>'
@@ -14922,7 +14923,7 @@ function snapOpen(){
             var mc=0;arr.forEach(function(it){if(it.bank)mc++});
             stepSet(2,"done","Matched "+mc+" with website MCQs");barSet(85);
             var note="";
-            if(arr.length>TIER.cap){arr=arr.slice(0,TIER.cap);note="Only the first "+TIER.cap+" MCQs are shown — your "+TIER.name+" plan limit for one file (Free 10 · Premium 100 · Premium Pro 200 · Admin Unlimited)."}
+            if(arr.length>TIER.cap){arr=arr.slice(0,TIER.cap);note="Only the first "+TIER.cap+" MCQs are shown — your "+TIER.name+" plan limit for one file (Free 10 · Premium 100 · Premium Pro 200)."}
             stepSet(3,"done","Cards ready");barSet(100);
             renderCards(arr,note);saveRec("Photo",arr);return;
           }
@@ -14966,7 +14967,7 @@ function snapOpen(){
       var mc=0;all.forEach(function(it){if(it.bank)mc++});
       stepSet(3,"done","Matched "+mc+" with website MCQs");barSet(94);
       stepSet(4,"done","Cards ready");barSet(100);
-      renderCards(all,capped?"Only the first "+TIER.cap+" MCQs were solved — your "+TIER.name+" plan limit for one file (Free 10 · Premium 100 · Premium Pro 200 · Admin Unlimited). For the rest, please upload the remaining pages as a separate PDF.":"");
+      renderCards(all,capped?"Only the first "+TIER.cap+" MCQs were solved — your "+TIER.name+" plan limit for one file (Free 10 · Premium 100 · Premium Pro 200). For the rest, please upload the remaining pages as a separate PDF.":"");
       saveRec(f.name||"PDF",all);
     }).catch(function(){steps.style.display="none";st.textContent="Could not read this PDF. Please try another file."});
   });
@@ -16580,7 +16581,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=108;window.__EG_BUILD=BUILD;
+  var BUILD=109;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
