@@ -1,6 +1,6 @@
 {
- "web": 102,
+ "web": 103,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "Listen button in every test, Snap & Solve and Challenge a Friend in Quick Tools, 24,700+ MCQs"
+ "note": "Auto upload in Admin: one file for study data + sketches (auto-detected)"
 }

@@ -9257,72 +9257,54 @@ function buildBank(host){
   const uplFx=el("label","btn","\u{1F527} Fix answers from JSON (only answers change)");uplFx.appendChild(pickFx);
   uplFx.style.cssText="display:block;text-align:center;cursor:pointer;margin-top:8px";
   const fxSt=el("div","label st");
-  const enH=el("div","label","\u{1F4DA} Study data \u2014 Urdu \u00B7 Detail \u00B7 Example (file upload)");
-  enH.style.marginTop="14px";
-  const enHelp=el("div","label","Upload the enrichment JSON file (combined or one subject). Students then see the saved Detail, Example and Urdu instantly in Study Mode \u2014 no AI wait. Uploading a new file replaces the old study data.");
-  const pickEn=el("input");pickEn.type="file";pickEn.accept=".json,application/json";pickEn.hidden=true;
-  const uplEn=el("label","btn","\u2B06 Upload study data file (JSON)");uplEn.appendChild(pickEn);
-  uplEn.style.cssText="display:block;text-align:center;cursor:pointer;margin-top:8px";
-  const enSt=el("div","label st");
-  try{getDoc(doc(db,"sitedata","enrichmeta")).then(d=>{if(d.exists()){const md=d.data();enSt.textContent="Study data live: "+(md.count||0)+" MCQs \u00B7 uploaded "+new Date(+md.version||Date.now()).toLocaleString()}}).catch(()=>{})}catch(_){}
-  pickEn.onchange=e=>{
+  /* BUILD 103 · AUTO UPLOAD: one file — study data, sketches, or BOTH combined; content auto-detected */
+  const auH=el("div","label","\u{1F4DA}\u{1F4D0} Study data + Sketches \u2014 AUTO upload (1 file)");
+  auH.style.marginTop="14px";
+  const auHelp=el("div","label","Upload ONE JSON file \u2014 study data (Detail \u00B7 Example \u00B7 Urdu \u00B7 Urdu Example), sketches, or BOTH combined in one file. The system detects the content automatically and updates each store. Only the kind found in the file is replaced; the other stays untouched.");
+  const pickAu=el("input");pickAu.type="file";pickAu.accept=".json,application/json";pickAu.hidden=true;
+  const uplAu=el("label","btn","\u2B06 Upload file (JSON) \u2014 auto detect");uplAu.appendChild(pickAu);
+  uplAu.style.cssText="display:block;text-align:center;cursor:pointer;margin-top:8px";
+  const auSt=el("div","label st");
+  const auLive=()=>{try{getDoc(doc(db,"sitedata","enrichmeta")).then(d=>{if(d.exists()){const md=d.data();auSt.textContent="Study data live: "+(md.count||0)+" MCQs \u00B7 uploaded "+new Date(+md.version||Date.now()).toLocaleString()}}).catch(()=>{})}catch(_){}
+    try{getDoc(doc(db,"sitedata","sketchmeta")).then(d=>{if(d.exists()){const md=d.data();auSt.textContent+=(auSt.textContent?"  \u00B7  ":"")+"Sketches live: "+(md.count||0)+" MCQs \u00B7 uploaded "+new Date(+md.version||Date.now()).toLocaleString()}}).catch(()=>{})}catch(_){}};
+  auLive();
+  pickAu.onchange=e=>{
     const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
     readText(f,async t=>{
       try{
-        enSt.textContent="Reading file\u2026";
+        auSt.textContent="Reading file\u2026";
         const data=JSON.parse(t);
         const norm=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
-        const map={};let total=0;
-        const eat=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const d=String(q.detail||"").trim(),ex=String(q.example||"").trim(),u=String(q.urdu||"").trim(),ue=String(q.urdu_example||"").trim(),dg=String(q.diagram_svg||"").trim();if(!d&&!ex&&!u&&!ue&&!dg)return;const o={d,e:ex,u};if(ue)o.ue=ue;if(dg)o.dg=dg;const kk=norm(tx),pv=map[kk];if(pv){if(!pv.d&&o.d)pv.d=o.d;if(!pv.e&&o.e)pv.e=o.e;if(!pv.u&&o.u)pv.u=o.u;if(!pv.ue&&o.ue)pv.ue=o.ue;if(!pv.dg&&o.dg)pv.dg=o.dg}else map[kk]=o;total++};
-        if(data&&Array.isArray(data.subjects))data.subjects.forEach(s=>(s.mcqs||[]).forEach(eat));
-        else if(data&&Array.isArray(data.mcqs))data.mcqs.forEach(eat);
-        else if(Array.isArray(data))data.forEach(eat);
-        const keys=Object.keys(map);
-        if(!keys.length){enSt.textContent="No usable entries found in this file (need text + detail/example/urdu).";return}
-        const json=JSON.stringify(map),CH=700000,parts=Math.ceil(json.length/CH);
-        for(let i=0;i<parts;i++){enSt.textContent="Uploading part "+(i+1)+" of "+parts+"\u2026";await setDoc(doc(db,"sitedata","enrichP"+i),{data:json.slice(i*CH,(i+1)*CH)})}
-        await setDoc(doc(db,"sitedata","enrichmeta"),{parts,count:keys.length,version:Date.now()});
-        try{window.__ENRICH=map}catch(_){}
-        try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Study data upload complete",body:keys.length+" MCQs of study data are now live.",admin:true})}catch(_){}
-        enSt.textContent="\u2713 Study data uploaded: "+keys.length+" MCQs live for everyone ("+parts+" part"+(parts>1?"s":"")+").";
-      }catch(x){enSt.textContent="Could not upload: "+x.message}
-    });
-  };
-  const skH=el("div","label","📐 Sketches — diagram file upload (separate)");
-  skH.style.marginTop="14px";
-  const skHelp=el("div","label","Upload the sketches JSON file (question text + SVG sketch). Students see the sketch in Study Mode under the answer. Uploading a new file replaces the old sketches. This is separate from the study data above.");
-  const pickSk=el("input");pickSk.type="file";pickSk.accept=".json,application/json";pickSk.hidden=true;
-  const uplSk=el("label","btn","⬆ Upload sketches file (JSON)");uplSk.appendChild(pickSk);
-  uplSk.style.cssText="display:block;text-align:center;cursor:pointer;margin-top:8px";
-  const skSt=el("div","label st");
-  try{getDoc(doc(db,"sitedata","sketchmeta")).then(d=>{if(d.exists()){const md=d.data();skSt.textContent="Sketches live: "+(md.count||0)+" MCQs · uploaded "+new Date(+md.version||Date.now()).toLocaleString()}}).catch(()=>{})}catch(_){}
-  pickSk.onchange=e=>{
-    const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
-    readText(f,async t=>{
-      try{
-        skSt.textContent="Reading file…";
-        const data=JSON.parse(t);
-        const norm=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
-        const map={};
-        const eat=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();const svg=String(q.svg||q.diagram_svg||"").trim();if(!tx||!svg||svg.indexOf("<svg")!==0)return;map[norm(tx)]=svg};
-        if(data&&Array.isArray(data.sketches))data.sketches.forEach(eat);
-        else if(data&&Array.isArray(data.subjects))data.subjects.forEach(s=>(s.mcqs||[]).forEach(eat));
-        else if(data&&Array.isArray(data.mcqs))data.mcqs.forEach(eat);
-        else if(Array.isArray(data))data.forEach(eat);
-        const keys=Object.keys(map);
-        if(!keys.length){skSt.textContent="No usable sketches found in this file (need text + svg).";return}
-        const json=JSON.stringify(map),CH=700000,parts=Math.ceil(json.length/CH);
-        for(let i=0;i<parts;i++){skSt.textContent="Uploading part "+(i+1)+" of "+parts+"…";await setDoc(doc(db,"sitedata","sketchP"+i),{data:json.slice(i*CH,(i+1)*CH)})}
-        await setDoc(doc(db,"sitedata","sketchmeta"),{parts,count:keys.length,version:Date.now()});
-        try{window.__SKETCH=map}catch(_){}
-        try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Sketches upload complete",body:keys.length+" sketches are now live.",admin:true})}catch(_){}
-        skSt.textContent="✓ Sketches uploaded: "+keys.length+" MCQs live for everyone ("+parts+" part"+(parts>1?"s":"")+").";
-      }catch(x){skSt.textContent="Could not upload: "+x.message}
+        const sMap={},kMap={};
+        const eatS=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const d=String(q.detail||"").trim(),ex=String(q.example||"").trim(),u=String(q.urdu||"").trim(),ue=String(q.urdu_example||"").trim(),dg=String(q.diagram_svg||"").trim();if(!d&&!ex&&!u&&!ue&&!dg)return;const o={d,e:ex,u};if(ue)o.ue=ue;if(dg)o.dg=dg;const kk=norm(tx),pv=sMap[kk];if(pv){if(!pv.d&&o.d)pv.d=o.d;if(!pv.e&&o.e)pv.e=o.e;if(!pv.u&&o.u)pv.u=o.u;if(!pv.ue&&o.ue)pv.ue=o.ue;if(!pv.dg&&o.dg)pv.dg=o.dg}else sMap[kk]=o};
+        const eatK=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();const svg=String(q.svg||q.diagram_svg||"").trim();if(!tx||!svg||svg.indexOf("<svg")!==0)return;kMap[norm(tx)]=svg};
+        const walkStudy=root=>{if(!root)return;if(Array.isArray(root.subjects))root.subjects.forEach(s=>(s.mcqs||[]).forEach(q=>{eatS(q);eatK(q)}));else if(Array.isArray(root.mcqs))root.mcqs.forEach(q=>{eatS(q);eatK(q)});else if(Array.isArray(root))root.forEach(q=>{eatS(q);eatK(q)})};
+        walkStudy(data);
+        if(data&&Array.isArray(data.sketches))data.sketches.forEach(eatK);
+        if(data&&(data.study||data.studyData||data.enrichment))walkStudy(data.study||data.studyData||data.enrichment);
+        if(data&&data.sketches&&!Array.isArray(data.sketches)&&typeof data.sketches==="object")Object.keys(data.sketches).forEach(k=>{const v=data.sketches[k];if(typeof v==="string"&&v.indexOf("<svg")===0)kMap[norm(k)]=v});
+        const sKeys=Object.keys(sMap),kKeys=Object.keys(kMap);
+        if(!sKeys.length&&!kKeys.length){auSt.textContent="No usable entries found in this file (need MCQs with detail/example/urdu, or sketches with text + svg).";return}
+        const CH=700000,done=[];
+        if(sKeys.length){const json=JSON.stringify(sMap),parts=Math.ceil(json.length/CH);
+          for(let i=0;i<parts;i++){auSt.textContent="Uploading study data part "+(i+1)+" of "+parts+"\u2026";await setDoc(doc(db,"sitedata","enrichP"+i),{data:json.slice(i*CH,(i+1)*CH)})}
+          await setDoc(doc(db,"sitedata","enrichmeta"),{parts,count:sKeys.length,version:Date.now()});
+          try{window.__ENRICH=sMap}catch(_){}
+          try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Study data upload complete",body:sKeys.length+" MCQs of study data are now live.",admin:true})}catch(_){}
+          done.push("\u{1F4DA} "+sKeys.length+" study MCQs")}
+        if(kKeys.length){const json=JSON.stringify(kMap),parts=Math.ceil(json.length/CH);
+          for(let i=0;i<parts;i++){auSt.textContent="Uploading sketches part "+(i+1)+" of "+parts+"\u2026";await setDoc(doc(db,"sitedata","sketchP"+i),{data:json.slice(i*CH,(i+1)*CH)})}
+          await setDoc(doc(db,"sitedata","sketchmeta"),{parts,count:kKeys.length,version:Date.now()});
+          try{window.__SKETCH=kMap}catch(_){}
+          try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Sketches upload complete",body:kKeys.length+" sketches are now live.",admin:true})}catch(_){}
+          done.push("\u{1F4D0} "+kKeys.length+" sketches")}
+        auSt.textContent="\u2713 AUTO upload complete: "+done.join(" \u00B7 ")+" \u2014 live for everyone.";
+      }catch(x){auSt.textContent="Could not upload: "+x.message}
     });
   };
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
-  host.append(info,impLine,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,enH,enHelp,uplEn,enSt,skH,skHelp,uplSk,skSt);
+  host.append(info,impLine,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,auH,auHelp,uplAu,auSt);
   let pending=null,pendingReplace=false;
   function preview(b,msg){pending=b;pendingReplace=false;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent=msg+" Now tap Publish."}
   /* BUILD 93 · BANK SECURITY: a replace-all publish first needs Gmail verification + the Bank PIN.
@@ -10884,7 +10866,8 @@ var HIST=[
  {at:D(2026,11,1,0,44),t:"mcqs",title:"Study data: 11,291 MCQs live",body:"Detail, Example, Urdu and Urdu Example are now live for 11,291 MCQs — Civil, GK, Electrical and IT."},
  {at:D(2026,11,1,1,5),t:"feature",title:"Notifications are here",body:"This bell! From now on, every new MCQ pack, update and feature will appear here with its date and time."},
  {at:D(2026,11,1,1,30),t:"feature",title:"Listen Mode · Challenge · Snap & Solve",body:"Study Mode now speaks — tap 🎧 Listen and hear every question with its answer. Challenge a friend with the same 10 MCQs, and solve any book question from a photo or PDF with Snap & Solve."},
- {at:D(2026,11,1,9,45),t:"feature",title:"Listen in every test · Snap & Challenge in Quick Tools",body:"Every test question now has a 🎧 Listen button — hear the question and its options read aloud. Snap & Solve and Challenge a Friend are also inside ⚡ Quick Tools. The site now has 24,700+ solved MCQs."}
+ {at:D(2026,11,1,9,45),t:"feature",title:"Listen in every test · Snap & Challenge in Quick Tools",body:"Every test question now has a 🎧 Listen button — hear the question and its options read aloud. Snap & Solve and Challenge a Friend are also inside ⚡ Quick Tools. The site now has 24,700+ solved MCQs."},
+ {at:D(2026,11,1,17,10),t:"feature",title:"Auto upload: study data + sketches in one file",body:"Admins can now upload ONE file \u2014 study data, sketches, or both combined \u2014 and the system detects the content automatically and updates each store."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16305,7 +16288,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=102;window.__EG_BUILD=BUILD;
+  var BUILD=103;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
