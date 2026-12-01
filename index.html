@@ -8147,33 +8147,45 @@ window.__gsearchLive=async function(n,topic){
 window.__gsFolderSave=async function(topic,field,list){
   try{
     topic=String(topic||"").trim().slice(0,52);if(!topic||!list||!list.length)return;
-    var subj="GS: "+topic,uid=(auth.currentUser&&auth.currentUser.uid)||"";
+    var subj="GS: "+topic,uid=(auth.currentUser&&auth.currentUser.uid)||"",em=(auth.currentUser&&auth.currentUser.email)||"";try{var mt2=JSON.parse(localStorage.getItem("eg23myTopics")||"[]");if(mt2.indexOf(topic)<0){mt2.push(topic);if(mt2.length>200)mt2=mt2.slice(-200);localStorage.setItem("eg23myTopics",JSON.stringify(mt2))}}catch(_){}
     try{var iid="gsidx_"+(await sha256hex("gsidx:"+topic.toLowerCase())).slice(0,24),ex=null;
       try{var s0=await __gsSnap();s0.forEach(function(d){if(d.id===iid)ex=d})}catch(_){}
       if(ex){var of=(ex.data().options||[])[0];
         if(of&&field&&of!==field){try{await updateDoc(doc(db,"ai_pool",iid),{options:[String(field).slice(0,60),"","",""]});__gsSnapP=null}catch(_){}}
       }else{
-        await setDoc(doc(db,"ai_pool",iid),{question:"GSIDX",question_urdu:"",options:[String(field||"General Knowledge").slice(0,60),"","",""],correct:0,explanation:"",subject:subj,by:uid,createdAt:serverTimestamp()});
+        await setDoc(doc(db,"ai_pool",iid),{question:"GSIDX",question_urdu:"",options:[String(field||"General Knowledge").slice(0,60),"","",""],correct:0,explanation:"",subject:subj,by:uid,byEmail:em,createdAt:serverTimestamp()});
       }}catch(_){}
     for(var i=0;i<list.length;i++){var m=list[i];if(!m||!m.question||!m.options)continue;
       try{var id="gs_"+(await sha256hex("gs:"+topic.toLowerCase()+":"+aiqKey(m))).slice(0,36);
-        await setDoc(doc(db,"ai_pool",id),{question:m.question,question_urdu:"",options:m.options,correct:m.correct,explanation:m.explanation||m.exp||"",subject:subj,by:uid,createdAt:serverTimestamp()});}catch(_){}
+        await setDoc(doc(db,"ai_pool",id),{question:m.question,question_urdu:"",options:m.options,correct:m.correct,explanation:m.explanation||m.exp||"",subject:subj,by:uid,byEmail:em,createdAt:serverTimestamp()});}catch(_){}
     }
     __gsSnapP=null;
   }catch(_){}
 };
 var __gsSnapP=null;
 function __gsSnap(){if(!__gsSnapP)__gsSnapP=getDocs(collection(db,"ai_pool"));return __gsSnapP}
+function __gsMine(x,topic){
+  try{
+    if(IS_ADMIN)return true;
+    var u=(auth&&auth.currentUser)||null;
+    if(!u)return true;
+    if(x.by&&x.by===u.uid)return true;
+    if(u.email&&x.byEmail&&x.byEmail===u.email)return true;
+    if(topic){var mt=[];try{mt=JSON.parse(localStorage.getItem("eg23myTopics")||"[]")}catch(e){}if(mt.indexOf(topic)>=0)return true}
+    if(!x.by&&!x.byEmail)return true;
+    return false;
+  }catch(e){return true}
+}
 window.__gsFolderList=async function(){
-  var snap=await __gsSnap(),topics={};var uid=(auth&&auth.currentUser&&auth.currentUser.uid)||"";
-  snap.forEach(function(d){var x=d.data();if(uid&&x.by&&x.by!==uid)return;var s=String(x.subject||"");if(s.indexOf("GS: ")!==0)return;var t=s.slice(4);if(!t)return;
+  var snap=await __gsSnap(),topics={};
+  snap.forEach(function(d){var x=d.data();var s=String(x.subject||"");if(s.indexOf("GS: ")!==0)return;var t=s.slice(4);if(!t)return;if(!__gsMine(x,t))return;
     if(!topics[t])topics[t]={topic:t,field:"",count:0};
     if(x.question==="GSIDX"){topics[t].field=(x.options&&x.options[0])||""}else topics[t].count++});
   return Object.keys(topics).map(function(k){return topics[k]}).filter(function(r){return r.count>0}).sort(function(a,b){return a.topic<b.topic?-1:1});
 };
 window.__gsFolderGet=async function(topic){
-  var snap=await __gsSnap(),out=[];var uid=(auth&&auth.currentUser&&auth.currentUser.uid)||"";
-  snap.forEach(function(d){var x=d.data();if(uid&&x.by&&x.by!==uid)return;if(x.subject==="GS: "+topic&&x.question!=="GSIDX"&&x.options)out.push({question:x.question,options:x.options,correct:x.correct,explanation:x.explanation||""})});
+  var snap=await __gsSnap(),out=[];
+  snap.forEach(function(d){var x=d.data();if(!__gsMine(x,topic))return;if(x.subject==="GS: "+topic&&x.question!=="GSIDX"&&x.options)out.push({question:x.question,options:x.options,correct:x.correct,explanation:x.explanation||""})});
   return out;
 };
 /* BUILD 71: screenshot / copy protection — sirf ghair-admin users ke liye (owner + managers exempt).
@@ -10943,7 +10955,8 @@ var HIST=[
  {at:D(2026,11,1,18,5),t:"feature",title:"Searched + Solved folders on the dashboard",body:"Two folders are now on the dashboard, right under E23 AI Search: Searched MCQs (your saved search topics) and Solved MCQs (everything Snap & Solve solved, saved in subject folders). Both show live counts that update automatically."},{at:D(2026,11,1,19,20),t:"feature",title:"Background upload in Admin",body:"Uploads now run in the background with a live progress pill: percentage, net speed, uploaded size and remaining time. This works for study data, sketches and every bank publish (JSON, CSV, HTML imports), and an admin notification arrives when an upload completes."},
  {at:D(2026,11,1,19,40),t:"feature",title:"My Progress + folder tabs",body:"My Progress (VIP gold rings) is on the dashboard, and the Searched + Solved folders now open with Topics and All MCQs tabs \u2014 take tests, study or open a paper from any saved topic."},
  {at:D(2026,11,1,19,45),t:"info",title:"Snap & Solve plan display updated",body:"The plan line in Snap & Solve now shows Free, Premium and Premium Pro limits only."},
- {at:D(2026,11,1,19,55),t:"feature",title:"Folders: classic tests, Premium + personal",body:"Searched and Solved folder tests now open in the classic test screen, just like Civil subjects. Both folders are Premium to open, and inside you see only your own searched and solved MCQs."}
+ {at:D(2026,11,1,19,55),t:"feature",title:"Folders: classic tests, Premium + personal",body:"Searched and Solved folder tests now open in the classic test screen, just like Civil subjects. Both folders are Premium to open, and inside you see only your own searched and solved MCQs."},
+ {at:D(2026,11,1,20,5),t:"feature",title:"Folder counts fixed",body:"Dashboard folders no longer show zero: owners and managers see all searched topics, students see their own. Update & Fix Website no longer deletes Solved Records, streaks or the Mistake Book."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -13315,10 +13328,10 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
         try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) ps.push(navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ try{r.unregister()}catch(e){} }); })); }catch(e){}
         return Promise.all(ps);
       },
-      function(){ /* sirf look/template ki saved choices reset - login aur SEO data safe */
+      function(){ /* sirf look/template ki saved choices reset - login, SEO data aur user data (Solved Records, streak, mistakes) safe */
         try{
           var rm=[];
-          for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf("eg23")===0&&k!=="eg23seoDone"&&k!=="eg23seoMode"&&k!=="eg23logo"&&k!=="eg23lgsubs") rm.push(k); }
+          var KEEP={"eg23seoDone":1,"eg23seoMode":1,"eg23logo":1,"eg23lgsubs":1,"eg23snapRec":1,"eg23myTopics":1,"eg23daily":1,"eg23mistakes":1,"eg23notifSeen":1,"eg23verHist":1,"eg23notifs":1,"eg23study":1,"eg23vipSync":1};for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf("eg23")===0&&!KEEP[k]&&k.indexOf("eg23use_")!==0) rm.push(k); }
           rm.forEach(function(k){ try{localStorage.removeItem(k)}catch(e){} });
         }catch(e){}
         return Promise.resolve();
@@ -14779,7 +14792,7 @@ function paint(){
   var row=document.getElementById("egFoldRow");if(!row)return;
   var g=gsFresh||gsCached(),s=solvedCounts();
   var ge=row.querySelector("#egFoldGs .fcnt"),sv=row.querySelector("#egFoldSv .fcnt");
-  if(ge)ge.textContent=g?(g.topics+" topics · "+g.mcqs+" MCQs"):"Saved topics — open folder";
+  if(ge)ge.textContent=g?(g.topics?g.topics+" topics \u00B7 "+g.mcqs+" MCQs":"No searches yet \u2014 search any topic"):"Saved topics \u2014 open folder";
   if(sv)sv.textContent=s.n?(s.n+" MCQs · "+s.f+" file"+(s.f>1?"s":"")):"No solves yet — tap to open";
 }
 function build(){
@@ -16612,7 +16625,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=110;window.__EG_BUILD=BUILD;
+  var BUILD=111;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
