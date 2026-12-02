@@ -10969,7 +10969,8 @@ var HIST=[
  {at:D(2026,11,2,19,50),t:"feature",title:"Uploads now merge \u2014 old data can never be wiped",body:"Study data and sketch uploads now merge with what is already live instead of replacing it, so a small or daily file can never delete the existing Details, Examples or sketches."},
  {at:D(2026,11,2,20,15),t:"feature",title:"Game Zone is here",body:"Four games made from the website MCQs: Rapid Fire 60, True/False Duel, Kaun Banega Topper and MCQ Cricket. Find the Game Zone card on the dashboard or in Quick Tools."},
  {at:D(2026,11,2,21,20),t:"feature",title:"Ludo + Word Games + Store",body:"Real Ludo is here: play online with friends using a room code, or offline against the computer or pass & play. Plus Word Scramble, Word Joray, Spelling Master and a Store with 10 dice, board themes and a VIP Pass. Open Quick Tools, then Game Zone."},
- {at:D(2026,11,2,21,45),t:"feature",title:"Game Zone update",body:"Word Scramble, Word Joray and Spelling Master are in the Game Zone with a Store (VIP Pass, Gold Rain FX and daily free coins). Open Quick Tools, then Game Zone."}
+ {at:D(2026,11,2,21,45),t:"feature",title:"Game Zone update",body:"Word Scramble, Word Joray and Spelling Master are in the Game Zone with a Store (VIP Pass, Gold Rain FX and daily free coins). Open Quick Tools, then Game Zone."},
+ {at:D(2026,11,2,21,48),t:"feature",title:"Game Zone — Word Games",body:"Word Scramble, Word Joray and Spelling Master are in the Game Zone, made from the website MCQs. Open Quick Tools, then Game Zone."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16638,7 +16639,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=116;window.__EG_BUILD=BUILD;
+  var BUILD=117;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -17363,7 +17364,7 @@ setInterval(paintEntries,2500);paintEntries();
 })();
 </script>
 <script>
-/* ===== BUILD 115/116: WORD GAMES + STORE (shelves) + COINS ===== */
+/* ===== BUILD 115/117: WORD GAMES + COINS ===== */
 (function(){
 "use strict";
 function $(id){return document.getElementById(id)}
@@ -17401,13 +17402,11 @@ function paintSection(){
   if($("gz115Sec"))return;
   var host=b.firstElementChild||b;
   var d=document.createElement("div");d.id="gz115Sec";
-  d.innerHTML='<div style="display:flex;align-items:center;gap:8px;margin:14px 0 10px"><div style="font-weight:800;font-size:16px;flex:1">🕹️ Word Games · Store</div><span class="gz115Coins" style="background:#14224D;border:1.5px solid #C9A227;color:#E9C46A;border-radius:99px;padding:5px 12px;font-weight:800;font-size:13px">🪙 '+coins()+'</span></div>'
+  d.innerHTML='<div style="display:flex;align-items:center;gap:8px;margin:14px 0 10px"><div style="font-weight:800;font-size:16px;flex:1">🕹️ Word Games</div><span class="gz115Coins" style="background:#14224D;border:1.5px solid #C9A227;color:#E9C46A;border-radius:99px;padding:5px 12px;font-weight:800;font-size:13px">🪙 '+coins()+'</span></div>'
    +'<button class="gz115Card" data-w="scramble"><span style="font-size:30px">🔀</span><span style="flex:1"><b>Word Scramble</b><br><span style="font-size:13px;color:#5A6480">Ulte hue haroof — sahi lafz banao</span><br><span style="font-size:12px;color:#0B7A43;font-weight:700">🏅 Best: '+(+localStorage.getItem("eg23gz_scramble")||0)+'/8</span></span><span style="background:linear-gradient(90deg,#C9A227,#E9C46A);color:#14224D;font-weight:800;border-radius:99px;padding:7px 14px">Play</span></button>'
    +'<button class="gz115Card" data-w="joray"><span style="font-size:30px">🧩</span><span style="flex:1"><b>Word Joray</b><br><span style="font-size:13px;color:#5A6480">Lafz ko us ke matlab se milao — 3 ❤️</span><br><span style="font-size:12px;color:#0B7A43;font-weight:700">🏅 Wins: '+(+localStorage.getItem("eg23gz_joray")||0)+'</span></span><span style="background:linear-gradient(90deg,#C9A227,#E9C46A);color:#14224D;font-weight:800;border-radius:99px;padding:7px 14px">Play</span></button>'
-   +'<button class="gz115Card" data-w="spelling"><span style="font-size:30px">✍️</span><span style="flex:1"><b>Spelling Master</b><br><span style="font-size:13px;color:#5A6480">4 me se sahi spelling pehchano</span><br><span style="font-size:12px;color:#0B7A43;font-weight:700">🏅 Best: '+(+localStorage.getItem("eg23gz_spelling")||0)+'/10</span></span><span style="background:linear-gradient(90deg,#C9A227,#E9C46A);color:#14224D;font-weight:800;border-radius:99px;padding:7px 14px">Play</span></button>'
-   +'<button class="gz115Card" id="gz115Store"><span style="font-size:30px">🛒</span><span style="flex:1"><b>Store</b><br><span style="font-size:13px;color:#5A6480">VIP Pass · Gold Rain FX · Coins — coins se khareedo</span></span><span style="background:linear-gradient(90deg,#C9A227,#E9C46A);color:#14224D;font-weight:800;border-radius:99px;padding:7px 14px">Open</span></button>';
+   +'<button class="gz115Card" data-w="spelling"><span style="font-size:30px">✍️</span><span style="flex:1"><b>Spelling Master</b><br><span style="font-size:13px;color:#5A6480">4 me se sahi spelling pehchano</span><br><span style="font-size:12px;color:#0B7A43;font-weight:700">🏅 Best: '+(+localStorage.getItem("eg23gz_spelling")||0)+'/10</span></span><span style="background:linear-gradient(90deg,#C9A227,#E9C46A);color:#14224D;font-weight:800;border-radius:99px;padding:7px 14px">Play</span></button>';
   host.appendChild(d);
-  $("gz115Store").onclick=function(){openStore()};
   Array.prototype.forEach.call(d.querySelectorAll("[data-w]"),function(x){x.onclick=function(){var w=x.getAttribute("data-w");if(w==="scramble")gScramble();else if(w==="joray")gJoray();else gSpelling()}});
 }
 setInterval(paintSection,900);
@@ -17536,39 +17535,6 @@ function gSpelling(){
   }
   round();
 }
-/* ---------- STORE (Shelves) ---------- */
-function shelfHTML(title,inner){return '<div style="margin-top:14px"><div style="font-weight:800;font-size:15px;color:#CFF7FF;margin-bottom:7px">'+title+'</div><div class="gzShelf">'+inner+'</div></div>'}
-function itemCard(preview,name,sub,btnHTML){return '<div class="gzItem"><div style="height:58px;display:flex;align-items:center;justify-content:center">'+preview+'</div><b style="display:block;font-size:13px;margin-top:5px">'+esc(name)+'</b><span style="font-size:11px;opacity:.85;display:block;min-height:26px">'+esc(sub)+'</span>'+btnHTML+'</div>'}
-function buyBtn(kind,id,price,equipped){
-  if(equipped)return '<span class="gzBuy" style="background:#0B7A43;color:#fff">✓ Laga hua</span>';
-  if(own(id))return '<button class="gzBuy" data-buy="'+kind+':'+id+':0">Lagao</button>';
-  return '<button class="gzBuy" data-buy="'+kind+':'+id+':'+price+'">🪙 '+price+'</button>';
-}
-function openStore(){
-  var h=gzHud();if(h)h.style.display="none";
-  var s=shop();
-  var today=new Date().toDateString(),claimed=s.freeDay===today;
-  var extras=itemCard('<div style="font-size:40px">🌟</div>',"Gold Rain FX","Games jeetne par sunehri coins barsay",buyBtn("fx","goldrain",300,s.fx==="goldrain"))
-   +itemCard('<div style="font-size:40px">🪙</div>',"Roz FREE Coins","Roz aik dafa 100 coins free",claimed?'<span class="gzBuy" style="background:#0B7A43;color:#fff">✓ Aaj le liye</span>':'<button class="gzBuy" data-free="1">FREE +100</button>')
-   +itemCard('<div style="font-size:40px">❤️</div>',"Extra Lifeline","Topper game ke liye (jald)","<span class='gzBuy' style='background:#3A3A5A;color:#fff'>Jald</span>");
-  gzBody().innerHTML='<div style="max-width:560px;margin:0 auto;background:radial-gradient(120% 90% at 50% 0%,#2B1055 0%,#150829 60%,#0B0518);border-radius:20px;padding:16px;color:#fff">'
-   +'<div style="display:flex;align-items:center"><div style="font-size:22px;font-weight:900;color:#7DF9FF;flex:1">🛒 STORE</div><span class="gz115Coins" style="background:rgba(0,0,0,.4);border:1px solid #7DF9FF;color:#7DF9FF;border-radius:99px;padding:5px 12px;font-weight:700;font-size:13px">🪙 '+coins()+'</span></div>'
-   +'<div style="margin-top:12px;background:linear-gradient(135deg,#3A0CA3,#B5179E);border:2px solid #FFD34D;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center"><div style="font-size:46px">👑</div><div style="flex:1"><b style="font-size:17px">VIP PASS — Sab Premium</b><span style="display:block;font-size:12.5px;opacity:.92;margin-top:2px">Site ki saari premium cheezein — premium folders, AI features aur zyada</span></div><button class="gzBuy" id="stVip" style="margin:0">Details</button></div>'
-   +shelfHTML("🎁 Items",extras)
-   +'<button class="gzGhostBtn" id="stBack" style="margin-top:14px">← Games list</button></div>';
-  $("stBack").onclick=goHome;
-  $("stVip").onclick=function(){if(window.__vipShow)window.__vipShow("VIP Pass");else alert("VIP Pass ki tafseel ke liye Menu → VIP Premium settings dekhein.")};
-  Array.prototype.forEach.call(gzBody().querySelectorAll("[data-buy]"),function(b){b.onclick=function(){
-    var parts=b.getAttribute("data-buy").split(":"),kind=parts[0],id=parts[1],price=+parts[2];
-    var sh=shop();sh.own=sh.own||[];
-    if(!own(id)){if(coins()<price){alert("Coins kam hain 🪙 — games jeet kar aur roz ke FREE coins le kar jama karein. Abhi: "+coins());return}setCoins(coins()-price);sh.own.push(id)}
-    if(kind==="fx")sh.fx=id;
-    saveShop(sh);openStore();
-  }});
-  var fb=gzBody().querySelector("[data-free]");if(fb)fb.onclick=function(){var sh=shop();sh.freeDay=new Date().toDateString();saveShop(sh);addCoins(100);openStore();alert("🪙 +100 FREE coins mil gaye! Kal phir lena.")};
-  paintCoins();
-}
-window.__openStore=openStore;
 })();
 </script>
 
