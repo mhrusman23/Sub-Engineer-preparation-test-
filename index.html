@@ -9358,8 +9358,11 @@ function buildBank(host){
         if(data&&Array.isArray(data.sketches))data.sketches.forEach(eatK);
         if(data&&(data.study||data.studyData||data.enrichment))walkStudy(data.study||data.studyData||data.enrichment);
         if(data&&data.sketches&&!Array.isArray(data.sketches)&&typeof data.sketches==="object")Object.keys(data.sketches).forEach(k=>{const v=data.sketches[k];if(typeof v==="string"&&v.indexOf("<svg")===0)kMap[norm(k)]=v});
+        const sKeys0=Object.keys(sMap).length,kKeys0=Object.keys(kMap).length;
+        if(!sKeys0&&!kKeys0){auSt.textContent="No usable entries found in this file (need MCQs with detail/example/urdu, or sketches with text + svg).";return}
+        if(sKeys0){auSt.textContent="Merging with the live study data (nothing is replaced)\u2026";try{const mm=await getDoc(doc(db,"sitedata","enrichmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","enrichP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(ex).forEach(k=>{const inc=sMap[k],old=ex[k];if(!inc)sMap[k]=old;else if(old)["d","e","u","ue","dg"].forEach(f=>{if(!inc[f]&&old[f])inc[f]=old[f]})})}}catch(_){}}
+        if(kKeys0){auSt.textContent="Merging with the live sketches (nothing is replaced)\u2026";try{const mm=await getDoc(doc(db,"sitedata","sketchmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","sketchP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(ex).forEach(k=>{if(!(k in kMap))kMap[k]=ex[k]})}}catch(_){}}
         const sKeys=Object.keys(sMap),kKeys=Object.keys(kMap);
-        if(!sKeys.length&&!kKeys.length){auSt.textContent="No usable entries found in this file (need MCQs with detail/example/urdu, or sketches with text + svg).";return}
         const CH=700000,done=[];
         const sJson=sKeys.length?JSON.stringify(sMap):"",kJson=kKeys.length?JSON.stringify(kMap):"";
         const sParts=sJson?Math.ceil(sJson.length/CH):0,kParts=kJson?Math.ceil(kJson.length/CH):0;
@@ -10961,7 +10964,8 @@ var HIST=[
  {at:D(2026,11,1,19,45),t:"info",title:"Snap & Solve plan display updated",body:"The plan line in Snap & Solve now shows Free, Premium and Premium Pro limits only."},
  {at:D(2026,11,1,19,55),t:"feature",title:"Folders: classic tests, Premium + personal",body:"Searched and Solved folder tests now open in the classic test screen, just like Civil subjects. Both folders are Premium to open, and inside you see only your own searched and solved MCQs."},
  {at:D(2026,11,1,20,5),t:"feature",title:"Folder counts fixed",body:"Dashboard folders no longer show zero: owners and managers see all searched topics, students see their own. Update & Fix Website no longer deletes Solved Records, streaks or the Mistake Book."},
- {at:D(2026,11,1,20,10),t:"feature",title:"Upload progress: real file size, on the Admin page",body:"The AUTO upload progress now shows the real file size and lives inside the Admin Bank section instead of floating over the app. Uploads still run in the background and notify on completion."}
+ {at:D(2026,11,1,20,10),t:"feature",title:"Upload progress: real file size, on the Admin page",body:"The AUTO upload progress now shows the real file size and lives inside the Admin Bank section instead of floating over the app. Uploads still run in the background and notify on completion."},
+ {at:D(2026,11,2,19,50),t:"feature",title:"Uploads now merge \u2014 old data can never be wiped",body:"Study data and sketch uploads now merge with what is already live instead of replacing it, so a small or daily file can never delete the existing Details, Examples or sketches."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16630,7 +16634,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=112;window.__EG_BUILD=BUILD;
+  var BUILD=113;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

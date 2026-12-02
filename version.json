@@ -1,6 +1,6 @@
 {
-  "web": 112,
+  "web": 113,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "Upload progress now shows the real file size and stays on the Admin page (uploads still run in the background)"
+  "note": "Uploads now merge with live study data and sketches instead of replacing them"
 }
