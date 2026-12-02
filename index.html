@@ -10965,7 +10965,8 @@ var HIST=[
  {at:D(2026,11,1,19,55),t:"feature",title:"Folders: classic tests, Premium + personal",body:"Searched and Solved folder tests now open in the classic test screen, just like Civil subjects. Both folders are Premium to open, and inside you see only your own searched and solved MCQs."},
  {at:D(2026,11,1,20,5),t:"feature",title:"Folder counts fixed",body:"Dashboard folders no longer show zero: owners and managers see all searched topics, students see their own. Update & Fix Website no longer deletes Solved Records, streaks or the Mistake Book."},
  {at:D(2026,11,1,20,10),t:"feature",title:"Upload progress: real file size, on the Admin page",body:"The AUTO upload progress now shows the real file size and lives inside the Admin Bank section instead of floating over the app. Uploads still run in the background and notify on completion."},
- {at:D(2026,11,2,19,50),t:"feature",title:"Uploads now merge \u2014 old data can never be wiped",body:"Study data and sketch uploads now merge with what is already live instead of replacing it, so a small or daily file can never delete the existing Details, Examples or sketches."}
+ {at:D(2026,11,2,19,50),t:"feature",title:"Uploads now merge \u2014 old data can never be wiped",body:"Study data and sketch uploads now merge with what is already live instead of replacing it, so a small or daily file can never delete the existing Details, Examples or sketches."},
+ {at:D(2026,11,2,20,15),t:"feature",title:"Game Zone is here",body:"Four games made from the website MCQs: Rapid Fire 60, True/False Duel, Kaun Banega Topper and MCQ Cricket. Find the Game Zone card on the dashboard or in Quick Tools."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16634,7 +16635,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=113;window.__EG_BUILD=BUILD;
+  var BUILD=114;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -17178,6 +17179,185 @@ function pgPaint(){
 setInterval(function(){pgBuild();pgPaint()},4000);
 })();
 
+</script>
+<script>
+/* ===== BUILD 114: GAME ZONE — Rapid Fire 60, True/False Duel, Kaun Banega Topper, MCQ Cricket ===== */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function best(k){try{return +localStorage.getItem("eg23gz_"+k)||0}catch(_){return 0}}
+function setBest(k,v){try{if(v>(+localStorage.getItem("eg23gz_"+k)||0))localStorage.setItem("eg23gz_"+k,v)}catch(_){}}
+function pool(n){try{return window.__quizPool?window.__quizPool(n):[]}catch(_){return[]}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function noQ(){alert("Abhi MCQs load ho rahe hain — aik lamha ruk kar dobara try karein.")}
+var ov=null,hud=null,body=null,timerInt=null;
+function build(){
+  if(ov)return;
+  ov=document.createElement("div");ov.id="egGames";
+  ov.style.cssText="position:fixed;inset:0;z-index:100065;background:#0E1730;display:none;flex-direction:column;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#fff";
+  ov.innerHTML='<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:#14224D;border-bottom:2px solid #C9A227">'
+   +'<div style="font-size:22px">🎮</div><div style="flex:1"><div style="font-weight:800;font-size:17px">Game Zone</div><div style="font-size:12px;opacity:.8">Khel khel me revision — website ke apne MCQs, games ki shakal me</div></div>'
+   +'<button id="gzX" style="background:#C9A227;border:0;color:#14224D;width:34px;height:34px;border-radius:99px;font-size:16px;font-weight:800;cursor:pointer">✕</button></div>'
+   +'<div id="gzHud" style="display:none;padding:10px 14px;background:#1B2A52;font-size:14px"></div>'
+   +'<div id="gzBody" style="flex:1;overflow-y:auto;padding:14px"></div>';
+  document.body.appendChild(ov);
+  hud=$("gzHud");body=$("gzBody");
+  $("gzX").onclick=closeGames;
+}
+function stopTimer(){if(timerInt){clearInterval(timerInt);timerInt=null}}
+function closeGames(){stopTimer();if(ov)ov.style.display="none";document.body.style.overflow=""}
+function openGames(){build();ov.style.display="flex";document.body.style.overflow="hidden";home()}
+window.__openGames=openGames;
+function home(){
+  stopTimer();hud.style.display="none";
+  var games=[
+   {id:"rapid",ico:"⚡",name:"Rapid Fire 60",desc:"60 second — jitne zyada sahi jawab, utna zyada score",tag:"🏅 Best: "+best("rapid")},
+   {id:"tf",ico:"✅",name:"True / False Duel",desc:"Jawab sahi hai ya ghalat — jaldi pehchano, streak banao",tag:"🏅 Best streak: "+best("tf")},
+   {id:"topper",ico:"🏆",name:"Kaun Banega Topper",desc:"Quiz show style — 10 levels, 2 lifelines, fun prize ladder",tag:"🏅 Best level: "+best("topper")},
+   {id:"cricket",ico:"🏏",name:"MCQ Cricket",desc:"Sahi jawab = runs, ghalat = wicket! Target chase karo",tag:"🏅 Best score: "+best("cricket")}
+  ];
+  body.innerHTML='<div style="max-width:560px;margin:0 auto">'
+   + games.map(function(g){return '<button data-gz="'+g.id+'" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;color:#14224D;border:0;border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)">'
+     +'<span style="font-size:32px">'+g.ico+'</span><span style="flex:1"><b style="font-size:16px">'+g.name+'</b><br><span style="font-size:13px;color:#5A6480">'+g.desc+'</span><br><span style="font-size:12px;color:#0B7A43;font-weight:700">'+g.tag+'</span></span>'
+     +'<span style="background:linear-gradient(90deg,#C9A227,#E9C46A);color:#14224D;font-weight:800;border-radius:99px;padding:7px 14px">Play</span></button>'}).join("")
+   +'<div style="text-align:center;font-size:12px;opacity:.75;margin-top:6px">Sab games website ke apne MCQs se banti hain — khel ke sath revision free!</div></div>';
+  Array.prototype.forEach.call(body.querySelectorAll("[data-gz]"),function(b){b.onclick=function(){start(b.getAttribute("data-gz"))}});
+}
+function start(id){if(id==="rapid")gRapid();else if(id==="tf")gTF();else if(id==="topper")gTopper();else if(id==="cricket")gCricket()}
+function hudShow(html){hud.style.display="block";hud.innerHTML=html}
+function endScreen(ico,title,lines,again){
+  stopTimer();hud.style.display="none";
+  body.innerHTML='<div style="max-width:480px;margin:30px auto;text-align:center;background:#fff;color:#14224D;border-radius:18px;padding:24px 18px">'
+   +'<div style="font-size:52px">'+ico+'</div><div style="font-weight:800;font-size:21px;margin:6px 0">'+title+'</div>'
+   + lines.map(function(l){return '<div style="font-size:15px;margin:3px 0">'+l+'</div>'}).join("")
+   +'<div style="display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap"><button id="gzAgain" style="background:linear-gradient(90deg,#C9A227,#E9C46A);border:0;color:#14224D;font-weight:800;border-radius:99px;padding:11px 20px;cursor:pointer">🔄 Dobara khelo</button>'
+   +'<button id="gzHome" style="background:#14224D;border:0;color:#fff;font-weight:800;border-radius:99px;padding:11px 20px;cursor:pointer">🎮 Games list</button></div></div>';
+  $("gzAgain").onclick=again;$("gzHome").onclick=home;
+}
+function qCard(q,extra){
+  return '<div style="max-width:560px;margin:0 auto"><div style="background:#fff;color:#14224D;border-radius:16px;padding:16px;font-size:16px;font-weight:700;line-height:1.5">'+esc(q.q)+'</div>'
+   +(extra||"")+'<div id="gzOpts" style="margin-top:10px"></div></div>';
+}
+function optBtns(q,onPick,marks){
+  var wrap=$("gzOpts");if(!wrap)return;
+  wrap.innerHTML="";
+  q.opts.forEach(function(o,i){
+    var b=document.createElement("button");
+    b.style.cssText="display:block;width:100%;text-align:left;background:#1B2A52;color:#fff;border:1.5px solid #3A4A7A;border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:15px;cursor:pointer";
+    b.textContent="ABCD"[i]+". "+o;
+    if(marks&&marks.hide&&marks.hide.indexOf(i)>=0)b.style.visibility="hidden";
+    b.onclick=function(){onPick(i,b)};
+    wrap.appendChild(b);
+  });
+}
+function paintPick(q,picked){
+  Array.prototype.forEach.call(body.querySelectorAll("#gzOpts button"),function(b,i){
+    b.disabled=true;
+    if(i===q.ans){b.style.background="#0B7A43";b.style.borderColor="#0B7A43"}
+    else if(i===picked){b.style.background="#B3261E";b.style.borderColor="#B3261E"}
+  });
+}
+function gRapid(){
+  var qs=pool(80);if(qs.length<5){noQ();return}
+  var i=0,score=0,left=60,lock=false;
+  hudShow('⚡ <b>Rapid Fire 60</b> · Score: <b id="gzRfS">0</b> · ⏳ <b id="gzRfT">60</b>s');
+  stopTimer();timerInt=setInterval(function(){left--;var t=$("gzRfT");if(t)t.textContent=left;if(left<=0)finish()},1000);
+  function finish(){setBest("rapid",score);endScreen("⚡","Time khatam!",["Score: <b>"+score+"</b> sahi jawab 60 seconds me","🏅 Aapka best: "+best("rapid")],gRapid)}
+  function show(){
+    if(i>=qs.length){finish();return}
+    lock=false;var q=qs[i];
+    body.innerHTML=qCard(q);
+    optBtns(q,function(p){if(lock)return;lock=true;paintPick(q,p);if(p===q.ans){score++;var s=$("gzRfS");if(s)s.textContent=score}i++;setTimeout(show,260)});
+  }
+  show();
+}
+function gTF(){
+  var qs=pool(30);if(qs.length<5){noQ();return}
+  var i=0,score=0,streak=0,bestStreak=0,round=1,total=10,lock=false;
+  function show(){
+    if(round>total){setBest("tf",bestStreak);endScreen("✅","Duel khatam!",["Score: <b>"+score+" / "+total+"</b>","🔥 Best streak: "+best("tf")],gTF);return}
+    lock=false;var q=qs[i%qs.length];i++;
+    var truth=Math.random()<0.5;
+    var shown=truth?q.ans:(function(){var w=q.opts.map(function(_,k){return k}).filter(function(k){return k!==q.ans});return w[Math.floor(Math.random()*w.length)]})();
+    hudShow('✅ <b>True / False</b> · Round <b>'+round+" / "+total+'</b> · Score: <b>'+score+'</b> · 🔥 Streak: <b>'+streak+'</b>');
+    body.innerHTML=qCard(q,'<div style="background:#FFF7E0;color:#14224D;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:15px">Kya ye jawab sahi hai?<br><b style="font-size:17px">"'+esc(q.opts[shown])+'"</b></div>'
+     +'<div style="display:flex;gap:10px;margin-top:10px"><button id="gzT" style="flex:1;background:#0B7A43;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800;cursor:pointer">✓ True</button><button id="gzF" style="flex:1;background:#B3261E;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:800;cursor:pointer">✗ False</button></div><div id="gzTfMsg" style="text-align:center;margin-top:10px;font-size:15px;font-weight:700;min-height:22px"></div>');
+    function ans(userSaysTrue){
+      if(lock)return;lock=true;
+      var right=(userSaysTrue===truth),msg=$("gzTfMsg");
+      if(right){score++;streak++;if(streak>bestStreak)bestStreak=streak;msg.textContent="🎉 Sahi!";msg.style.color="#0B7A43"}
+      else{streak=0;msg.textContent="❌ Ghalat — sahi jawab: "+q.opts[q.ans];msg.style.color="#B3261E"}
+      round++;setTimeout(show,1150);
+    }
+    $("gzT").onclick=function(){ans(true)};
+    $("gzF").onclick=function(){ans(false)};
+  }
+  show();
+}
+function gTopper(){
+  var qs=pool(40);if(qs.length<12){noQ();return}
+  var ladder=["Rs 1,000","Rs 2,000","Rs 5,000","Rs 10,000","Rs 20,000","Rs 40,000","Rs 80,000","Rs 1.6 Lakh","Rs 3.2 Lakh","Rs 1 Crore"];
+  var lvl=0,qi=0,life50=true,lifeSkip=true,lock=false,hidden=[];
+  function hudT(){hudShow('🏆 <b>Kaun Banega Topper</b> · Level <b>'+(lvl+1)+' / 10</b> · Fun prize: <b>'+ladder[lvl]+'</b> · Lifelines: '+(life50?"50:50 ":"")+(lifeSkip?"⏭️ Skip":""))}
+  function render(){
+    var q=qs[qi%qs.length];lock=false;hudT();
+    body.innerHTML=qCard(q,'<div style="display:flex;gap:8px;margin-top:2px"><button id="gz50" style="flex:1;background:#28355F;color:#fff;border:1px solid #3A4A7A;border-radius:99px;padding:9px;font-weight:700;cursor:pointer;opacity:'+(life50?1:.35)+'">50:50 Fifty-Fifty</button><button id="gzSk" style="flex:1;background:#28355F;color:#fff;border:1px solid #3A4A7A;border-radius:99px;padding:9px;font-weight:700;cursor:pointer;opacity:'+(lifeSkip?1:.35)+'">⏭️ Sawal badlo</button></div>');
+    optBtns(q,function(p){
+      if(lock)return;lock=true;paintPick(q,p);
+      if(p===q.ans){lvl++;qi++;hidden=[];setTimeout(function(){if(lvl>=10){setBest("topper",10);endScreen("🏆","🎉 TOPPER BAN GAYE!",["10 ke 10 levels paar kar liye!","Fun prize: <b>Rs 1 Crore</b> (sirf mazaq — asal inaam aapki tayyari hai)"],gTopper)}else render()},750)}
+      else{var safe=lvl>=5?5:0;setBest("topper",lvl);endScreen("🏆","Game over!",["Aap Level "+(lvl+1)+" par ruke","Safe fun prize: <b>"+(safe?ladder[safe-1]:"kuch nahi")+"</b>","🏅 Best level: "+best("topper")],gTopper)}
+    },{hide:hidden});
+    var b50=$("gz50"),bSk=$("gzSk");
+    if(b50)b50.onclick=function(){if(!life50||lock)return;life50=false;var wrong=q.opts.map(function(_,k){return k}).filter(function(k){return k!==q.ans});shuffle(wrong);hidden=[wrong[0],wrong[1]];render()};
+    if(bSk)bSk.onclick=function(){if(!lifeSkip||lock)return;lifeSkip=false;qi++;hidden=[];render()};
+  }
+  render();
+}
+function gCricket(){
+  var qs=pool(80);if(qs.length<10){noQ();return}
+  var qi=0,runs=0,wkts=0,balls=0,streak=0,lock=false,done=false;
+  var target=40+Math.floor(Math.random()*5)*10;
+  function hudC(){hudShow('🏏 <b>MCQ Cricket</b> · Score: <b>'+runs+" / "+wkts+'</b> · Over: <b>'+Math.floor(balls/6)+"."+(balls%6)+'</b> · 🎯 Target: <b>'+target+'</b> · 🔥 Streak: '+streak)}
+  function finish(win){
+    if(done)return;done=true;setBest("cricket",runs);
+    endScreen("🏏",win?"🏆 Match jeet gaye!":"Innings khatam!",["Score: <b>"+runs+" / "+wkts+"</b> ("+Math.floor(balls/6)+"."+(balls%6)+" overs) · 🎯 Target: "+target,"🏅 Best score: "+best("cricket")],gCricket);
+  }
+  function render(){
+    if(wkts>=10||balls>=60){finish(runs>=target);return}
+    var q=qs[qi%qs.length];lock=false;hudC();
+    body.innerHTML=qCard(q,'<div id="gzCrMsg" style="text-align:center;margin-top:10px;font-size:17px;font-weight:800;min-height:24px"></div>');
+    optBtns(q,function(p){
+      if(lock)return;lock=true;paintPick(q,p);balls++;qi++;
+      var msg=$("gzCrMsg");
+      if(p===q.ans){streak++;var r=streak>=8?6:streak>=5?4:streak>=3?2:1;runs+=r;if(msg){msg.textContent=r===6?"🚀 SIX! +6 runs":r===4?"💥 FOUR! +4 runs":r===2?"+2 runs":"+1 run";msg.style.color="#0B7A43"}}
+      else{wkts++;streak=0;if(msg){msg.textContent="🔴 OUT! Wicket gir gaya ("+wkts+" / 10)";msg.style.color="#B3261E"}}
+      if(runs>=target){setTimeout(function(){finish(true)},850);return}
+      setTimeout(render,850);
+    });
+  }
+  render();
+}
+function paintEntries(){
+  try{
+    var host=document.getElementById("grandHost");
+    if(host&&!document.getElementById("fcGameCard")&&!document.getElementById("gate")){
+      var c=document.createElement("div");c.id="fcGameCard";
+      c.style.cssText="background:linear-gradient(135deg,#14224D,#28355F);border:1.5px solid #C9A227;border-radius:16px;padding:14px;margin:10px 0;color:#fff;cursor:pointer;box-shadow:0 6px 18px rgba(20,34,77,.25)";
+      c.innerHTML='<div style="display:flex;align-items:center;gap:12px"><span style="font-size:34px">🎮</span><span style="flex:1"><b style="font-size:17px;color:#E9C46A">Game Zone</b><br><span style="font-size:13px;opacity:.9">Rapid Fire · True/False · Topper · 🏏 MCQ Cricket — khel khel me revision!</span></span><span style="background:linear-gradient(90deg,#C9A227,#E9C46A);color:#14224D;font-weight:800;border-radius:99px;padding:8px 16px">Khelo</span></div>';
+      c.onclick=openGames;host.appendChild(c);
+    }
+    var sheet=document.querySelector("#egTSheet .card");
+    if(sheet&&!document.getElementById("gzTrow")){
+      var r=document.createElement("button");r.id="gzTrow";r.className="trow";
+      r.innerHTML='<span style="font-size:20px">🎮</span><span style="flex:1;text-align:left">Game Zone</span><span style="color:#C9A227">›</span>';
+      r.onclick=function(){var sh=document.getElementById("egTSheet");if(sh)sh.classList.remove("on");openGames()};
+      sheet.appendChild(r);
+    }
+  }catch(_){}
+}
+setInterval(paintEntries,2500);paintEntries();
+})();
 </script>
 <script>
 /* ===== BUILD 66: E23 AI Search (mode switch in the search card) ===== */
