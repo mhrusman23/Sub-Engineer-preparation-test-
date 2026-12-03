@@ -1,6 +1,6 @@
 {
-  "web": 123,
+  "web": 124,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 123: Searched topics (GS) no longer appear as course cards, and they can never enter the question bank again \u2014 permanent fix."
+  "note": "BUILD 124: GS course-card shells are now removed too \u2014 the dashboard grid is fully clean."
 }

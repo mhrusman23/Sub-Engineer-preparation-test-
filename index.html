@@ -7510,6 +7510,7 @@ function gsPurgeBank(bk){
   if(Array.isArray(bk.CARDS)){
     nCARDS=[];
     bk.CARDS.forEach(c=>{
+      if(c&&[c.course,c.t,c.name,c.d].some(v=>/^GS:\s/i.test(String(v||""))))return;   /* BUILD 124: GS: course cards bhi saaf */
       if(!c||!Array.isArray(c.subs)){nCARDS.push(c);return}
       const hadBad=c.subs.some(si=>bad.has(si));
       const subs=c.subs.filter(si=>subMap[si]!=null).map(si=>subMap[si]);
@@ -11059,7 +11060,8 @@ var HIST=[
  {at:D(2026,11,3,18,25),t:"feature",title:"Upload checks duplicates first",body:"The Admin study-data upload now checks your file before uploading and shows how many MCQs are already live (duplicates) and how many are new — then uploads only when you tap Upload now."},
  {at:D(2026,11,3,18,30),t:"feature",title:"Duplicates are not uploaded again",body:"The study-data upload now skips MCQs that are already live — only new ones are uploaded, so repeat uploads are fast and light."},
  {at:D(2026,11,3,18,50),t:"feature",title:"One upload for everything",body:"The Admin upload now accepts new MCQs too — one combined file (MCQs + sketches + study data) or separate files. Duplicates are checked and skipped for MCQs as well."},
- {at:D(2026,11,3,18,55),t:"fix",title:"Search topics cleaned from courses",body:"Searched topics (GS) no longer appear as course cards on the dashboard, and they can never be published into the question bank again."}
+ {at:D(2026,11,3,18,55),t:"fix",title:"Search topics cleaned from courses",body:"Searched topics (GS) no longer appear as course cards on the dashboard, and they can never be published into the question bank again."},
+ {at:D(2026,11,3,19,0),t:"fix",title:"GS course cards removed",body:"The empty GS course cards left behind on the dashboard are now removed as well."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16728,7 +16730,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=123;window.__EG_BUILD=BUILD;
+  var BUILD=124;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
