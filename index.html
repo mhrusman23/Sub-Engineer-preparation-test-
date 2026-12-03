@@ -9347,9 +9347,11 @@ function buildBank(host){
     const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
     if(window.__auBusy){auSt.textContent="An upload is already running in the background — please wait for its completion notification.";return}
     const bgOn=auBg.checked,fName=String(f.name||"file.json").replace(/[<>&"]/g,"");
+    const auShow=m=>{auSt.textContent=m;try{auProg.style.display="block";auProg.innerHTML="⬆ <b>"+fName+"</b> · "+(f.size/1048576).toFixed(1)+" MB<br>"+String(m).replace(/[<>&"]/g,"")}catch(_){}};
+    auShow("Reading file…");try{auProg.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}
     readText(f,async t=>{
       try{
-        auSt.textContent="Reading file…";
+        auShow("Checking file contents…");
         const data=JSON.parse(t);
         const norm=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
         const sMap={},kMap={};
@@ -9361,9 +9363,9 @@ function buildBank(host){
         if(data&&(data.study||data.studyData||data.enrichment))walkStudy(data.study||data.studyData||data.enrichment);
         if(data&&data.sketches&&!Array.isArray(data.sketches)&&typeof data.sketches==="object")Object.keys(data.sketches).forEach(k=>{const v=data.sketches[k];if(typeof v==="string"&&v.indexOf("<svg")===0)kMap[norm(k)]=v});
         const sKeys0=Object.keys(sMap).length,kKeys0=Object.keys(kMap).length;
-        if(!sKeys0&&!kKeys0){auSt.textContent="No usable entries found in this file (need MCQs with detail/example/urdu, or sketches with text + svg).";return}
-        if(sKeys0){auSt.textContent="Merging with the live study data (nothing is replaced)\u2026";try{const mm=await getDoc(doc(db,"sitedata","enrichmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","enrichP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(ex).forEach(k=>{const inc=sMap[k],old=ex[k];if(!inc)sMap[k]=old;else if(old)["d","e","u","ue","dg"].forEach(f=>{if(!inc[f]&&old[f])inc[f]=old[f]})})}}catch(_){}}
-        if(kKeys0){auSt.textContent="Merging with the live sketches (nothing is replaced)\u2026";try{const mm=await getDoc(doc(db,"sitedata","sketchmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","sketchP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(ex).forEach(k=>{if(!(k in kMap))kMap[k]=ex[k]})}}catch(_){}}
+        if(!sKeys0&&!kKeys0){auShow("No usable entries found in this file (need MCQs with detail/example/urdu, or sketches with text + svg).");return}
+        if(sKeys0){auShow("Merging with the live study data (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","enrichmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","enrichP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(ex).forEach(k=>{const inc=sMap[k],old=ex[k];if(!inc)sMap[k]=old;else if(old)["d","e","u","ue","dg"].forEach(f=>{if(!inc[f]&&old[f])inc[f]=old[f]})})}}catch(_){}}
+        if(kKeys0){auShow("Merging with the live sketches (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","sketchmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","sketchP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(ex).forEach(k=>{if(!(k in kMap))kMap[k]=ex[k]})}}catch(_){}}
         const sKeys=Object.keys(sMap),kKeys=Object.keys(kMap);
         const CH=700000,done=[];
         const sJson=sKeys.length?JSON.stringify(sMap):"",kJson=kKeys.length?JSON.stringify(kMap):"";
@@ -9385,9 +9387,9 @@ function buildBank(host){
             try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Sketches upload complete",body:kKeys.length+" sketches are now live.",admin:true})}catch(_){}
             done.push("📐 "+kKeys.length+" sketches")}
         }finally{window.__auBusy=false}
-        auSt.textContent="✓ AUTO upload complete: "+done.join(" · ")+" — live for everyone.";
+        auShow("✓ AUTO upload complete: "+done.join(" · ")+" — live for everyone.");
         if(bgOn)window.__upEnd(true,done.join(" · ")+" — live for everyone.")
-      }catch(x){auSt.textContent="Could not upload: "+x.message;
+      }catch(x){auShow("Could not upload: "+x.message);
         try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Upload failed",body:fName+" could not be uploaded: "+String(x.message||x).slice(0,120),admin:true})}catch(_){}
         if(bgOn)window.__upEnd(false,fName+" — "+String(x.message||x).slice(0,140))}
     });
@@ -10982,7 +10984,8 @@ var HIST=[
  {at:D(2026,11,2,21,20),t:"feature",title:"Ludo + Word Games + Store",body:"Real Ludo is here: play online with friends using a room code, or offline against the computer or pass & play. Plus Word Scramble, Word Joray, Spelling Master and a Store with 10 dice, board themes and a VIP Pass. Open Quick Tools, then Game Zone."},
  {at:D(2026,11,2,21,45),t:"feature",title:"Game Zone update",body:"Word Scramble, Word Joray and Spelling Master are in the Game Zone with a Store (VIP Pass, Gold Rain FX and daily free coins). Open Quick Tools, then Game Zone."},
  {at:D(2026,11,2,21,48),t:"feature",title:"Game Zone — Word Games",body:"Word Scramble, Word Joray and Spelling Master are in the Game Zone, made from the website MCQs. Open Quick Tools, then Game Zone."},
- {at:D(2026,11,2,21,55),t:"feature",title:"7 new tools in Quick Tools",body:"Flashcards, Smart Revision Test, Speed Test, PPSC Jobs & Dates, Short Notes, Weekly Topper and Subject Chat Rooms are now inside the Quick Tools (gold button). Chat now has subject rooms — pick your subject at the top of the chat."}
+ {at:D(2026,11,2,21,55),t:"feature",title:"7 new tools in Quick Tools",body:"Flashcards, Smart Revision Test, Speed Test, PPSC Jobs & Dates, Short Notes, Weekly Topper and Subject Chat Rooms are now inside the Quick Tools (gold button). Chat now has subject rooms — pick your subject at the top of the chat."},
+ {at:D(2026,11,3,17,50),t:"feature",title:"Upload status shows instantly",body:"In Admin, the study-data upload now shows its status (file name, size and step) the moment you pick the file — no more silent wait while a big file reads and merges."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16651,7 +16654,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=118;window.__EG_BUILD=BUILD;
+  var BUILD=119;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
