@@ -1,6 +1,6 @@
 {
-  "web": 121,
+  "web": 122,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 121: Study-data upload now skips duplicates \u2014 parts that are already live are not uploaded again; only new MCQs go up."
+  "note": "BUILD 122: Admin upload now accepts everything \u2014 new MCQs, study data and sketches, combined in one file or as separate files. Duplicates are checked for MCQs too."
 }
