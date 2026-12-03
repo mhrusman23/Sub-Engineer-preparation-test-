@@ -9354,7 +9354,7 @@ function buildBank(host){
         auShow("Checking file contents…");
         const data=JSON.parse(t);
         const norm=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
-        const sMap={},kMap={};let rawS=0,rawK=0,sDup=0,sNew=0,kDup=0,kNew=0;
+        const sMap={},kMap={};let rawS=0,rawK=0,sDup=0,sNew=0,kDup=0,kNew=0;let sOut=null,kOut=null,sOldJson="",kOldJson="",sOldCount=0,kOldCount=0;
         const eatS=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const d=String(q.detail||"").trim(),ex=String(q.example||"").trim(),u=String(q.urdu||"").trim(),ue=String(q.urdu_example||"").trim(),dg=String(q.diagram_svg||"").trim();if(!d&&!ex&&!u&&!ue&&!dg)return;const o={d,e:ex,u};if(ue)o.ue=ue;if(dg)o.dg=dg;rawS++;const kk=norm(tx),pv=sMap[kk];if(pv){if(!pv.d&&o.d)pv.d=o.d;if(!pv.e&&o.e)pv.e=o.e;if(!pv.u&&o.u)pv.u=o.u;if(!pv.ue&&o.ue)pv.ue=o.ue;if(!pv.dg&&o.dg)pv.dg=o.dg}else sMap[kk]=o};
         const eatK=q=>{if(!q)return;const tx=String(q.text||q.q||"").trim();const svg=String(q.svg||q.diagram_svg||"").trim();if(!tx||!svg||svg.indexOf("<svg")!==0)return;rawK++;kMap[norm(tx)]=svg};
         const walkStudy=root=>{if(!root)return;if(Array.isArray(root.subjects))root.subjects.forEach(s=>(s.mcqs||[]).forEach(q=>{eatS(q);eatK(q)}));else if(Array.isArray(root.mcqs))root.mcqs.forEach(q=>{eatS(q);eatK(q)});else if(Array.isArray(root))root.forEach(q=>{eatS(q);eatK(q)})};
@@ -9364,19 +9364,19 @@ function buildBank(host){
         if(data&&data.sketches&&!Array.isArray(data.sketches)&&typeof data.sketches==="object")Object.keys(data.sketches).forEach(k=>{const v=data.sketches[k];if(typeof v==="string"&&v.indexOf("<svg")===0)kMap[norm(k)]=v});
         const sKeys0=Object.keys(sMap).length,kKeys0=Object.keys(kMap).length;
         if(!sKeys0&&!kKeys0){auShow("No usable entries found in this file (need MCQs with detail/example/urdu, or sketches with text + svg).");return}
-        if(sKeys0){auShow("Merging with the live study data (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","enrichmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","enrichP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(sMap).forEach(k=>{if(k in ex)sDup++;else sNew++});Object.keys(ex).forEach(k=>{const inc=sMap[k],old=ex[k];if(!inc)sMap[k]=old;else if(old)["d","e","u","ue","dg"].forEach(f=>{if(!inc[f]&&old[f])inc[f]=old[f]})})}}catch(_){}}
-        if(kKeys0){auShow("Merging with the live sketches (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","sketchmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","sketchP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(kMap).forEach(k=>{if(k in ex)kDup++;else kNew++});Object.keys(ex).forEach(k=>{if(!(k in kMap))kMap[k]=ex[k]})}}catch(_){}}
+        if(sKeys0){auShow("Merging with the live study data (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","enrichmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","enrichP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(sMap).forEach(k=>{if(k in ex)sDup++;else sNew++});sOldJson=sv.join("");sOldCount=+((mm.data()||{}).count||0);const mg={};Object.keys(ex).forEach(k=>{const inc=sMap[k],old=ex[k];if(!inc)mg[k]=old;else{const o={};["d","e","u","ue","dg"].forEach(f=>{const v=inc[f]||old[f];if(v)o[f]=v});mg[k]=o}});Object.keys(sMap).forEach(k=>{if(!(k in mg))mg[k]=sMap[k]});sOut=mg}}catch(_){}}
+        if(kKeys0){auShow("Merging with the live sketches (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","sketchmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","sketchP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(kMap).forEach(k=>{if(k in ex)kDup++;else kNew++});kOldJson=sv.join("");kOldCount=+((mm.data()||{}).count||0);const mg2={};Object.keys(ex).forEach(k=>{mg2[k]=(k in kMap)?kMap[k]:ex[k]});Object.keys(kMap).forEach(k=>{if(!(k in mg2))mg2[k]=kMap[k]});kOut=mg2}}catch(_){}}
         if(!sDup&&!sNew)sNew=sKeys0;if(!kDup&&!kNew)kNew=kKeys0;
-        const sKeys=Object.keys(sMap),kKeys=Object.keys(kMap);
+        const sFin=sOut||sMap,kFin=kOut||kMap;const sKeys=Object.keys(sFin),kKeys=Object.keys(kFin);
         const CH=700000,done=[];
-        const sJson=sKeys.length?JSON.stringify(sMap):"",kJson=kKeys.length?JSON.stringify(kMap):"";
+        const sJson=sKeys.length?JSON.stringify(sFin):"",kJson=kKeys.length?JSON.stringify(kFin):"";
         const sParts=sJson?Math.ceil(sJson.length/CH):0,kParts=kJson?Math.ceil(kJson.length/CH):0;
         const total=(sParts?sParts+1:0)+(kParts?kParts+1:0);let step=0;
         window.__auBusy=true;
         const dupF=rawS-sKeys0,dupFK=rawK-kKeys0;
         const repL=["\u{1F50D} <b>File check complete</b> \u2014 before upload:"];
-        if(sKeys0)repL.push("\u{1F4DA} Study data: <b>"+sKeys0+"</b> MCQs in file \u00B7 <b>"+sDup+"</b> already live (duplicate) \u00B7 <b style=\"color:#7EE2A8\">"+sNew+" new</b> will be added"+(dupF>0?" \u00B7 \u26A0\uFE0F "+dupF+" duplicates inside the file (counted once)":""));
-        if(kKeys0)repL.push("\u{1F4D0} Sketches: <b>"+kKeys0+"</b> in file \u00B7 <b>"+kDup+"</b> already live (duplicate) \u00B7 <b style=\"color:#7EE2A8\">"+kNew+" new</b>"+(dupFK>0?" \u00B7 \u26A0\uFE0F "+dupFK+" duplicates inside the file":""));
+        if(sKeys0)repL.push("\u{1F4DA} Study data: <b>"+sKeys0+"</b> MCQs in file \u00B7 <b>"+sDup+"</b> already live (duplicate \u2014 not uploaded again) \u00B7 <b style=\"color:#7EE2A8\">"+sNew+" new</b> will be added"+(dupF>0?" \u00B7 \u26A0\uFE0F "+dupF+" duplicates inside the file (counted once)":""));
+        if(kKeys0)repL.push("\u{1F4D0} Sketches: <b>"+kKeys0+"</b> in file \u00B7 <b>"+kDup+"</b> already live (duplicate \u2014 not uploaded again) \u00B7 <b style=\"color:#7EE2A8\">"+kNew+" new</b>"+(dupFK>0?" \u00B7 \u26A0\uFE0F "+dupFK+" duplicates inside the file":""));
         auSt.textContent="File check: "+(sKeys0?("Study "+sKeys0+" MCQs ("+sDup+" duplicate, "+sNew+" new) "):"")+(kKeys0?("Sketches "+kKeys0+" ("+kDup+" duplicate, "+kNew+" new)"):"")+"\u2014 tap Upload now or Cancel.";
         try{auProg.style.display="block";auProg.innerHTML="\u2B06 <b>"+fName+"</b> \u00B7 "+(f.size/1048576).toFixed(1)+" MB<br>"+repL.join("<br>")+"<div style=\"display:flex;gap:8px;margin-top:10px\"><button id=\"auGo\" style=\"flex:1;background:#C9A227;color:#14224D;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px;cursor:pointer\">\u2B06 Upload now</button><button id=\"auNo\" style=\"flex:1;background:#fff;color:#14224D;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px;cursor:pointer\">\u2716 Cancel</button></div>";auProg.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}
         const goOn=await new Promise(res=>{const g=document.getElementById("auGo"),n=document.getElementById("auNo");if(g)g.onclick=()=>res(true);if(n)n.onclick=()=>res(false);if(!g&&!n)res(true)});
@@ -9385,17 +9385,17 @@ function buildBank(host){
         const prog=msg=>{auSt.textContent=msg;if(bgOn)window.__upAdd(0,msg)};
         try{
           if(sKeys.length){
-            for(let i=0;i<sParts;i++){const sl=sJson.slice(i*CH,(i+1)*CH);prog("Uploading study data part "+(i+1)+" of "+sParts+"…");await setDoc(doc(db,"sitedata","enrichP"+i),{data:sl});step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+sParts+" · Study data")}
-            await setDoc(doc(db,"sitedata","enrichmeta"),{parts:sParts,count:sKeys.length,version:Date.now()});step++;if(bgOn)window.__upFrac(step/total,"Study data saved · finishing…");
-            try{window.__ENRICH=sMap}catch(_){}
-            try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Study data upload complete",body:sKeys.length+" MCQs of study data are now live.",admin:true})}catch(_){}
-            done.push("📚 "+sKeys.length+" study MCQs")}
+            let sWr=0;for(let i=0;i<sParts;i++){const sl=sJson.slice(i*CH,(i+1)*CH);if(sOldJson&&sl===sOldJson.slice(i*CH,(i+1)*CH)){prog("Study data part "+(i+1)+" of "+sParts+" — already live, skipped");step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+sParts+" · already live, skipped")}else{prog("Uploading study data part "+(i+1)+" of "+sParts+"…");await setDoc(doc(db,"sitedata","enrichP"+i),{data:sl});sWr++;step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+sParts+" · Study data")}}
+            if(sWr||sKeys.length!==sOldCount){await setDoc(doc(db,"sitedata","enrichmeta"),{parts:sParts,count:sKeys.length,version:Date.now()})}step++;if(bgOn)window.__upFrac(step/total,"Study data saved · finishing…");
+            try{window.__ENRICH=sFin}catch(_){}
+            try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Study data upload complete",body:sNew+" new study MCQs are now live ("+sDup+" duplicates skipped).",admin:true})}catch(_){}
+            done.push("📚 "+sNew+" new study MCQs · "+sDup+" duplicates skipped")}
           if(kKeys.length){
-            for(let i=0;i<kParts;i++){const sl=kJson.slice(i*CH,(i+1)*CH);prog("Uploading sketches part "+(i+1)+" of "+kParts+"…");await setDoc(doc(db,"sitedata","sketchP"+i),{data:sl});step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+kParts+" · Sketches")}
-            await setDoc(doc(db,"sitedata","sketchmeta"),{parts:kParts,count:kKeys.length,version:Date.now()});step++;if(bgOn)window.__upFrac(step/total,"Sketches saved · finishing…");
-            try{window.__SKETCH=kMap}catch(_){}
-            try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Sketches upload complete",body:kKeys.length+" sketches are now live.",admin:true})}catch(_){}
-            done.push("📐 "+kKeys.length+" sketches")}
+            let kWr=0;for(let i=0;i<kParts;i++){const sl=kJson.slice(i*CH,(i+1)*CH);if(kOldJson&&sl===kOldJson.slice(i*CH,(i+1)*CH)){prog("Sketches part "+(i+1)+" of "+kParts+" — already live, skipped");step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+kParts+" · already live, skipped")}else{prog("Uploading sketches part "+(i+1)+" of "+kParts+"…");await setDoc(doc(db,"sitedata","sketchP"+i),{data:sl});kWr++;step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+kParts+" · Sketches")}}
+            if(kWr||kKeys.length!==kOldCount){await setDoc(doc(db,"sitedata","sketchmeta"),{parts:kParts,count:kKeys.length,version:Date.now()})}step++;if(bgOn)window.__upFrac(step/total,"Sketches saved · finishing…");
+            try{window.__SKETCH=kFin}catch(_){}
+            try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Sketches upload complete",body:kNew+" new sketches are now live ("+kDup+" duplicates skipped).",admin:true})}catch(_){}
+            done.push("📐 "+kNew+" new sketches · "+kDup+" duplicates skipped")}
         }finally{window.__auBusy=false}
         auShow("✓ AUTO upload complete: "+done.join(" · ")+" — live for everyone.");
         if(bgOn)window.__upEnd(true,done.join(" · ")+" — live for everyone.")
@@ -10996,7 +10996,8 @@ var HIST=[
  {at:D(2026,11,2,21,48),t:"feature",title:"Game Zone — Word Games",body:"Word Scramble, Word Joray and Spelling Master are in the Game Zone, made from the website MCQs. Open Quick Tools, then Game Zone."},
  {at:D(2026,11,2,21,55),t:"feature",title:"7 new tools in Quick Tools",body:"Flashcards, Smart Revision Test, Speed Test, PPSC Jobs & Dates, Short Notes, Weekly Topper and Subject Chat Rooms are now inside the Quick Tools (gold button). Chat now has subject rooms — pick your subject at the top of the chat."},
  {at:D(2026,11,3,17,50),t:"feature",title:"Upload status shows instantly",body:"In Admin, the study-data upload now shows its status (file name, size and step) the moment you pick the file — no more silent wait while a big file reads and merges."},
- {at:D(2026,11,3,18,25),t:"feature",title:"Upload checks duplicates first",body:"The Admin study-data upload now checks your file before uploading and shows how many MCQs are already live (duplicates) and how many are new — then uploads only when you tap Upload now."}
+ {at:D(2026,11,3,18,25),t:"feature",title:"Upload checks duplicates first",body:"The Admin study-data upload now checks your file before uploading and shows how many MCQs are already live (duplicates) and how many are new — then uploads only when you tap Upload now."},
+ {at:D(2026,11,3,18,30),t:"feature",title:"Duplicates are not uploaded again",body:"The study-data upload now skips MCQs that are already live — only new ones are uploaded, so repeat uploads are fast and light."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16665,7 +16666,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=120;window.__EG_BUILD=BUILD;
+  var BUILD=121;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
