@@ -1861,6 +1861,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
   }
   function bankSwap(nb){
     if(!nb||!Array.isArray(nb.S)||!Array.isArray(nb.SUB)||!Array.isArray(nb.Q0))return false;
+    if(window.__gsPurge)nb=window.__gsPurge(nb);   /* BUILD 123: GS: subjects har live update par bhi saaf */
     function swap(dst,src){dst.length=0;for(var i=0;i<src.length;i++)dst.push(src[i])}
     swap(S,nb.S);swap(SUB,nb.SUB);
     if(Array.isArray(nb.CARDS)){swap(CARDS,nb.CARDS);
@@ -7354,6 +7355,7 @@ function openAcct(focus){
 }
 
 function startApp(bank){
+  bank=gsPurgeBank(bank);   /* BUILD 123: GS: subjects screen par kabhi nahi ayenge */
   started=true;
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(_){}   /* phone ko kaho ke app ki saved copy (offline data) delete na kare - app hamesha phone se khulegi, hang nahi hogi */
   $("gate").remove();userbar();
@@ -7489,6 +7491,35 @@ window.__upHost=()=>{if(window.__upFileMode){const h=document.getElementById("au
 window.__upEnd=(ok,text)=>{window.__upSt=null;window.__auBusy=false;try{if(window.__upWL){window.__upWL.release();window.__upWL=null}}catch(_){}
   const p=window.__upHost();window.__upFileMode=false;p.dataset.done="1";p.innerHTML=(ok?"✓ <b>Upload complete</b> — ":"✕ <b>Upload failed</b> — ")+String(text||"").replace(/[<>&"]/g,"")+(p.id==="egUpPill"?"<br><span style=\"opacity:.85\">Tap to close.</span>":"");if(ok)setTimeout(()=>{try{if(p.id==="egUpPill")p.remove();else{p.innerHTML="";p.style.display="none"}}catch(_){}},15000)};
 
+/* BUILD 123 · GS PURGE: E23 Search ke saved topics ("GS: ...") ghalti se bank me
+   subject ban kar dashboard par course cards ki surat me aa gaye thay. Ye function
+   kisi bhi bank copy se GS: subjects, un ke sections aur un ke sawal hamesha ke
+   liye nikal deta hai (index remap ke sath). Asal topics ai_pool me mehfooz rehte
+   hain — Searched folder waisa hi chalta hai. */
+function gsPurgeBank(bk){
+  if(!bk||!Array.isArray(bk.SUB)||!Array.isArray(bk.S)||!Array.isArray(bk.Q0))return bk;
+  const bad=new Set();
+  bk.SUB.forEach((s,i)=>{if(/^GS:\s/i.test(String(s&&s.name||"")))bad.add(i)});
+  if(!bad.size)return bk;
+  const subMap={},nSUB=[];
+  bk.SUB.forEach((s,i)=>{if(!bad.has(i)){subMap[i]=nSUB.length;nSUB.push(s)}});
+  const secMap={},nS=[];
+  bk.S.forEach((x,i)=>{if(x&&subMap[x.sub]!=null){secMap[i]=nS.length;nS.push(Object.assign({},x,{sub:subMap[x.sub]}))}});
+  const nQ0=bk.Q0.filter(q=>q&&secMap[q.sec]!=null).map(q=>Object.assign({},q,{sec:secMap[q.sec]}));
+  let nCARDS=bk.CARDS;
+  if(Array.isArray(bk.CARDS)){
+    nCARDS=[];
+    bk.CARDS.forEach(c=>{
+      if(!c||!Array.isArray(c.subs)){nCARDS.push(c);return}
+      const hadBad=c.subs.some(si=>bad.has(si));
+      const subs=c.subs.filter(si=>subMap[si]!=null).map(si=>subMap[si]);
+      if(!subs.length&&hadBad)return;
+      nCARDS.push(Object.assign({},c,{subs}));
+    });
+  }
+  return Object.assign({},bk,{S:nS,SUB:nSUB,CARDS:nCARDS,Q0:nQ0});
+}
+window.__gsPurge=gsPurgeBank;
 async function publishBank(bank){
   const bad=validBank(bank);if(bad)throw new Error(bad);
   /* BUILD 55 · STALE-COPY GUARD: agar server par is copy se NAYI bank pehle hi publish
@@ -7503,6 +7534,7 @@ async function publishBank(bank){
     if(_sv&&window.__BANKV&&_sv>(+window.__BANKV||0))_stale=true;
   }catch(_){}
   if(_stale)throw new Error("This copy is out of date \u2014 newer changes were already published from another device/app. Reload the site (Menu \u2192 Update & Fix Website) and try again. Nothing was overwritten.");
+  bank=gsPurgeBank(bank);   /* BUILD 123: GS: search subjects kabhi bank me publish nahi honge */
   /* BUILD 37 · VIP HARD LOCK: pehle purana vipbank wapas jor kar FULL bank banao (jis
      session se bhi publish ho, premium sawal kabhi zaya na hon), phir current VIP setting
      ke hisab se dobara split karo. vipbank hamesha PEHLE likha jata hai — us ki write fail
@@ -11026,7 +11058,8 @@ var HIST=[
  {at:D(2026,11,3,17,50),t:"feature",title:"Upload status shows instantly",body:"In Admin, the study-data upload now shows its status (file name, size and step) the moment you pick the file — no more silent wait while a big file reads and merges."},
  {at:D(2026,11,3,18,25),t:"feature",title:"Upload checks duplicates first",body:"The Admin study-data upload now checks your file before uploading and shows how many MCQs are already live (duplicates) and how many are new — then uploads only when you tap Upload now."},
  {at:D(2026,11,3,18,30),t:"feature",title:"Duplicates are not uploaded again",body:"The study-data upload now skips MCQs that are already live — only new ones are uploaded, so repeat uploads are fast and light."},
- {at:D(2026,11,3,18,50),t:"feature",title:"One upload for everything",body:"The Admin upload now accepts new MCQs too — one combined file (MCQs + sketches + study data) or separate files. Duplicates are checked and skipped for MCQs as well."}
+ {at:D(2026,11,3,18,50),t:"feature",title:"One upload for everything",body:"The Admin upload now accepts new MCQs too — one combined file (MCQs + sketches + study data) or separate files. Duplicates are checked and skipped for MCQs as well."},
+ {at:D(2026,11,3,18,55),t:"fix",title:"Search topics cleaned from courses",body:"Searched topics (GS) no longer appear as course cards on the dashboard, and they can never be published into the question bank again."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16695,7 +16728,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=122;window.__EG_BUILD=BUILD;
+  var BUILD=123;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

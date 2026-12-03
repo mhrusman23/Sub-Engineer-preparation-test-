@@ -1,6 +1,6 @@
 {
-  "web": 122,
+  "web": 123,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 122: Admin upload now accepts everything \u2014 new MCQs, study data and sketches, combined in one file or as separate files. Duplicates are checked for MCQs too."
+  "note": "BUILD 123: Searched topics (GS) no longer appear as course cards, and they can never enter the question bank again \u2014 permanent fix."
 }
