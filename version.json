@@ -1,6 +1,6 @@
 {
-  "web": 119,
+  "web": 120,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 119: Admin study-data upload now shows its status (file name, size and step) the moment you pick the file \u2014 no silent wait while a big file reads and merges."
+  "note": "BUILD 120: Admin study-data upload now checks the file first and shows duplicates (already live) vs new MCQs, then uploads only when you tap Upload now."
 }
