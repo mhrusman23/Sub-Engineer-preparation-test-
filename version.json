@@ -1,6 +1,6 @@
 {
-  "web": 127,
+  "web": 128,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 127: Upload Login changes now require email verification \u2014 a verify link is sent to the email, and the login becomes admin only after verification + Activate."
+  "note": "BUILD 128: Upload Login changes now use a 6-digit verification CODE emailed to the owner Gmail (Resend). Set the free Resend key once in the same Settings section."
 }
