@@ -1,6 +1,6 @@
 {
-  "web": 125,
+  "web": 126,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 125: Website Settings now has an Upload Login option \u2014 set an email + password there to create a separate admin login (besides Google) for uploads."
+  "note": "BUILD 126: Upload Login in Website Settings now updates on every Save \u2014 a new username replaces the old admin login, and a new password updates the old one."
 }
