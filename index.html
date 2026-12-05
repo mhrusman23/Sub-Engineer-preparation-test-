@@ -4341,7 +4341,7 @@ if(a.html){var k=adKey(a),tr=!!trusted[k];var f=document.createElement("iframe")
 })();
 </script>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,setPersistence,browserSessionPersistence,browserLocalPersistence,signInAnonymously,onAuthStateChanged,signOut,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,RecaptchaVerifier,signInWithPhoneNumber,reload} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 import {initializeFirestore,doc,getDoc,getDocs,setDoc,updateDoc,deleteDoc,addDoc,collection,query,where,orderBy,limit,startAfter,writeBatch,serverTimestamp,Timestamp,onSnapshot,increment} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
 import {initializeAppCheck,ReCaptchaEnterpriseProvider} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app-check.js";
@@ -5735,6 +5735,36 @@ function buildWebset(){
     wackSave.disabled=false;
   };
   wackRow.append(wack,wackEye,wackSave);box.appendChild(wackRow);box.appendChild(wackSt);
+  box.appendChild(el("div","label","\u{1F511} Upload Login (username + password) \u2014 a separate admin login besides Google, for uploads. Set an email + password here: the account is created at once and made an admin (manager), so this login can open the Admin panel and run AUTO upload. The password stays with Firebase only \u2014 it is never saved in these settings. Sign in with it from the login screen's 'Gmail / Email' tab:"));
+  const wupSt0=el("div","label st");wupSt0.textContent="Current upload login: checking\u2026";box.appendChild(wupSt0);
+  const wupE=el("input");wupE.id="wsUpEmail";wupE.type="email";wupE.autocomplete="off";wupE.spellcheck=false;wupE.placeholder="Login email (username) \u2014 e.g. engrupload@gmail.com";wupE.style.cssText="width:100%";box.appendChild(wupE);
+  getDoc(doc(db,"sitedata","uplogin")).then(s=>{const em=s.exists()?String((s.data()||{}).email||""):"";wupSt0.textContent=em?("Current upload login: "+em):"Current upload login: not set yet";if(em&&!wupE.value)wupE.value=em}).catch(()=>{wupSt0.textContent=""});
+  const wupRow=el("div");wupRow.style.cssText="display:flex;gap:8px;align-items:center;margin-top:6px";
+  const wupP=el("input");wupP.id="wsUpPw";wupP.type="password";wupP.autocomplete="new-password";wupP.spellcheck=false;wupP.placeholder="Set password (min 6 characters)";wupP.style.cssText="flex:1";
+  const wupEye=el("button","btn","\u{1F441}");wupEye.type="button";wupEye.title="Show / hide password";wupEye.style.cssText="padding:6px 12px";
+  wupEye.onclick=()=>{wupP.type=wupP.type==="password"?"text":"password"};
+  const wupBtn=el("button","btn primary","\u{1F511} Set up login");wupBtn.type="button";wupBtn.style.cssText="padding:6px 14px;white-space:nowrap";
+  const wupSt=el("div","label st");
+  wupBtn.onclick=async()=>{
+    const em=wupE.value.trim().toLowerCase(),pw=wupP.value;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){wupSt.textContent="Enter a valid email \u2014 that email works as the username.";return}
+    if(pw.length<6){wupSt.textContent="Password must be at least 6 characters.";return}
+    wupBtn.disabled=true;wupSt.textContent="Setting up\u2026";
+    try{
+      const sapp=initializeApp(CFG.firebase,"uplogin"+Date.now());
+      const sauth=getAuth(sapp);let created=true;
+      try{await createUserWithEmailAndPassword(sauth,em,pw)}
+      catch(e){if(e&&e.code==="auth/email-already-in-use")created=false;else throw e}
+      try{await signOut(sauth)}catch(_){}
+      try{await deleteApp(sapp)}catch(_){}
+      await setDoc(doc(db,"managers",em),{email:em,addedAt:serverTimestamp()});
+      await setDoc(doc(db,"sitedata","uplogin"),{email:em,updatedAt:serverTimestamp()},{merge:true});
+      wupSt0.textContent="Current upload login: "+em;wupP.value="";
+      wupSt.textContent=created?"\u2713 Login ready \u2014 account created and made admin. You can now sign in with this email + password from the login screen's 'Gmail / Email' tab.":"\u2713 This email already had an account, so its password was NOT changed here (change it from the login screen's 'Forgot password?'). It is now an admin.";
+    }catch(e){wupSt.textContent="Failed: "+(((e&&e.code)||(e&&e.message)||e))+((e&&e.code==="auth/operation-not-allowed")?" \u2014 Email/Password sign-in is OFF in Firebase Console (Authentication \u2192 Sign-in method \u2192 Email/Password \u2192 Enable).":"")}
+    wupBtn.disabled=false;
+  };
+  wupRow.append(wupP,wupEye,wupBtn);box.appendChild(wupRow);box.appendChild(wupSt);
   sec("💬 WhatsApp");
   box.appendChild(el("div","label","WhatsApp numbers - the file credits show a WhatsApp icon instead of the number (tap the icon to open a chat):"));
   box.appendChild(el("div","label","WhatsApp - Usman Amjad:"));
@@ -11061,7 +11091,8 @@ var HIST=[
  {at:D(2026,11,3,18,30),t:"feature",title:"Duplicates are not uploaded again",body:"The study-data upload now skips MCQs that are already live — only new ones are uploaded, so repeat uploads are fast and light."},
  {at:D(2026,11,3,18,50),t:"feature",title:"One upload for everything",body:"The Admin upload now accepts new MCQs too — one combined file (MCQs + sketches + study data) or separate files. Duplicates are checked and skipped for MCQs as well."},
  {at:D(2026,11,3,18,55),t:"fix",title:"Search topics cleaned from courses",body:"Searched topics (GS) no longer appear as course cards on the dashboard, and they can never be published into the question bank again."},
- {at:D(2026,11,3,19,0),t:"fix",title:"GS course cards removed",body:"The empty GS course cards left behind on the dashboard are now removed as well."}
+ {at:D(2026,11,3,19,0),t:"fix",title:"GS course cards removed",body:"The empty GS course cards left behind on the dashboard are now removed as well."},
+ {at:D(2026,11,4,19,45),t:"feature",title:"Upload Login in Settings",body:"Website Settings now has an Upload Login option: set an email + password there and that admin login can be used for uploads besides Google."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16730,7 +16761,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=124;window.__EG_BUILD=BUILD;
+  var BUILD=125;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

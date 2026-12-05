@@ -1,6 +1,6 @@
 {
-  "web": 124,
+  "web": 125,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 124: GS course-card shells are now removed too \u2014 the dashboard grid is fully clean."
+  "note": "BUILD 125: Website Settings now has an Upload Login option \u2014 set an email + password there to create a separate admin login (besides Google) for uploads."
 }
