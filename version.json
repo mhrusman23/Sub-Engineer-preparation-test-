@@ -1,6 +1,6 @@
 {
-  "web": 133,
+  "web": 134,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 133: AUTO upload now accepts every MCQ answer format (answer as number or as text) - no valid file is refused."
+  "note": "BUILD 134: bank publishing sends small parts (2 at a time) with a longer per-part timeout - uploads keep moving on slow networks instead of timing out."
 }
