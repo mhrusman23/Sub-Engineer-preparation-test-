@@ -7561,12 +7561,12 @@ window.__upMB=b=>(b/1048576).toFixed(1)+" MB";
 window.__upT=s=>{if(!isFinite(s)||s<0)return"—";s=Math.round(s);if(s<60)return"~"+s+" s";const m=Math.floor(s/60),r=s%60;return"~"+m+" min"+(r?" "+r+" s":"")};
 window.__upEl=()=>{let p=document.getElementById("egUpPill");if(!p){p=document.createElement("div");p.id="egUpPill";p.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:100070;width:min(430px,92vw);background:#14224D;color:#fff;border:1.5px solid #C9A227;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;line-height:1.45";p.addEventListener("click",()=>{if(p.dataset.done)p.remove()});document.body.appendChild(p)}return p};
 window.__upRender=()=>{const st=window.__upSt;if(!st)return;const p=window.__upHost();delete p.dataset.done;const el=(Date.now()-st.t0)/1000,sp=el>1?st.done/el:0,pct=st.total?Math.min(100,Math.round(st.done/st.total*100)):0,rem=sp>0?(st.total-st.done)/sp:Infinity;
-  p.innerHTML="⬆ <b>Uploading in the background</b><div style=\"opacity:.85;word-break:break-all\">"+st.name+"</div><div style=\"font-size:26px;font-weight:800;color:#E9C46A;margin:4px 0 0\">"+pct+"%</div><div style=\"height:8px;background:rgba(255,255,255,.22);border-radius:99px;margin:6px 0 8px;overflow:hidden\"><div style=\"height:100%;width:"+pct+"%;background:linear-gradient(90deg,#C9A227,#E9C46A);border-radius:99px;transition:width .3s\"></div></div><div style=\"display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap\"><span>⚡ <b style=\"color:#E9C46A\">"+(sp>=1048576?(sp/1048576).toFixed(2)+" MB/s":Math.max(0,Math.round(sp/1024))+" KB/s")+"</b></span><span>📦 <b style=\"color:#E9C46A\">"+window.__upMB(st.done)+" / "+window.__upMB(st.total)+"</b></span><span>⏳ <b style=\"color:#E9C46A\">"+window.__upT(rem)+"</b> left</span></div><div style=\"display:flex;justify-content:space-between;gap:6px;margin-top:3px;opacity:.9\"><span>"+st.label+"</span><span>"+window.__upMB(Math.max(0,st.total-st.done))+" remaining</span></div>"};
-window.__upStart=(name,total,label)=>{window.__upSt={name:String(name||"file").replace(/[<>&"]/g,""),total:Math.max(1,total||1),done:0,t0:Date.now(),label:label||""};window.__auBusy=true;try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{window.__upWL=w}).catch(()=>{})}catch(_){}window.__upRender()};
+  p.innerHTML="⬆ <b>Uploading in the background</b><div style=\"opacity:.85;word-break:break-all\">"+st.name+"</div><div style=\"font-size:26px;font-weight:800;color:#E9C46A;margin:4px 0 0\">"+pct+"%</div><div style=\"height:8px;background:rgba(255,255,255,.22);border-radius:99px;margin:6px 0 8px;overflow:hidden\"><div style=\"height:100%;width:"+pct+"%;background:linear-gradient(90deg,#C9A227,#E9C46A);border-radius:99px;transition:width .3s\"></div></div><div style=\"display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap\"><span>⚡ <b style=\"color:#E9C46A\">"+(sp>=1048576?(sp/1048576).toFixed(2)+" MB/s":Math.max(0,Math.round(sp/1024))+" KB/s")+"</b></span><span>📦 <b style=\"color:#E9C46A\">"+window.__upMB(st.done)+" / "+window.__upMB(st.total)+"</b></span><span>⏳ <b style=\"color:#E9C46A\">"+window.__upT(rem)+"</b> left</span></div><div style=\"display:flex;justify-content:space-between;gap:6px;margin-top:3px;opacity:.9\"><span>"+st.label+"</span><span>"+window.__upMB(Math.max(0,st.total-st.done))+" remaining</span></div><div style=\"margin-top:8px;text-align:right\"><button id=\"egUpStop\" style=\"background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:4px 12px;font-size:12px;cursor:pointer\">\u2715 Stop upload</button></div>";const _sb=document.getElementById("egUpStop");if(_sb)_sb.onclick=(e)=>{e.stopPropagation();window.__upStopReq=true;_sb.textContent="Stopping\u2026";_sb.disabled=true}};
+window.__upStart=(name,total,label)=>{window.__upStopReq=false;window.__upSt={name:String(name||"file").replace(/[<>&"]/g,""),total:Math.max(1,total||1),done:0,t0:Date.now(),label:label||""};window.__auBusy=true;try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{window.__upWL=w}).catch(()=>{})}catch(_){}window.__upRender()};
 window.__upAdd=(bytes,label)=>{const st=window.__upSt;if(!st)return;st.done+=bytes||0;if(label)st.label=label;window.__upRender()};
 window.__upFrac=(frac,label)=>{const st=window.__upSt;if(!st)return;st.done=Math.max(st.done,Math.round(st.total*Math.min(1,Math.max(0,frac||0))));if(label)st.label=label;window.__upRender()};
 window.__upHost=()=>{if(window.__upFileMode){const h=document.getElementById("auProg");if(h){const p=document.getElementById("egUpPill");if(p)p.style.display="none";h.style.display="block";return h}}const p=window.__upEl();p.style.display="";return p};
-window.__upEnd=(ok,text)=>{window.__upSt=null;window.__auBusy=false;try{if(window.__upWL){window.__upWL.release();window.__upWL=null}}catch(_){}
+window.__upEnd=(ok,text)=>{window.__upSt=null;window.__auBusy=false;window.__upStopReq=false;try{if(window.__upWL){window.__upWL.release();window.__upWL=null}}catch(_){}
   const p=window.__upHost();window.__upFileMode=false;p.dataset.done="1";p.innerHTML=(ok?"✓ <b>Upload complete</b> — ":"✕ <b>Upload failed</b> — ")+String(text||"").replace(/[<>&"]/g,"")+(p.id==="egUpPill"?"<br><span style=\"opacity:.85\">Tap to close.</span>":"");if(ok)setTimeout(()=>{try{if(p.id==="egUpPill")p.remove();else{p.innerHTML="";p.style.display="none"}}catch(_){}},15000)};
 
 /* BUILD 123 · GS PURGE: E23 Search ke saved topics ("GS: ...") ghalti se bank me
@@ -7642,27 +7642,30 @@ async function publishBank(bank){
   }
   let _upVipLen=0;
   const CH=200000,splitStr=function(str){const pieces=[];for(let i=0;i<str.length;){let e=Math.min(i+CH,str.length);if(e<str.length){const c=str.charCodeAt(e-1);if(c>=0xD800&&c<=0xDBFF)e--}pieces.push(str.slice(i,e));i=e}return pieces};
+  /* BUILD 129 - chunk-wise publish: har hissa alag commit, 45s timeout, 3 retries, Stop button.
+     Pehle poora bank Aik hi bare commit me jata tha - slow net par wo 0% par hang ho jata tha. */
+  const upCommit=async(ops)=>{for(let att=1;att<=3;att++){const bt=writeBatch(db);for(const o of ops){if(o.del)bt.delete(o.ref);else bt.set(o.ref,o.data)}try{await Promise.race([bt.commit(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Network timeout")),45000))]);return}catch(e){if(att>=3)throw e;window.__upAdd(0,"Network slow - retrying this part ("+att+" of 3)\u2026");await new Promise(r=>setTimeout(r,1500*att))}}};
   window.__VIPBANK_OK=true;
   if(vipQs.length){
     const vpieces=splitStr(JSON.stringify({Q0:vipQs,subjects:premNames})),vver=Date.now();_upVipLen=vpieces.reduce((a,p)=>a+p.length,0);
     let voldParts=0;try{const vm=await getDoc(doc(db,"meta","vipbank"));if(vm.exists())voldParts=vm.data().parts||0}catch(_){}
-    const vb=writeBatch(db);
-    vpieces.forEach((p,i)=>vb.set(doc(db,"vipbank","p"+i),{i,v:vver,data:p}));
-    for(let i=vpieces.length;i<voldParts;i++)vb.delete(doc(db,"vipbank","p"+i));
-    vb.set(doc(db,"meta","vipbank"),{version:vver,parts:vpieces.length,count:vipQs.length,subjects:premNames,updatedAt:serverTimestamp()});
-    try{await vb.commit();_vipCache={version:vver,qs:vipQs,subjects:premNames};window.__VIP_SPLIT="on"}catch(e){window.__VIPBANK_OK=false;throw e}
+    const vops=[];
+    vpieces.forEach((p,i)=>vops.push({ref:doc(db,"vipbank","p"+i),data:{i,v:vver,data:p}}));
+    for(let i=vpieces.length;i<voldParts;i++)vops.push({ref:doc(db,"vipbank","p"+i),del:1});
+    vops.push({ref:doc(db,"meta","vipbank"),data:{version:vver,parts:vpieces.length,count:vipQs.length,subjects:premNames,updatedAt:serverTimestamp()}});
+    try{for(let s=0;s<vops.length;s+=8){if(window.__upStopReq)throw new Error("__upstopped");await upCommit(vops.slice(s,s+8))}_vipCache={version:vver,qs:vipQs,subjects:premNames};window.__VIP_SPLIT="on"}catch(e){window.__VIPBANK_OK=false;throw e}
   }
   const json=JSON.stringify(free),version=Date.now(),pieces=splitStr(json);
   const _upTotLen=pieces.reduce((a,p)=>a+p.length,0);window.__upStart("Website bank — publishing to everyone",_upVipLen+_upTotLen,"Publishing bank…");if(_upVipLen)window.__upAdd(_upVipLen,"Premium bank saved · publishing main bank…");
   let oldParts=0;
   try{const m=await getDoc(doc(db,"meta","bank"));if(m.exists())oldParts=m.data().parts||0}catch(e){}
-  const b=writeBatch(db);
-  pieces.forEach((p,i)=>b.set(doc(db,"bank","p"+i),{i,v:version,data:p}));
-  for(let i=pieces.length;i<oldParts;i++)b.delete(doc(db,"bank","p"+i));
-  b.set(doc(db,"meta","bank"),{version,parts:pieces.length,count:free.Q0.length,updatedAt:serverTimestamp()});
+  const bops=[];
+  pieces.forEach((p,i)=>bops.push({ref:doc(db,"bank","p"+i),data:{i,v:version,data:p},len:p.length}));
+  for(let i=pieces.length;i<oldParts;i++)bops.push({ref:doc(db,"bank","p"+i),del:1,len:0});
+  bops.push({ref:doc(db,"meta","bank"),data:{version,parts:pieces.length,count:free.Q0.length,updatedAt:serverTimestamp()},len:0});
   window.__BANKV=version;
-  try{await b.commit()}catch(e){window.__upEnd(false,"Bank publish failed: "+(e&&e.message||e));throw e}
-  window.__upAdd(_upTotLen,"Finalizing…");
+  try{const GRP=6,TG=Math.ceil(bops.length/GRP);for(let s=0,g=1;s<bops.length;s+=GRP,g++){if(window.__upStopReq)throw new Error("__upstopped");const grp=bops.slice(s,s+GRP);await upCommit(grp);window.__upAdd(grp.reduce((x,o)=>x+(o.len||0),0),"Publishing bank - part "+g+" of "+TG+"\u2026")}}catch(e){if(e&&e.message==="__upstopped"){window.__upEnd(false,"Upload stopped - the live bank was not changed.");throw e}window.__upEnd(false,"Bank publish failed: "+(e&&e.message||e));throw e}
+  window.__upAdd(0,"Finalizing…");
   if(vipKnown&&!vipQs.length){
     /* kuch bhi premium nahi raha — purana vipbank saaf kar do (best effort, fail ho to
        bhi nuqsan nahi: merge dedupe duplicate nahi banata) */
@@ -11143,7 +11146,8 @@ var HIST=[
  {at:D(2026,11,4,19,45),t:"feature",title:"Upload Login in Settings",body:"Website Settings now has an Upload Login option: set an email + password there and that admin login can be used for uploads besides Google."},
  {at:D(2026,11,4,19,55),t:"feature",title:"Upload Login now updates on Save",body:"Saving a new username or password in the Upload Login settings now replaces the old login: a new email becomes the admin login, and a new password updates the old one."},
  {at:D(2026,11,4,20,5),t:"feature",title:"Upload Login \u2014 email verification",body:"Changing the Upload Login now needs email verification: a verify link is sent to the new email, and the login becomes admin only after it is verified and activated."},
- {at:D(2026,11,4,20,15),t:"feature",title:"Upload Login \u2014 verification CODE",body:"Upload Login changes now use a 6-digit code emailed to the owner Gmail (via Resend): type the code in Settings and the new login becomes admin. The email key is set in the same section."}
+ {at:D(2026,11,4,20,15),t:"feature",title:"Upload Login \u2014 verification CODE",body:"Upload Login changes now use a 6-digit code emailed to the owner Gmail (via Resend): type the code in Settings and the new login becomes admin. The email key is set in the same section."},
+ {at:D(2026,11,4,20,25),t:"fix",title:"Upload no longer hangs at 0%",body:"Bank publishing now uploads in small parts with automatic retries on a slow network, shows part-by-part progress, and the upload card has a Stop button - a stuck upload never traps the screen again."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16812,7 +16816,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=128;window.__EG_BUILD=BUILD;
+  var BUILD=129;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
