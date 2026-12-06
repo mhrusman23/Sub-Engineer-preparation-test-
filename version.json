@@ -1,6 +1,6 @@
 {
-  "web": 131,
+  "web": 132,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 131: Maximum upload speed - bank publishes 6 parts at once; study data and sketches upload 3 parts at a time with timeout + auto-retry."
+  "note": "BUILD 132: Uploads are ~3x lighter without any VPN - study data and sketches upload compressed, and bank publishing re-uploads only the parts that changed."
 }

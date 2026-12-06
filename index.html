@@ -7644,7 +7644,7 @@ async function publishBank(bank){
   const CH=300000,splitStr=function(str){const pieces=[];for(let i=0;i<str.length;){let e=Math.min(i+CH,str.length);if(e<str.length){const c=str.charCodeAt(e-1);if(c>=0xD800&&c<=0xDBFF)e--}pieces.push(str.slice(i,e));i=e}return pieces};
   /* BUILD 129 - chunk-wise publish: har hissa alag commit, 45s timeout, 3 retries, Stop button.
      Pehle poora bank Aik hi bare commit me jata tha - slow net par wo 0% par hang ho jata tha. */
-  const upCommit=async(ops)=>{for(let att=1;att<=3;att++){const bt=writeBatch(db);for(const o of ops){if(o.del)bt.delete(o.ref);else bt.set(o.ref,o.data)}try{await Promise.race([bt.commit(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Network timeout")),45000))]);return}catch(e){if(att>=3)throw e;window.__upAdd(0,"Network slow - retrying this part ("+att+" of 3)\u2026");await new Promise(r=>setTimeout(r,1500*att))}}};
+  const upCommit=async(ops)=>{for(let att=1;att<=3;att++){const bt=writeBatch(db);for(const o of ops){if(o.del)bt.delete(o.ref);else if(o.upd)bt.update(o.ref,o.data);else bt.set(o.ref,o.data)}try{await Promise.race([bt.commit(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Network timeout")),45000))]);return}catch(e){if(att>=3)throw e;window.__upAdd(0,"Network slow - retrying this part ("+att+" of 3)\u2026");await new Promise(r=>setTimeout(r,1500*att))}}};
   window.__VIPBANK_OK=true;
   if(vipQs.length){
     const vpieces=splitStr(JSON.stringify({Q0:vipQs,subjects:premNames})),vver=Date.now();_upVipLen=vpieces.reduce((a,p)=>a+p.length,0);
@@ -7660,12 +7660,14 @@ async function publishBank(bank){
   let oldParts=0;
   try{const m=await getDoc(doc(db,"meta","bank"));if(m.exists())oldParts=m.data().parts||0}catch(e){}
   const bops=[];
-  pieces.forEach((p,i)=>bops.push({ref:doc(db,"bank","p"+i),data:{i,v:version,data:p},len:p.length}));
+  let _oldPieces=null;try{_oldPieces=splitStr(String(BANK_JSON||""))}catch(_){}
+  let _skipMB=0;
+  pieces.forEach((p,i)=>{if(i<oldParts&&_oldPieces&&_oldPieces[i]===p){bops.push({ref:doc(db,"bank","p"+i),upd:1,data:{v:version},len:200});_skipMB+=p.length}else bops.push({ref:doc(db,"bank","p"+i),data:{i,v:version,data:p},len:p.length})});
   for(let i=pieces.length;i<oldParts;i++)bops.push({ref:doc(db,"bank","p"+i),del:1,len:0});
   bops.push({ref:doc(db,"meta","bank"),data:{version,parts:pieces.length,count:free.Q0.length,updatedAt:serverTimestamp()},len:0});
   window.__BANKV=version;
   try{const metaOp=bops.pop();const GRP=8,TG=Math.ceil(bops.length/GRP);let gi=0,gDone=0;const wrk=async()=>{while(gi<bops.length){if(window.__upStopReq)throw new Error("__upstopped");const s=gi;gi+=GRP;const grp=bops.slice(s,s+GRP);await upCommit(grp);gDone++;window.__upAdd(grp.reduce((x,o)=>x+(o.len||0),0),"Publishing bank - part "+gDone+" of "+TG+" (fast mode)\u2026")}};await Promise.all([wrk(),wrk(),wrk(),wrk(),wrk(),wrk()]);if(window.__upStopReq)throw new Error("__upstopped");await upCommit([metaOp])}catch(e){if(e&&e.message==="__upstopped"){window.__upEnd(false,"Upload stopped - the live bank was not changed.");throw e}window.__upEnd(false,"Bank publish failed: "+(e&&e.message||e));throw e}
-  window.__upAdd(0,"Finalizing…");
+  window.__upAdd(_skipMB,"Finalizing…");
   if(vipKnown&&!vipQs.length){
     /* kuch bhi premium nahi raha — purana vipbank saaf kar do (best effort, fail ho to
        bhi nuqsan nahi: merge dedupe duplicate nahi banata) */
@@ -7720,6 +7722,12 @@ window.__enrichGet=function(t){var m=window.__ENRICH;if(!m)return null;try{retur
 /* BUILD 97: admin ke lagaye hue Important marks — sitedata/impmarks {list:[normalized question texts]} */
 window.__impMarks=new Set();
 window.__impLoad=async function(){try{const s=await getDoc(doc(db,"sitedata","impmarks"));if(s.exists()){const L=(s.data()||{}).list||[];window.__impMarks=new Set(L.map(x=>String(x)))}}catch(_){}};
+/* BUILD 132 - compressed store parts: study/sketch parts gzip+b64 (z:1) me save hote hain
+   (data ~4x chhota = upload ~4x tez, bina VPN). Purane plain parts bhi chalte rahenge. */
+window.__zEnc=async function(s){try{if(typeof CompressionStream==="undefined")return null;const buf=await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();const b=new Uint8Array(buf);let bin="";for(let i=0;i<b.length;i+=32768)bin+=String.fromCharCode.apply(null,b.subarray(i,i+32768));const out=btoa(bin);return out.length<s.length?out:null}catch(_){return null}};
+window.__zDec=async function(s){const bin=atob(s);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text()};
+window.__zPart=async function(dd){try{if(dd&&dd.z&&dd.data)return await window.__zDec(String(dd.data))}catch(_){}return String((dd&&dd.data)||"")};
+window.__zPack=async function(s){const z=await window.__zEnc(s);return z?{data:z,z:1}:{data:s}};
 window.__enrichLoad=async function(){
   if(window.__ENRICH||window.__enrichLoading)return;window.__enrichLoading=true;
   try{
@@ -7728,7 +7736,7 @@ window.__enrichLoad=async function(){
     const md=meta.data(),ver=+md.version||0;
     try{const c=await idbGet("enrich");if(c&&c.version===ver&&c.map){window.__ENRICH=c.map;try{if(window.__studyRefresh)window.__studyRefresh()}catch(_){}return}}catch(_){}
     const parts=+md.parts||0,chunks=[];
-    for(let i=0;i<parts;i++){const d=await getDoc(doc(db,"sitedata","enrichP"+i));if(d.exists())chunks.push(String(d.data().data||""))}
+    for(let i=0;i<parts;i++){const d=await getDoc(doc(db,"sitedata","enrichP"+i));if(d.exists())chunks.push(await window.__zPart(d.data()))}
     let map={};try{map=JSON.parse(chunks.join("")||"{}")}catch(_){}
     window.__ENRICH=map;
     try{idbSet("enrich",{version:ver,map})}catch(_){}
@@ -7747,7 +7755,7 @@ window.__sketchLoad=async function(){
     const md=meta.data(),ver=+md.version||0;
     try{const c=await idbGet("sketch");if(c&&c.version===ver&&c.map){window.__SKETCH=c.map;try{if(window.__studyRefresh)window.__studyRefresh()}catch(_){}return}}catch(_){}
     const parts=+md.parts||0,chunks=[];
-    for(let i=0;i<parts;i++){const d=await getDoc(doc(db,"sitedata","sketchP"+i));if(d.exists())chunks.push(String(d.data().data||""))}
+    for(let i=0;i<parts;i++){const d=await getDoc(doc(db,"sitedata","sketchP"+i));if(d.exists())chunks.push(await window.__zPart(d.data()))}
     let map={};try{map=JSON.parse(chunks.join("")||"{}")}catch(_){}
     window.__SKETCH=map;
     try{idbSet("sketch",{version:ver,map})}catch(_){}
@@ -9485,8 +9493,8 @@ function buildBank(host){
         mTot=qList.length;
         const sKeys0=Object.keys(sMap).length,kKeys0=Object.keys(kMap).length;
         if(!sKeys0&&!kKeys0&&!mTot){auShow("No usable entries found in this file (need new MCQs with options + answer, MCQs with detail/example/urdu, or sketches with text + svg).");return}
-        if(sKeys0){auShow("Merging with the live study data (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","enrichmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","enrichP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(sMap).forEach(k=>{if(k in ex)sDup++;else sNew++});sOldJson=sv.join("");sOldCount=+((mm.data()||{}).count||0);const mg={};Object.keys(ex).forEach(k=>{const inc=sMap[k],old=ex[k];if(!inc)mg[k]=old;else{const o={};["d","e","u","ue","dg"].forEach(f=>{const v=inc[f]||old[f];if(v)o[f]=v});mg[k]=o}});Object.keys(sMap).forEach(k=>{if(!(k in mg))mg[k]=sMap[k]});sOut=mg}}catch(_){}}
-        if(kKeys0){auShow("Merging with the live sketches (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","sketchmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","sketchP"+i));if(pd.exists())sv.push(String((pd.data()||{}).data||""))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(kMap).forEach(k=>{if(k in ex)kDup++;else kNew++});kOldJson=sv.join("");kOldCount=+((mm.data()||{}).count||0);const mg2={};Object.keys(ex).forEach(k=>{mg2[k]=(k in kMap)?kMap[k]:ex[k]});Object.keys(kMap).forEach(k=>{if(!(k in mg2))mg2[k]=kMap[k]});kOut=mg2}}catch(_){}}
+        if(sKeys0){auShow("Merging with the live study data (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","enrichmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","enrichP"+i));if(pd.exists())sv.push(await window.__zPart(pd.data()||{}))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(sMap).forEach(k=>{if(k in ex)sDup++;else sNew++});sOldJson=sv.join("");sOldCount=+((mm.data()||{}).count||0);const mg={};Object.keys(ex).forEach(k=>{const inc=sMap[k],old=ex[k];if(!inc)mg[k]=old;else{const o={};["d","e","u","ue","dg"].forEach(f=>{const v=inc[f]||old[f];if(v)o[f]=v});mg[k]=o}});Object.keys(sMap).forEach(k=>{if(!(k in mg))mg[k]=sMap[k]});sOut=mg}}catch(_){}}
+        if(kKeys0){auShow("Merging with the live sketches (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","sketchmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","sketchP"+i));if(pd.exists())sv.push(await window.__zPart(pd.data()||{}))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(kMap).forEach(k=>{if(k in ex)kDup++;else kNew++});kOldJson=sv.join("");kOldCount=+((mm.data()||{}).count||0);const mg2={};Object.keys(ex).forEach(k=>{mg2[k]=(k in kMap)?kMap[k]:ex[k]});Object.keys(kMap).forEach(k=>{if(!(k in mg2))mg2[k]=kMap[k]});kOut=mg2}}catch(_){}}
         if(!sDup&&!sNew)sNew=sKeys0;if(!kDup&&!kNew)kNew=kKeys0;
         let auCur=null;
         if(mTot){try{auCur=curBank()}catch(_){auCur=null}
@@ -9511,13 +9519,13 @@ function buildBank(host){
         try{
           const auPut=async(ref,data)=>{for(let a=1;a<=3;a++){try{await Promise.race([setDoc(ref,data),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Network timeout")),45000))]);return}catch(e){if(a>=3)throw e;await new Promise(r=>setTimeout(r,1500*a))}}};
           if(sKeys.length){
-            let sWr=0,sDn=0;const sOne=async(i)=>{const sl=sJson.slice(i*CH,(i+1)*CH);if(sOldJson&&sl===sOldJson.slice(i*CH,(i+1)*CH)){sDn++;step++;prog("Study data: "+sDn+" of "+sParts+" parts done (already live ones skipped)");if(bgOn)window.__upFrac(step/total,"Study data "+sDn+" of "+sParts+" parts")}else{await auPut(doc(db,"sitedata","enrichP"+i),{data:sl});sWr++;sDn++;step++;prog("Study data: "+sDn+" of "+sParts+" parts uploaded");if(bgOn)window.__upFrac(step/total,"Study data "+sDn+" of "+sParts+" parts")}};let sIx=0;const sWk=async()=>{while(sIx<sParts){const i=sIx++;await sOne(i)}};await Promise.all([sWk(),sWk(),sWk()]);
+            let sWr=0,sDn=0;const sOne=async(i)=>{const sl=sJson.slice(i*CH,(i+1)*CH);if(sOldJson&&sl===sOldJson.slice(i*CH,(i+1)*CH)){sDn++;step++;prog("Study data: "+sDn+" of "+sParts+" parts done (already live ones skipped)");if(bgOn)window.__upFrac(step/total,"Study data "+sDn+" of "+sParts+" parts")}else{await auPut(doc(db,"sitedata","enrichP"+i),await window.__zPack(sl));sWr++;sDn++;step++;prog("Study data: "+sDn+" of "+sParts+" parts uploaded");if(bgOn)window.__upFrac(step/total,"Study data "+sDn+" of "+sParts+" parts")}};let sIx=0;const sWk=async()=>{while(sIx<sParts){const i=sIx++;await sOne(i)}};await Promise.all([sWk(),sWk(),sWk()]);
             if(sWr||sKeys.length!==sOldCount){await setDoc(doc(db,"sitedata","enrichmeta"),{parts:sParts,count:sKeys.length,version:Date.now()})}step++;if(bgOn)window.__upFrac(step/total,"Study data saved · finishing…");
             try{window.__ENRICH=sFin}catch(_){}
             try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Study data upload complete",body:sNew+" new study MCQs are now live ("+sDup+" duplicates skipped).",admin:true})}catch(_){}
             done.push("📚 "+sNew+" new study MCQs · "+sDup+" duplicates skipped")}
           if(kKeys.length){
-            let kWr=0,kDn=0;const kOne=async(i)=>{const sl=kJson.slice(i*CH,(i+1)*CH);if(kOldJson&&sl===kOldJson.slice(i*CH,(i+1)*CH)){kDn++;step++;prog("Sketches: "+kDn+" of "+kParts+" parts done (already live ones skipped)");if(bgOn)window.__upFrac(step/total,"Sketches "+kDn+" of "+kParts+" parts")}else{await auPut(doc(db,"sitedata","sketchP"+i),{data:sl});kWr++;kDn++;step++;prog("Sketches: "+kDn+" of "+kParts+" parts uploaded");if(bgOn)window.__upFrac(step/total,"Sketches "+kDn+" of "+kParts+" parts")}};let kIx=0;const kWk=async()=>{while(kIx<kParts){const i=kIx++;await kOne(i)}};await Promise.all([kWk(),kWk(),kWk()]);
+            let kWr=0,kDn=0;const kOne=async(i)=>{const sl=kJson.slice(i*CH,(i+1)*CH);if(kOldJson&&sl===kOldJson.slice(i*CH,(i+1)*CH)){kDn++;step++;prog("Sketches: "+kDn+" of "+kParts+" parts done (already live ones skipped)");if(bgOn)window.__upFrac(step/total,"Sketches "+kDn+" of "+kParts+" parts")}else{await auPut(doc(db,"sitedata","sketchP"+i),await window.__zPack(sl));kWr++;kDn++;step++;prog("Sketches: "+kDn+" of "+kParts+" parts uploaded");if(bgOn)window.__upFrac(step/total,"Sketches "+kDn+" of "+kParts+" parts")}};let kIx=0;const kWk=async()=>{while(kIx<kParts){const i=kIx++;await kOne(i)}};await Promise.all([kWk(),kWk(),kWk()]);
             if(kWr||kKeys.length!==kOldCount){await setDoc(doc(db,"sitedata","sketchmeta"),{parts:kParts,count:kKeys.length,version:Date.now()})}step++;if(bgOn)window.__upFrac(step/total,"Sketches saved · finishing…");
             try{window.__SKETCH=kFin}catch(_){}
             try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Sketches upload complete",body:kNew+" new sketches are now live ("+kDup+" duplicates skipped).",admin:true})}catch(_){}
@@ -11150,7 +11158,8 @@ var HIST=[
  {at:D(2026,11,4,20,15),t:"feature",title:"Upload Login \u2014 verification CODE",body:"Upload Login changes now use a 6-digit code emailed to the owner Gmail (via Resend): type the code in Settings and the new login becomes admin. The email key is set in the same section."},
  {at:D(2026,11,4,20,25),t:"fix",title:"Upload no longer hangs at 0%",body:"Bank publishing now uploads in small parts with automatic retries on a slow network, shows part-by-part progress, and the upload card has a Stop button - a stuck upload never traps the screen again."},
  {at:D(2026,11,4,20,35),t:"fix",title:"Faster bank publishing",body:"Publishing is now about 3x faster: bigger parts, and 3 parts upload at the same time instead of one by one."},
- {at:D(2026,11,4,20,45),t:"fix",title:"Maximum upload speed",body:"Uploads now send 6 parts at the same time, and study data / sketches upload 3 parts at a time with automatic retries - your full connection speed is used."}
+ {at:D(2026,11,4,20,45),t:"fix",title:"Maximum upload speed",body:"Uploads now send 6 parts at the same time, and study data / sketches upload 3 parts at a time with automatic retries - your full connection speed is used."},
+ {at:D(2026,11,4,20,55),t:"fix",title:"Uploads are much lighter now",body:"Study data and sketches now upload compressed (about 3x smaller), and bank publishing only re-uploads the parts that actually changed - uploads finish far sooner on a slow connection."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16819,7 +16828,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=131;window.__EG_BUILD=BUILD;
+  var BUILD=132;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
