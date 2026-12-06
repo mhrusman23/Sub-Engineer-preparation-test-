@@ -9485,7 +9485,7 @@ function buildBank(host){
         if(data&&(data.study||data.studyData||data.enrichment))walkStudy(data.study||data.studyData||data.enrichment);
         if(data&&data.sketches&&!Array.isArray(data.sketches)&&typeof data.sketches==="object")Object.keys(data.sketches).forEach(k=>{const v=data.sketches[k];if(typeof v==="string"&&v.indexOf("<svg")===0)kMap[norm(k)]=v});
         const qSeen=new Set();
-        const eatQ=(q,subj)=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const opts=(Array.isArray(q.opts)?q.opts:(Array.isArray(q.options)?q.options:[])).map(o=>String(o==null?"":o).trim());if(opts.length<2||opts.some(o=>!o))return;let ai=-1;if(typeof q.correct==="number"&&q.correct>=0&&q.correct<opts.length)ai=q.correct;else{const at=norm(q.ans!=null?q.ans:(q.answer!=null?q.answer:""));if(at)ai=opts.findIndex(o=>norm(o)===at)}if(ai<0)return;const kk=norm(tx);if(qSeen.has(kk))return;qSeen.add(kk);qList.push({subj:String(subj||q.subject||"").trim(),chap:String(q.chapter||q.sec||((q.diagram_svg||q.svg)?"Sketch MCQs":"New MCQs")),text:tx,opts,ans:ai})};
+        const eatQ=(q,subj)=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const opts=(Array.isArray(q.opts)?q.opts:(Array.isArray(q.options)?q.options:[])).map(o=>String(o==null?"":o).trim());if(opts.length<2||opts.some(o=>!o))return;let ai=-1;if(typeof q.correct==="number"&&q.correct>=0&&q.correct<opts.length)ai=q.correct;else if(typeof q.ans==="number"&&q.ans>=0&&q.ans<opts.length)ai=q.ans;else{const at=norm(typeof q.correct==="string"?q.correct:(q.ans!=null?q.ans:(q.answer!=null?q.answer:"")));if(at)ai=opts.findIndex(o=>norm(o)===at)}if(ai<0)return;const kk=norm(tx);if(qSeen.has(kk))return;qSeen.add(kk);qList.push({subj:String(subj||q.subject||"").trim(),chap:String(q.chapter||q.sec||((q.diagram_svg||q.svg)?"Sketch MCQs":"New MCQs")),text:tx,opts,ans:ai})};
         const walkMcqs=root=>{if(!root)return;if(Array.isArray(root.subjects))root.subjects.forEach(s=>{const sn=s.subject||s.name||"";(s.mcqs||[]).forEach(q=>eatQ(q,sn))});else if(Array.isArray(root.mcqs))root.mcqs.forEach(q=>eatQ(q,root.subject||root.name||""));else if(Array.isArray(root))root.forEach(q=>eatQ(q,""))};
         walkMcqs(data);
         if(data&&(data.study||data.studyData||data.enrichment))walkMcqs(data.study||data.studyData||data.enrichment);
@@ -11159,7 +11159,8 @@ var HIST=[
  {at:D(2026,11,4,20,25),t:"fix",title:"Upload no longer hangs at 0%",body:"Bank publishing now uploads in small parts with automatic retries on a slow network, shows part-by-part progress, and the upload card has a Stop button - a stuck upload never traps the screen again."},
  {at:D(2026,11,4,20,35),t:"fix",title:"Faster bank publishing",body:"Publishing is now about 3x faster: bigger parts, and 3 parts upload at the same time instead of one by one."},
  {at:D(2026,11,4,20,45),t:"fix",title:"Maximum upload speed",body:"Uploads now send 6 parts at the same time, and study data / sketches upload 3 parts at a time with automatic retries - your full connection speed is used."},
- {at:D(2026,11,4,20,55),t:"fix",title:"Uploads are much lighter now",body:"Study data and sketches now upload compressed (about 3x smaller), and bank publishing only re-uploads the parts that actually changed - uploads finish far sooner on a slow connection."}
+ {at:D(2026,11,4,20,55),t:"fix",title:"Uploads are much lighter now",body:"Study data and sketches now upload compressed (about 3x smaller), and bank publishing only re-uploads the parts that actually changed - uploads finish far sooner on a slow connection."},
+ {at:D(2026,11,4,21,5),t:"fix",title:"Upload accepts every MCQ file format",body:"Some MCQ files write the answer as a number and some as text - the AUTO upload now understands both, so no valid file is refused again."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16828,7 +16829,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=132;window.__EG_BUILD=BUILD;
+  var BUILD=133;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

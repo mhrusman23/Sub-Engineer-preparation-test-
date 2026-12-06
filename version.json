@@ -1,6 +1,6 @@
 {
-  "web": 132,
+  "web": 133,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 132: Uploads are ~3x lighter without any VPN - study data and sketches upload compressed, and bank publishing re-uploads only the parts that changed."
+  "note": "BUILD 133: AUTO upload now accepts every MCQ answer format (answer as number or as text) - no valid file is refused."
 }
