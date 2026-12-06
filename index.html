@@ -7641,7 +7641,7 @@ async function publishBank(bank){
     }
   }
   let _upVipLen=0;
-  const CH=200000,splitStr=function(str){const pieces=[];for(let i=0;i<str.length;){let e=Math.min(i+CH,str.length);if(e<str.length){const c=str.charCodeAt(e-1);if(c>=0xD800&&c<=0xDBFF)e--}pieces.push(str.slice(i,e));i=e}return pieces};
+  const CH=300000,splitStr=function(str){const pieces=[];for(let i=0;i<str.length;){let e=Math.min(i+CH,str.length);if(e<str.length){const c=str.charCodeAt(e-1);if(c>=0xD800&&c<=0xDBFF)e--}pieces.push(str.slice(i,e));i=e}return pieces};
   /* BUILD 129 - chunk-wise publish: har hissa alag commit, 45s timeout, 3 retries, Stop button.
      Pehle poora bank Aik hi bare commit me jata tha - slow net par wo 0% par hang ho jata tha. */
   const upCommit=async(ops)=>{for(let att=1;att<=3;att++){const bt=writeBatch(db);for(const o of ops){if(o.del)bt.delete(o.ref);else bt.set(o.ref,o.data)}try{await Promise.race([bt.commit(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Network timeout")),45000))]);return}catch(e){if(att>=3)throw e;window.__upAdd(0,"Network slow - retrying this part ("+att+" of 3)\u2026");await new Promise(r=>setTimeout(r,1500*att))}}};
@@ -7664,7 +7664,7 @@ async function publishBank(bank){
   for(let i=pieces.length;i<oldParts;i++)bops.push({ref:doc(db,"bank","p"+i),del:1,len:0});
   bops.push({ref:doc(db,"meta","bank"),data:{version,parts:pieces.length,count:free.Q0.length,updatedAt:serverTimestamp()},len:0});
   window.__BANKV=version;
-  try{const GRP=6,TG=Math.ceil(bops.length/GRP);for(let s=0,g=1;s<bops.length;s+=GRP,g++){if(window.__upStopReq)throw new Error("__upstopped");const grp=bops.slice(s,s+GRP);await upCommit(grp);window.__upAdd(grp.reduce((x,o)=>x+(o.len||0),0),"Publishing bank - part "+g+" of "+TG+"\u2026")}}catch(e){if(e&&e.message==="__upstopped"){window.__upEnd(false,"Upload stopped - the live bank was not changed.");throw e}window.__upEnd(false,"Bank publish failed: "+(e&&e.message||e));throw e}
+  try{const metaOp=bops.pop();const GRP=8,TG=Math.ceil(bops.length/GRP);let gi=0,gDone=0;const wrk=async()=>{while(gi<bops.length){if(window.__upStopReq)throw new Error("__upstopped");const s=gi;gi+=GRP;const grp=bops.slice(s,s+GRP);await upCommit(grp);gDone++;window.__upAdd(grp.reduce((x,o)=>x+(o.len||0),0),"Publishing bank - part "+gDone+" of "+TG+" (fast mode)\u2026")}};await Promise.all([wrk(),wrk(),wrk()]);if(window.__upStopReq)throw new Error("__upstopped");await upCommit([metaOp])}catch(e){if(e&&e.message==="__upstopped"){window.__upEnd(false,"Upload stopped - the live bank was not changed.");throw e}window.__upEnd(false,"Bank publish failed: "+(e&&e.message||e));throw e}
   window.__upAdd(0,"Finalizing…");
   if(vipKnown&&!vipQs.length){
     /* kuch bhi premium nahi raha — purana vipbank saaf kar do (best effort, fail ho to
@@ -11147,7 +11147,8 @@ var HIST=[
  {at:D(2026,11,4,19,55),t:"feature",title:"Upload Login now updates on Save",body:"Saving a new username or password in the Upload Login settings now replaces the old login: a new email becomes the admin login, and a new password updates the old one."},
  {at:D(2026,11,4,20,5),t:"feature",title:"Upload Login \u2014 email verification",body:"Changing the Upload Login now needs email verification: a verify link is sent to the new email, and the login becomes admin only after it is verified and activated."},
  {at:D(2026,11,4,20,15),t:"feature",title:"Upload Login \u2014 verification CODE",body:"Upload Login changes now use a 6-digit code emailed to the owner Gmail (via Resend): type the code in Settings and the new login becomes admin. The email key is set in the same section."},
- {at:D(2026,11,4,20,25),t:"fix",title:"Upload no longer hangs at 0%",body:"Bank publishing now uploads in small parts with automatic retries on a slow network, shows part-by-part progress, and the upload card has a Stop button - a stuck upload never traps the screen again."}
+ {at:D(2026,11,4,20,25),t:"fix",title:"Upload no longer hangs at 0%",body:"Bank publishing now uploads in small parts with automatic retries on a slow network, shows part-by-part progress, and the upload card has a Stop button - a stuck upload never traps the screen again."},
+ {at:D(2026,11,4,20,35),t:"fix",title:"Faster bank publishing",body:"Publishing is now about 3x faster: bigger parts, and 3 parts upload at the same time instead of one by one."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16816,7 +16817,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=129;window.__EG_BUILD=BUILD;
+  var BUILD=130;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

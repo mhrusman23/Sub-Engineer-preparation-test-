@@ -1,6 +1,6 @@
 {
-  "web": 129,
+  "web": 130,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 129: Bank publishing no longer hangs at 0% - it uploads in small parts with timeout + auto-retries, part-by-part progress, and a Stop button on the upload card."
+  "note": "BUILD 130: Bank publishing is about 3x faster - bigger parts, 3 parts upload at the same time."
 }
