@@ -7664,7 +7664,7 @@ async function publishBank(bank){
   for(let i=pieces.length;i<oldParts;i++)bops.push({ref:doc(db,"bank","p"+i),del:1,len:0});
   bops.push({ref:doc(db,"meta","bank"),data:{version,parts:pieces.length,count:free.Q0.length,updatedAt:serverTimestamp()},len:0});
   window.__BANKV=version;
-  try{const metaOp=bops.pop();const GRP=8,TG=Math.ceil(bops.length/GRP);let gi=0,gDone=0;const wrk=async()=>{while(gi<bops.length){if(window.__upStopReq)throw new Error("__upstopped");const s=gi;gi+=GRP;const grp=bops.slice(s,s+GRP);await upCommit(grp);gDone++;window.__upAdd(grp.reduce((x,o)=>x+(o.len||0),0),"Publishing bank - part "+gDone+" of "+TG+" (fast mode)\u2026")}};await Promise.all([wrk(),wrk(),wrk()]);if(window.__upStopReq)throw new Error("__upstopped");await upCommit([metaOp])}catch(e){if(e&&e.message==="__upstopped"){window.__upEnd(false,"Upload stopped - the live bank was not changed.");throw e}window.__upEnd(false,"Bank publish failed: "+(e&&e.message||e));throw e}
+  try{const metaOp=bops.pop();const GRP=8,TG=Math.ceil(bops.length/GRP);let gi=0,gDone=0;const wrk=async()=>{while(gi<bops.length){if(window.__upStopReq)throw new Error("__upstopped");const s=gi;gi+=GRP;const grp=bops.slice(s,s+GRP);await upCommit(grp);gDone++;window.__upAdd(grp.reduce((x,o)=>x+(o.len||0),0),"Publishing bank - part "+gDone+" of "+TG+" (fast mode)\u2026")}};await Promise.all([wrk(),wrk(),wrk(),wrk(),wrk(),wrk()]);if(window.__upStopReq)throw new Error("__upstopped");await upCommit([metaOp])}catch(e){if(e&&e.message==="__upstopped"){window.__upEnd(false,"Upload stopped - the live bank was not changed.");throw e}window.__upEnd(false,"Bank publish failed: "+(e&&e.message||e));throw e}
   window.__upAdd(0,"Finalizing…");
   if(vipKnown&&!vipQs.length){
     /* kuch bhi premium nahi raha — purana vipbank saaf kar do (best effort, fail ho to
@@ -9509,14 +9509,15 @@ function buildBank(host){
         if(bgOn){window.__upFileMode=true;window.__upStart(fName,Math.max(1,f.size||1),"Preparing\u2026")}
         const prog=msg=>{auSt.textContent=msg;if(bgOn)window.__upAdd(0,msg)};
         try{
+          const auPut=async(ref,data)=>{for(let a=1;a<=3;a++){try{await Promise.race([setDoc(ref,data),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Network timeout")),45000))]);return}catch(e){if(a>=3)throw e;await new Promise(r=>setTimeout(r,1500*a))}}};
           if(sKeys.length){
-            let sWr=0;for(let i=0;i<sParts;i++){const sl=sJson.slice(i*CH,(i+1)*CH);if(sOldJson&&sl===sOldJson.slice(i*CH,(i+1)*CH)){prog("Study data part "+(i+1)+" of "+sParts+" — already live, skipped");step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+sParts+" · already live, skipped")}else{prog("Uploading study data part "+(i+1)+" of "+sParts+"…");await setDoc(doc(db,"sitedata","enrichP"+i),{data:sl});sWr++;step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+sParts+" · Study data")}}
+            let sWr=0,sDn=0;const sOne=async(i)=>{const sl=sJson.slice(i*CH,(i+1)*CH);if(sOldJson&&sl===sOldJson.slice(i*CH,(i+1)*CH)){sDn++;step++;prog("Study data: "+sDn+" of "+sParts+" parts done (already live ones skipped)");if(bgOn)window.__upFrac(step/total,"Study data "+sDn+" of "+sParts+" parts")}else{await auPut(doc(db,"sitedata","enrichP"+i),{data:sl});sWr++;sDn++;step++;prog("Study data: "+sDn+" of "+sParts+" parts uploaded");if(bgOn)window.__upFrac(step/total,"Study data "+sDn+" of "+sParts+" parts")}};let sIx=0;const sWk=async()=>{while(sIx<sParts){const i=sIx++;await sOne(i)}};await Promise.all([sWk(),sWk(),sWk()]);
             if(sWr||sKeys.length!==sOldCount){await setDoc(doc(db,"sitedata","enrichmeta"),{parts:sParts,count:sKeys.length,version:Date.now()})}step++;if(bgOn)window.__upFrac(step/total,"Study data saved · finishing…");
             try{window.__ENRICH=sFin}catch(_){}
             try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Study data upload complete",body:sNew+" new study MCQs are now live ("+sDup+" duplicates skipped).",admin:true})}catch(_){}
             done.push("📚 "+sNew+" new study MCQs · "+sDup+" duplicates skipped")}
           if(kKeys.length){
-            let kWr=0;for(let i=0;i<kParts;i++){const sl=kJson.slice(i*CH,(i+1)*CH);if(kOldJson&&sl===kOldJson.slice(i*CH,(i+1)*CH)){prog("Sketches part "+(i+1)+" of "+kParts+" — already live, skipped");step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+kParts+" · already live, skipped")}else{prog("Uploading sketches part "+(i+1)+" of "+kParts+"…");await setDoc(doc(db,"sitedata","sketchP"+i),{data:sl});kWr++;step++;if(bgOn)window.__upFrac(step/total,"Part "+(i+1)+" of "+kParts+" · Sketches")}}
+            let kWr=0,kDn=0;const kOne=async(i)=>{const sl=kJson.slice(i*CH,(i+1)*CH);if(kOldJson&&sl===kOldJson.slice(i*CH,(i+1)*CH)){kDn++;step++;prog("Sketches: "+kDn+" of "+kParts+" parts done (already live ones skipped)");if(bgOn)window.__upFrac(step/total,"Sketches "+kDn+" of "+kParts+" parts")}else{await auPut(doc(db,"sitedata","sketchP"+i),{data:sl});kWr++;kDn++;step++;prog("Sketches: "+kDn+" of "+kParts+" parts uploaded");if(bgOn)window.__upFrac(step/total,"Sketches "+kDn+" of "+kParts+" parts")}};let kIx=0;const kWk=async()=>{while(kIx<kParts){const i=kIx++;await kOne(i)}};await Promise.all([kWk(),kWk(),kWk()]);
             if(kWr||kKeys.length!==kOldCount){await setDoc(doc(db,"sitedata","sketchmeta"),{parts:kParts,count:kKeys.length,version:Date.now()})}step++;if(bgOn)window.__upFrac(step/total,"Sketches saved · finishing…");
             try{window.__SKETCH=kFin}catch(_){}
             try{window.__notifAdd&&window.__notifAdd({t:"upload",title:"Sketches upload complete",body:kNew+" new sketches are now live ("+kDup+" duplicates skipped).",admin:true})}catch(_){}
@@ -11148,7 +11149,8 @@ var HIST=[
  {at:D(2026,11,4,20,5),t:"feature",title:"Upload Login \u2014 email verification",body:"Changing the Upload Login now needs email verification: a verify link is sent to the new email, and the login becomes admin only after it is verified and activated."},
  {at:D(2026,11,4,20,15),t:"feature",title:"Upload Login \u2014 verification CODE",body:"Upload Login changes now use a 6-digit code emailed to the owner Gmail (via Resend): type the code in Settings and the new login becomes admin. The email key is set in the same section."},
  {at:D(2026,11,4,20,25),t:"fix",title:"Upload no longer hangs at 0%",body:"Bank publishing now uploads in small parts with automatic retries on a slow network, shows part-by-part progress, and the upload card has a Stop button - a stuck upload never traps the screen again."},
- {at:D(2026,11,4,20,35),t:"fix",title:"Faster bank publishing",body:"Publishing is now about 3x faster: bigger parts, and 3 parts upload at the same time instead of one by one."}
+ {at:D(2026,11,4,20,35),t:"fix",title:"Faster bank publishing",body:"Publishing is now about 3x faster: bigger parts, and 3 parts upload at the same time instead of one by one."},
+ {at:D(2026,11,4,20,45),t:"fix",title:"Maximum upload speed",body:"Uploads now send 6 parts at the same time, and study data / sketches upload 3 parts at a time with automatic retries - your full connection speed is used."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16817,7 +16819,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=130;window.__EG_BUILD=BUILD;
+  var BUILD=131;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

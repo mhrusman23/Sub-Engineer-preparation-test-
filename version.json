@@ -1,6 +1,6 @@
 {
-  "web": 130,
+  "web": 131,
   "apk": 1,
   "apkUrl": "/engrgroup23.apk",
-  "note": "BUILD 130: Bank publishing is about 3x faster - bigger parts, 3 parts upload at the same time."
+  "note": "BUILD 131: Maximum upload speed - bank publishes 6 parts at once; study data and sketches upload 3 parts at a time with timeout + auto-retry."
 }
