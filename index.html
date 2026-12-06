@@ -7644,7 +7644,7 @@ async function publishBank(bank){
   const CH=300000,splitStr=function(str){const pieces=[];for(let i=0;i<str.length;){let e=Math.min(i+CH,str.length);if(e<str.length){const c=str.charCodeAt(e-1);if(c>=0xD800&&c<=0xDBFF)e--}pieces.push(str.slice(i,e));i=e}return pieces};
   /* BUILD 129 - chunk-wise publish: har hissa alag commit, 45s timeout, 3 retries, Stop button.
      Pehle poora bank Aik hi bare commit me jata tha - slow net par wo 0% par hang ho jata tha. */
-  const upCommit=async(ops)=>{for(let att=1;att<=3;att++){const bt=writeBatch(db);for(const o of ops){if(o.del)bt.delete(o.ref);else if(o.upd)bt.update(o.ref,o.data);else bt.set(o.ref,o.data)}try{await Promise.race([bt.commit(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Network timeout")),45000))]);return}catch(e){if(att>=3)throw e;window.__upAdd(0,"Network slow - retrying this part ("+att+" of 3)\u2026");await new Promise(r=>setTimeout(r,1500*att))}}};
+  const upCommit=async(ops)=>{for(let att=1;att<=3;att++){const bt=writeBatch(db);for(const o of ops){if(o.del)bt.delete(o.ref);else if(o.upd)bt.update(o.ref,o.data);else bt.set(o.ref,o.data)}try{await Promise.race([bt.commit(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Network timeout")),75000))]);return}catch(e){if(att>=3)throw e;window.__upAdd(0,"Network slow - retrying this part ("+att+" of 3)\u2026");await new Promise(r=>setTimeout(r,1500*att))}}};
   window.__VIPBANK_OK=true;
   if(vipQs.length){
     const vpieces=splitStr(JSON.stringify({Q0:vipQs,subjects:premNames})),vver=Date.now();_upVipLen=vpieces.reduce((a,p)=>a+p.length,0);
@@ -7653,7 +7653,7 @@ async function publishBank(bank){
     vpieces.forEach((p,i)=>vops.push({ref:doc(db,"vipbank","p"+i),data:{i,v:vver,data:p}}));
     for(let i=vpieces.length;i<voldParts;i++)vops.push({ref:doc(db,"vipbank","p"+i),del:1});
     vops.push({ref:doc(db,"meta","vipbank"),data:{version:vver,parts:vpieces.length,count:vipQs.length,subjects:premNames,updatedAt:serverTimestamp()}});
-    try{for(let s=0;s<vops.length;s+=8){if(window.__upStopReq)throw new Error("__upstopped");await upCommit(vops.slice(s,s+8))}_vipCache={version:vver,qs:vipQs,subjects:premNames};window.__VIP_SPLIT="on"}catch(e){window.__VIPBANK_OK=false;throw e}
+    try{for(let s=0;s<vops.length;s+=2){if(window.__upStopReq)throw new Error("__upstopped");await upCommit(vops.slice(s,s+2))}_vipCache={version:vver,qs:vipQs,subjects:premNames};window.__VIP_SPLIT="on"}catch(e){window.__VIPBANK_OK=false;throw e}
   }
   const json=JSON.stringify(free),version=Date.now(),pieces=splitStr(json);
   const _upTotLen=pieces.reduce((a,p)=>a+p.length,0);window.__upStart("Website bank — publishing to everyone",_upVipLen+_upTotLen,"Publishing bank…");if(_upVipLen)window.__upAdd(_upVipLen,"Premium bank saved · publishing main bank…");
@@ -7666,7 +7666,7 @@ async function publishBank(bank){
   for(let i=pieces.length;i<oldParts;i++)bops.push({ref:doc(db,"bank","p"+i),del:1,len:0});
   bops.push({ref:doc(db,"meta","bank"),data:{version,parts:pieces.length,count:free.Q0.length,updatedAt:serverTimestamp()},len:0});
   window.__BANKV=version;
-  try{const metaOp=bops.pop();const GRP=8,TG=Math.ceil(bops.length/GRP);let gi=0,gDone=0;const wrk=async()=>{while(gi<bops.length){if(window.__upStopReq)throw new Error("__upstopped");const s=gi;gi+=GRP;const grp=bops.slice(s,s+GRP);await upCommit(grp);gDone++;window.__upAdd(grp.reduce((x,o)=>x+(o.len||0),0),"Publishing bank - part "+gDone+" of "+TG+" (fast mode)\u2026")}};await Promise.all([wrk(),wrk(),wrk(),wrk(),wrk(),wrk()]);if(window.__upStopReq)throw new Error("__upstopped");await upCommit([metaOp])}catch(e){if(e&&e.message==="__upstopped"){window.__upEnd(false,"Upload stopped - the live bank was not changed.");throw e}window.__upEnd(false,"Bank publish failed: "+(e&&e.message||e));throw e}
+  try{const metaOp=bops.pop();const GRP=2,TG=Math.ceil(bops.length/GRP);let gi=0,gDone=0;const wrk=async()=>{while(gi<bops.length){if(window.__upStopReq)throw new Error("__upstopped");const s=gi;gi+=GRP;const grp=bops.slice(s,s+GRP);await upCommit(grp);gDone++;window.__upAdd(grp.reduce((x,o)=>x+(o.len||0),0),"Publishing bank - part "+gDone+" of "+TG+" (fast mode)\u2026")}};await Promise.all([wrk(),wrk()]);if(window.__upStopReq)throw new Error("__upstopped");await upCommit([metaOp])}catch(e){if(e&&e.message==="__upstopped"){window.__upEnd(false,"Upload stopped - the live bank was not changed.");throw e}window.__upEnd(false,"Bank publish failed: "+(e&&e.message||e));throw e}
   window.__upAdd(_skipMB,"Finalizing…");
   if(vipKnown&&!vipQs.length){
     /* kuch bhi premium nahi raha — purana vipbank saaf kar do (best effort, fail ho to
@@ -11160,7 +11160,8 @@ var HIST=[
  {at:D(2026,11,4,20,35),t:"fix",title:"Faster bank publishing",body:"Publishing is now about 3x faster: bigger parts, and 3 parts upload at the same time instead of one by one."},
  {at:D(2026,11,4,20,45),t:"fix",title:"Maximum upload speed",body:"Uploads now send 6 parts at the same time, and study data / sketches upload 3 parts at a time with automatic retries - your full connection speed is used."},
  {at:D(2026,11,4,20,55),t:"fix",title:"Uploads are much lighter now",body:"Study data and sketches now upload compressed (about 3x smaller), and bank publishing only re-uploads the parts that actually changed - uploads finish far sooner on a slow connection."},
- {at:D(2026,11,4,21,5),t:"fix",title:"Upload accepts every MCQ file format",body:"Some MCQ files write the answer as a number and some as text - the AUTO upload now understands both, so no valid file is refused again."}
+ {at:D(2026,11,4,21,5),t:"fix",title:"Upload accepts every MCQ file format",body:"Some MCQ files write the answer as a number and some as text - the AUTO upload now understands both, so no valid file is refused again."},
+ {at:D(2026,11,4,21,15),t:"fix",title:"Uploads tuned for slow networks",body:"Bank publishing now sends small parts with more time for each part, so uploads keep moving on slow connections instead of timing out and retrying the same big part."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16829,7 +16830,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=133;window.__EG_BUILD=BUILD;
+  var BUILD=134;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
