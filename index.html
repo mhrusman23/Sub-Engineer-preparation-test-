@@ -7599,6 +7599,23 @@ function gsPurgeBank(bk){
   return Object.assign({},bk,{S:nS,SUB:nSUB,CARDS:nCARDS,Q0:nQ0});
 }
 window.__gsPurge=gsPurgeBank;
+/* BUILD 135 · REPLACE MODE helper: diye gaye naamon walay subjects poori tarah hata do (SUB/S/Q0/CARDS remap ke sath) */
+function auReplaceDrop(bk,dropNames){
+  if(!bk||!Array.isArray(bk.SUB)||!Array.isArray(bk.S)||!Array.isArray(bk.Q0)||!dropNames||!dropNames.size)return{bank:bk,list:[],total:0};
+  const norm=x=>String(x==null?"":x).toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim();
+  const bad=new Set();bk.SUB.forEach((s,i)=>{if(dropNames.has(norm(s&&s.name)))bad.add(i)});
+  if(!bad.size)return{bank:bk,list:[],total:0};
+  const cnt={};bk.Q0.forEach(q=>{const sc=bk.S[q.sec];if(sc&&bad.has(sc.sub))cnt[sc.sub]=(cnt[sc.sub]||0)+1});
+  const list=[...bad].map(i=>({name:String(bk.SUB[i].name||""),count:cnt[i]||0}));
+  const total=list.reduce((a,x)=>a+x.count,0);
+  const subMap={},nSUB=[];bk.SUB.forEach((s,i)=>{if(!bad.has(i)){subMap[i]=nSUB.length;nSUB.push(s)}});
+  const secMap={},nS=[];bk.S.forEach((x,i)=>{if(x&&subMap[x.sub]!=null){secMap[i]=nS.length;nS.push(Object.assign({},x,{sub:subMap[x.sub]}))}});
+  const nQ0=bk.Q0.filter(q=>q&&secMap[q.sec]!=null).map(q=>Object.assign({},q,{sec:secMap[q.sec]}));
+  let nCARDS=bk.CARDS;
+  if(Array.isArray(bk.CARDS)){nCARDS=[];bk.CARDS.forEach(c=>{if(!c||!Array.isArray(c.subs)){nCARDS.push(c);return}const had=c.subs.some(si=>bad.has(si));const subs=c.subs.filter(si=>subMap[si]!=null).map(si=>subMap[si]);if(!subs.length&&had)return;nCARDS.push(Object.assign({},c,{subs}))})}
+  return{bank:Object.assign({},bk,{S:nS,SUB:nSUB,CARDS:nCARDS,Q0:nQ0}),list,total};
+}
+window.__auReplaceDrop=auReplaceDrop;
 async function publishBank(bank){
   const bad=validBank(bank);if(bad)throw new Error(bad);
   /* BUILD 55 · STALE-COPY GUARD: agar server par is copy se NAYI bank pehle hi publish
@@ -9465,10 +9482,13 @@ function buildBank(host){
   const auBgWrap=el("label","label");auBgWrap.style.cssText="display:flex;align-items:center;gap:8px;margin-top:9px;cursor:pointer";
   auBgWrap.append(auBg,document.createTextNode("⬆ Background upload — uploading keeps running even if you close this panel; the progress shows here in this section, and you get a notification when it completes."));
   if(!window.__auUnloadHook){window.__auUnloadHook=1;window.addEventListener("beforeunload",e=>{if(window.__auBusy){e.preventDefault();e.returnValue=""}})}
+  const auRep=el("input");auRep.type="checkbox";auRep.style.cssText="width:18px;height:18px;flex:none";
+  const auRepWrap=el("label","label");auRepWrap.style.cssText="display:flex;align-items:center;gap:8px;margin-top:9px;cursor:pointer";
+  auRepWrap.append(auRep,document.createTextNode("\u267B Replace mode \u2014 ONLY for replacement files: old subjects with the SAME NAME as this file's subjects are removed first, then the file's questions are added fresh. Leave OFF for normal uploads."));
   pickAu.onchange=e=>{
     const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
     if(window.__auBusy){auSt.textContent="An upload is already running in the background — please wait for its completion notification.";return}
-    const bgOn=auBg.checked,fName=String(f.name||"file.json").replace(/[<>&"]/g,"");
+    const bgOn=auBg.checked,repOn=auRep.checked,fName=String(f.name||"file.json").replace(/[<>&"]/g,"");
     const auShow=m=>{auSt.textContent=m;try{auProg.style.display="block";auProg.innerHTML="⬆ <b>"+fName+"</b> · "+(f.size/1048576).toFixed(1)+" MB<br>"+String(m).replace(/[<>&"]/g,"")}catch(_){}};
     auShow("Reading file…");try{auProg.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}
     readText(f,async t=>{
@@ -9485,20 +9505,23 @@ function buildBank(host){
         if(data&&(data.study||data.studyData||data.enrichment))walkStudy(data.study||data.studyData||data.enrichment);
         if(data&&data.sketches&&!Array.isArray(data.sketches)&&typeof data.sketches==="object")Object.keys(data.sketches).forEach(k=>{const v=data.sketches[k];if(typeof v==="string"&&v.indexOf("<svg")===0)kMap[norm(k)]=v});
         const qSeen=new Set();
-        const eatQ=(q,subj)=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const opts=(Array.isArray(q.opts)?q.opts:(Array.isArray(q.options)?q.options:[])).map(o=>String(o==null?"":o).trim());if(opts.length<2||opts.some(o=>!o))return;let ai=-1;if(typeof q.correct==="number"&&q.correct>=0&&q.correct<opts.length)ai=q.correct;else if(typeof q.ans==="number"&&q.ans>=0&&q.ans<opts.length)ai=q.ans;else{const at=norm(typeof q.correct==="string"?q.correct:(q.ans!=null?q.ans:(q.answer!=null?q.answer:"")));if(at)ai=opts.findIndex(o=>norm(o)===at)}if(ai<0)return;const kk=norm(tx);if(qSeen.has(kk))return;qSeen.add(kk);qList.push({subj:String(subj||q.subject||"").trim(),chap:String(q.chapter||q.sec||((q.diagram_svg||q.svg)?"Sketch MCQs":"New MCQs")),text:tx,opts,ans:ai})};
+        const eatQ=(q,subj)=>{if(!q)return;const tx=String(q.text||q.q||"").trim();if(!tx)return;const opts=(Array.isArray(q.opts)?q.opts:(Array.isArray(q.options)?q.options:[])).map(o=>String(o==null?"":o).trim());if(opts.length<2||opts.some(o=>!o))return;let ai=-1;if(typeof q.correct==="number"&&q.correct>=0&&q.correct<opts.length)ai=q.correct;else if(typeof q.ans==="number"&&q.ans>=0&&q.ans<opts.length)ai=q.ans;else{const at=norm(typeof q.correct==="string"?q.correct:(q.ans!=null?q.ans:(q.answer!=null?q.answer:"")));if(at)ai=opts.findIndex(o=>norm(o)===at)}if(ai<0)return;const kk=norm(subj||q.subject||"")+"|"+norm(tx);if(qSeen.has(kk))return;qSeen.add(kk);qList.push({subj:String(subj||q.subject||"").trim(),chap:String(q.chapter||q.sec||((q.diagram_svg||q.svg)?"Sketch MCQs":"New MCQs")),text:tx,opts,ans:ai})};
         const walkMcqs=root=>{if(!root)return;if(Array.isArray(root.subjects))root.subjects.forEach(s=>{const sn=s.subject||s.name||"";(s.mcqs||[]).forEach(q=>eatQ(q,sn))});else if(Array.isArray(root.mcqs))root.mcqs.forEach(q=>eatQ(q,root.subject||root.name||""));else if(Array.isArray(root))root.forEach(q=>eatQ(q,""))};
         walkMcqs(data);
         if(data&&(data.study||data.studyData||data.enrichment))walkMcqs(data.study||data.studyData||data.enrichment);
         if(data&&Array.isArray(data.Q0)&&Array.isArray(data.S)&&Array.isArray(data.SUB)){data.Q0.forEach(q=>{const sec=data.S[q.sec]||{};const sb=data.SUB[sec.sub]||{};eatQ({text:q.text,opts:q.opts,correct:q.ans,chapter:sec.name||"New MCQs"},sb.name||"")})}
         mTot=qList.length;
+        const subjMeta={};if(Array.isArray(data.subjects))data.subjects.forEach(s=>{const nm=String((s&&(s.subject||s.name))||"");if(nm)subjMeta[norm(nm)]={course:String(s.course||""),short:String(s.short||""),code:String(s.code||""),time:+s.time||0}});
         const sKeys0=Object.keys(sMap).length,kKeys0=Object.keys(kMap).length;
         if(!sKeys0&&!kKeys0&&!mTot){auShow("No usable entries found in this file (need new MCQs with options + answer, MCQs with detail/example/urdu, or sketches with text + svg).");return}
         if(sKeys0){auShow("Merging with the live study data (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","enrichmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","enrichP"+i));if(pd.exists())sv.push(await window.__zPart(pd.data()||{}))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(sMap).forEach(k=>{if(k in ex)sDup++;else sNew++});sOldJson=sv.join("");sOldCount=+((mm.data()||{}).count||0);const mg={};Object.keys(ex).forEach(k=>{const inc=sMap[k],old=ex[k];if(!inc)mg[k]=old;else{const o={};["d","e","u","ue","dg"].forEach(f=>{const v=inc[f]||old[f];if(v)o[f]=v});mg[k]=o}});Object.keys(sMap).forEach(k=>{if(!(k in mg))mg[k]=sMap[k]});sOut=mg}}catch(_){}}
         if(kKeys0){auShow("Merging with the live sketches (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","sketchmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","sketchP"+i));if(pd.exists())sv.push(await window.__zPart(pd.data()||{}))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(kMap).forEach(k=>{if(k in ex)kDup++;else kNew++});kOldJson=sv.join("");kOldCount=+((mm.data()||{}).count||0);const mg2={};Object.keys(ex).forEach(k=>{mg2[k]=(k in kMap)?kMap[k]:ex[k]});Object.keys(kMap).forEach(k=>{if(!(k in mg2))mg2[k]=kMap[k]});kOut=mg2}}catch(_){}}
         if(!sDup&&!sNew)sNew=sKeys0;if(!kDup&&!kNew)kNew=kKeys0;
-        let auCur=null;
+        let auCur=null,repInfo=null;
         if(mTot){try{auCur=curBank()}catch(_){auCur=null}
-          if(auCur){const bSeen=new Set(auCur.Q0.map(q=>String(q.text||"").trim().toLowerCase()));qList.forEach(it=>{if(bSeen.has(it.text.trim().toLowerCase()))mDup++;else mNew++})}}
+          if(auCur&&repOn){const dn=new Set(qList.map(it=>norm(it.subj)).filter(Boolean));(Array.isArray(data.replace_subjects)?data.replace_subjects:[]).forEach(n=>dn.add(norm(n)));const rr=auReplaceDrop(auCur,dn);auCur=rr.bank;repInfo=rr}
+          if(auCur&&repOn){mDup=0;mNew=mTot}
+          else if(auCur){const bSeen=new Set(auCur.Q0.map(q=>String(q.text||"").trim().toLowerCase()));qList.forEach(it=>{if(bSeen.has(it.text.trim().toLowerCase()))mDup++;else mNew++})}}
         const sFin=sOut||sMap,kFin=kOut||kMap;const sKeys=Object.keys(sFin),kKeys=Object.keys(kFin);
         const CH=700000,done=[];
         const sJson=sKeys.length?JSON.stringify(sFin):"",kJson=kKeys.length?JSON.stringify(kFin):"";
@@ -9509,6 +9532,7 @@ function buildBank(host){
         const repL=["\u{1F50D} <b>File check complete</b> \u2014 before upload:"];
         if(sKeys0)repL.push("\u{1F4DA} Study data: <b>"+sKeys0+"</b> MCQs in file \u00B7 <b>"+sDup+"</b> already live (duplicate \u2014 not uploaded again) \u00B7 <b style=\"color:#7EE2A8\">"+sNew+" new</b> will be added"+(dupF>0?" \u00B7 \u26A0\uFE0F "+dupF+" duplicates inside the file (counted once)":""));
         if(kKeys0)repL.push("\u{1F4D0} Sketches: <b>"+kKeys0+"</b> in file \u00B7 <b>"+kDup+"</b> already live (duplicate \u2014 not uploaded again) \u00B7 <b style=\"color:#7EE2A8\">"+kNew+" new</b>"+(dupFK>0?" \u00B7 \u26A0\uFE0F "+dupFK+" duplicates inside the file":""));
+        if(repOn)repL.push("\u{267B} <b>Replace mode ON</b> \u2014 "+(repInfo&&repInfo.list.length?("<b>"+repInfo.list.length+" old subject(s) will be REMOVED first ("+repInfo.total+" questions):</b> "+repInfo.list.map(x=>x.name+" ("+x.count+")").join(" \u00B7 ")):"no matching old subjects in the bank \u2014 nothing will be removed"));
         if(mTot)repL.push("\u{2753} MCQs: <b>"+mTot+"</b> in file \u00B7 <b>"+mDup+"</b> already in bank (duplicate \u2014 not added again) \u00B7 <b style=\"color:#7EE2A8\">"+mNew+" new</b> will be added"+(auCur?"":" \u00B7 \u26A0\uFE0F bank not loaded \u2014 MCQs will be skipped"));
         auSt.textContent="File check: "+(sKeys0?("Study "+sKeys0+" MCQs ("+sDup+" duplicate, "+sNew+" new) "):"")+(kKeys0?("Sketches "+kKeys0+" ("+kDup+" duplicate, "+kNew+" new)"):"")+(mTot?("MCQs "+mTot+" ("+mDup+" duplicate, "+mNew+" new) "):"")+"\u2014 tap Upload now or Cancel.";
         try{auProg.style.display="block";auProg.innerHTML="\u2B06 <b>"+fName+"</b> \u00B7 "+(f.size/1048576).toFixed(1)+" MB<br>"+repL.join("<br>")+"<div style=\"display:flex;gap:8px;margin-top:10px\"><button id=\"auGo\" style=\"flex:1;background:#C9A227;color:#14224D;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px;cursor:pointer\">\u2B06 Upload now</button><button id=\"auNo\" style=\"flex:1;background:#fff;color:#14224D;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px;cursor:pointer\">\u2716 Cancel</button></div>";auProg.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}
@@ -9533,11 +9557,14 @@ function buildBank(host){
           if(mNew&&auCur){
             prog("Adding "+mNew+" new MCQs to the bank…");
             const bSeen2=new Set(auCur.Q0.map(q=>String(q.text||"").trim().toLowerCase()));const bySub={};let noSub=0;
-            qList.forEach(it=>{if(bSeen2.has(it.text.trim().toLowerCase()))return;(bySub[it.subj]=bySub[it.subj]||[]).push(it)});
+            qList.forEach(it=>{if(!repOn&&bSeen2.has(it.text.trim().toLowerCase()))return;(bySub[it.subj]=bySub[it.subj]||[]).push(it)});
             let added=0;
             Object.keys(bySub).forEach(sn=>{
-              const si=auCur.SUB.findIndex(y=>norm(y.name)===norm(sn));
-              if(si<0){noSub+=bySub[sn].length;return}
+              let si=auCur.SUB.findIndex(y=>norm(y.name)===norm(sn));
+              if(si<0){if(!repOn){noSub+=bySub[sn].length;return}
+                const mt=subjMeta[norm(sn)]||{};const cat=String(mt.course||data.default_course||"");
+                if(!cat){noSub+=bySub[sn].length;return}
+                auCur.SUB.push({name:sn,short:String(mt.short||sn).slice(0,26),code:String(mt.code||""),time:+mt.time||4800,spq:60,cat});si=auCur.SUB.length-1}
               bySub[sn].forEach(it=>{
                 let ci=auCur.S.findIndex(y=>y.sub===si&&norm(y.name)===norm(it.chap));
                 if(ci<0){auCur.S.push({sub:si,name:it.chap,code:""});ci=auCur.S.length-1}
@@ -9557,7 +9584,7 @@ function buildBank(host){
   };
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
-  host.append(info,impLine,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,auH,auHelp,uplAu,auBgWrap,auSt,auProg);
+  host.append(info,impLine,upl,pinB,uplAdd,csvH,chSel,tIn,uplCsv,go,dl,ij,ih,rl,st,note,fxH,uplFx,fxSt,auH,auHelp,uplAu,auBgWrap,auRepWrap,auSt,auProg);
   if(window.__upSt&&window.__upRender)try{window.__upRender()}catch(_){}
   let pending=null,pendingReplace=false;
   function preview(b,msg){pending=b;pendingReplace=false;go.textContent="Publish "+b.Q0.length+" questions to everyone";go.hidden=false;st.textContent=msg+" Now tap Publish."}
@@ -11161,7 +11188,8 @@ var HIST=[
  {at:D(2026,11,4,20,45),t:"fix",title:"Maximum upload speed",body:"Uploads now send 6 parts at the same time, and study data / sketches upload 3 parts at a time with automatic retries - your full connection speed is used."},
  {at:D(2026,11,4,20,55),t:"fix",title:"Uploads are much lighter now",body:"Study data and sketches now upload compressed (about 3x smaller), and bank publishing only re-uploads the parts that actually changed - uploads finish far sooner on a slow connection."},
  {at:D(2026,11,4,21,5),t:"fix",title:"Upload accepts every MCQ file format",body:"Some MCQ files write the answer as a number and some as text - the AUTO upload now understands both, so no valid file is refused again."},
- {at:D(2026,11,4,21,15),t:"fix",title:"Uploads tuned for slow networks",body:"Bank publishing now sends small parts with more time for each part, so uploads keep moving on slow connections instead of timing out and retrying the same big part."}
+ {at:D(2026,11,4,21,15),t:"fix",title:"Uploads tuned for slow networks",body:"Bank publishing now sends small parts with more time for each part, so uploads keep moving on slow connections instead of timing out and retrying the same big part."},
+ {at:D(2026,11,4,21,30),t:"new",title:"Replace mode for paper files",body:"AUTO upload now has a Replace mode: old subjects with the same name are removed first and the file's fresh questions take their place - made for clean past-paper sets."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16830,7 +16858,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=134;window.__EG_BUILD=BUILD;
+  var BUILD=135;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
