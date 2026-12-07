@@ -6234,14 +6234,10 @@ function authErr(e){
 /* ===== login waiting screen ===== */
 const lgW=document.getElementById("lgWait"),lgM=document.getElementById("lgMsg"),lgF=document.getElementById("lgFill"),lgP=document.getElementById("lgPct"),lgN=document.getElementById("lgNote");
 let lgPct=0,lgTick=null,lgT1=null,lgT2=null;
-function lgStep(m,p){
-  if(!lgW)return;
-  if(m)lgM.textContent=m;
-  if(typeof p==="number"&&p>lgPct){lgPct=Math.min(100,p);lgF.style.width=lgPct+"%";lgP.textContent=lgPct+"%"}
-}
+function lgStep(m,p){}
 function lgShow(m,p){
   if(!lgW)return;
-  lgW.hidden=false;lgStep(m,p||0);
+  lgW.hidden=true;lgStep(m,p||0);
   if(!lgTick){lgTick=setInterval(()=>{if(lgPct<92)lgStep(null,lgPct+(lgPct<60?2:1))},700)}   /* keeps moving while the phone waits for the network */
   clearTimeout(lgT1);clearTimeout(lgT2);lgN.textContent="";
   lgT1=setTimeout(()=>{lgN.textContent="The internet is a bit slow, please wait..."},8000);
@@ -6259,10 +6255,11 @@ function lgHide(){
    phone par sawal pehle se save hain wahan ye kabhi nahi aati. */
 function lgSetup(on){
   const st=document.getElementById("lgSteps");if(!st)return;
-  if(on){st.hidden=false;lgSteps(0)}else{st.hidden=true}
+  st.hidden=true;
 }
 function lgSteps(n){
   const st=document.getElementById("lgSteps");if(!st)return;
+  st.hidden=true;
   const rows=st.children;
   for(let i=0;i<rows.length;i++){
     const r=rows[i],d=r.firstElementChild;if(!d)continue;
@@ -11212,7 +11209,8 @@ var HIST=[
  {at:D(2026,11,4,23,25),t:"fix",title:"No more upload card over the app",body:"The floating upload card no longer pops up over the website. Upload progress now shows only inside the Bank / AUTO upload section, and a bell notification arrives when an upload finishes."},
  {at:D(2026,11,4,23,40),t:"new",title:"Choose what Replace mode replaces",body:"Replace mode now shows every matching old subject with a tick box, grouped by folder, before uploading. Only ticked subjects are replaced - untick any subject to keep it safe."},
  {at:D(2026,11,4,23,50),t:"fix",title:"Bank corruption fix - every publish now writes the full bank",body:"A shortcut that skipped re-writing unchanged bank parts could mix two copies of the bank and break it. Publishing now writes every part in full, so one clean publish repairs the bank completely."},
- {at:D(2026,11,5,0,15),t:"fix",title:"Bank now updates silently and can never break the app",body:"The question bank still refreshes itself in the background, but a downloaded copy is checked before it is saved - a damaged copy is quietly thrown away, no error is ever shown, and the app always opens with the last good questions."}
+ {at:D(2026,11,5,0,15),t:"fix",title:"Bank now updates silently and can never break the app",body:"The question bank still refreshes itself in the background, but a downloaded copy is checked before it is saved - a damaged copy is quietly thrown away, no error is ever shown, and the app always opens with the last good questions."},
+ {at:D(2026,11,5,0,30),t:"fix",title:"No more loading steps screen",body:"The Connecting / Downloading questions steps and progress screen no longer appear - the website simply opens."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16881,7 +16879,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=140;window.__EG_BUILD=BUILD;
+  var BUILD=141;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
