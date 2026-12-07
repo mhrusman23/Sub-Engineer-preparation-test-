@@ -7565,7 +7565,7 @@ window.__upRender=()=>{const st=window.__upSt;if(!st)return;const p=window.__upH
 window.__upStart=(name,total,label)=>{window.__upStopReq=false;window.__upSt={name:String(name||"file").replace(/[<>&"]/g,""),total:Math.max(1,total||1),done:0,t0:Date.now(),lastProg:Date.now(),label:label||""};window.__auBusy=true;try{clearInterval(window.__upWD)}catch(_){}window.__upWD=setInterval(()=>{const s=window.__upSt;if(!s){try{clearInterval(window.__upWD)}catch(_){}return}if(Date.now()-s.lastProg>90000&&!s.stallNote){s.stallNote=1;s.label="No progress for 90 seconds \u2014 connection stuck? Turn OFF VPN, keep this app open, or tap Stop and retry."}window.__upRender()},5000);try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(w=>{window.__upWL=w}).catch(()=>{})}catch(_){}window.__upRender()};
 window.__upAdd=(bytes,label)=>{const st=window.__upSt;if(!st)return;st.done+=bytes||0;if(bytes>0){st.lastProg=Date.now();st.stallNote=0}if(label)st.label=label;window.__upRender()};
 window.__upFrac=(frac,label)=>{const st=window.__upSt;if(!st)return;const nd=Math.round(st.total*Math.min(1,Math.max(0,frac||0)));if(nd>st.done){st.done=nd;st.lastProg=Date.now();st.stallNote=0}if(label)st.label=label;window.__upRender()};
-window.__upHost=()=>{if(window.__upFileMode){const h=document.getElementById("auProg");if(h){const p=document.getElementById("egUpPill");if(p)p.style.display="none";h.style.display="block";return h}}const p=window.__upEl();p.style.display="";return p};
+window.__upHost=()=>{const p=document.getElementById("egUpPill");if(p)p.remove();const h=document.getElementById("auProg");if(h){h.style.display="block";return h}if(!window.__upDummy)window.__upDummy=document.createElement("div");return window.__upDummy};
 window.__upEnd=(ok,text)=>{window.__upSt=null;window.__auBusy=false;window.__upStopReq=false;try{clearInterval(window.__upWD)}catch(_){}try{if(window.__upWL){window.__upWL.release();window.__upWL=null}}catch(_){}
   const p=window.__upHost();window.__upFileMode=false;p.dataset.done="1";p.innerHTML=(ok?"✓ <b>Upload complete</b> — ":"✕ <b>Upload failed</b> — ")+String(text||"").replace(/[<>&"]/g,"")+(p.id==="egUpPill"?"<br><span style=\"opacity:.85\">Tap to close.</span>":"");if(ok)setTimeout(()=>{try{if(p.id==="egUpPill")p.remove();else{p.innerHTML="";p.style.display="none"}}catch(_){}},15000)};
 
@@ -11190,7 +11190,8 @@ var HIST=[
  {at:D(2026,11,4,21,5),t:"fix",title:"Upload accepts every MCQ file format",body:"Some MCQ files write the answer as a number and some as text - the AUTO upload now understands both, so no valid file is refused again."},
  {at:D(2026,11,4,21,15),t:"fix",title:"Uploads tuned for slow networks",body:"Bank publishing now sends small parts with more time for each part, so uploads keep moving on slow connections instead of timing out and retrying the same big part."},
  {at:D(2026,11,4,21,30),t:"new",title:"Replace mode for paper files",body:"AUTO upload now has a Replace mode: old subjects with the same name are removed first and the file's fresh questions take their place - made for clean past-paper sets."},
- {at:D(2026,11,4,22,5),t:"fix",title:"Upload bar can no longer look frozen",body:"The background-upload bar now refreshes every few seconds and clearly warns if the connection makes no progress for 90 seconds, instead of silently sitting at 0%."}
+ {at:D(2026,11,4,22,5),t:"fix",title:"Upload bar can no longer look frozen",body:"The background-upload bar now refreshes every few seconds and clearly warns if the connection makes no progress for 90 seconds, instead of silently sitting at 0%."},
+ {at:D(2026,11,4,23,25),t:"fix",title:"No more upload card over the app",body:"The floating upload card no longer pops up over the website. Upload progress now shows only inside the Bank / AUTO upload section, and a bell notification arrives when an upload finishes."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16859,7 +16860,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=136;window.__EG_BUILD=BUILD;
+  var BUILD=137;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
