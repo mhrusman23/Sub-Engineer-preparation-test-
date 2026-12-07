@@ -9603,7 +9603,8 @@ function buildBank(host){
   rsBtn.textContent="\u267B Restore exact backup bank (29,834 MCQs \u00B7 every subject back in its own course)";
   rsBtn.onclick=async()=>{
     if(window.__auBusy){auSt.textContent="An upload is already running \u2014 please wait for it to finish first.";return}
-    if(!confirm("Restore the exact backup bank now? This replaces the current bank completely: 29,834 MCQs, every subject back in its own course/folder, exactly as it was before."))return;
+    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (29,834 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (29,834 MCQs \u00B7 every subject back in its own course)"},15000);return}
+    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (29,834 MCQs \u00B7 every subject back in its own course)";
     window.__auBusy=true;rsBtn.disabled=true;
     try{
       auSt.textContent="Downloading the backup bank...";
@@ -11231,7 +11232,8 @@ var HIST=[
  {at:D(2026,11,4,23,50),t:"fix",title:"Bank corruption fix - every publish now writes the full bank",body:"A shortcut that skipped re-writing unchanged bank parts could mix two copies of the bank and break it. Publishing now writes every part in full, so one clean publish repairs the bank completely."},
  {at:D(2026,11,5,0,15),t:"fix",title:"Bank now updates silently and can never break the app",body:"The question bank still refreshes itself in the background, but a downloaded copy is checked before it is saved - a damaged copy is quietly thrown away, no error is ever shown, and the app always opens with the last good questions."},
  {at:D(2026,11,5,0,30),t:"fix",title:"No more loading steps screen",body:"The Connecting / Downloading questions steps and progress screen no longer appear - the website simply opens."},
- {at:D(2026,11,5,0,45),t:"fix",title:"Exact backup bank restore",body:"An admin Restore button in Bank brings back the exact backup bank: 29,834 MCQs with every subject in its own course and folder, exactly as it was."}
+ {at:D(2026,11,5,0,45),t:"fix",title:"Exact backup bank restore",body:"An admin Restore button in Bank brings back the exact backup bank: 29,834 MCQs with every subject in its own course and folder, exactly as it was."},
+ {at:D(2026,11,5,1,10),t:"fix",title:"Restore button: in-page confirm",body:"The Restore button now confirms with a second click on the button itself instead of a browser popup, so it works everywhere."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16900,7 +16902,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=142;window.__EG_BUILD=BUILD;
+  var BUILD=143;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
