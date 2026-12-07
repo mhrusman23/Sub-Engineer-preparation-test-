@@ -7679,7 +7679,7 @@ async function publishBank(bank){
   const bops=[];
   let _oldPieces=null;try{_oldPieces=splitStr(String(BANK_JSON||""))}catch(_){}
   let _skipMB=0;
-  pieces.forEach((p,i)=>{if(i<oldParts&&_oldPieces&&_oldPieces[i]===p){bops.push({ref:doc(db,"bank","p"+i),upd:1,data:{v:version},len:200});_skipMB+=p.length}else bops.push({ref:doc(db,"bank","p"+i),data:{i,v:version,data:p},len:p.length})});
+  pieces.forEach((p,i)=>{bops.push({ref:doc(db,"bank","p"+i),data:{i,v:version,data:p},len:p.length})});
   for(let i=pieces.length;i<oldParts;i++)bops.push({ref:doc(db,"bank","p"+i),del:1,len:0});
   bops.push({ref:doc(db,"meta","bank"),data:{version,parts:pieces.length,count:free.Q0.length,updatedAt:serverTimestamp()},len:0});
   window.__BANKV=version;
@@ -11204,7 +11204,8 @@ var HIST=[
  {at:D(2026,11,4,21,30),t:"new",title:"Replace mode for paper files",body:"AUTO upload now has a Replace mode: old subjects with the same name are removed first and the file's fresh questions take their place - made for clean past-paper sets."},
  {at:D(2026,11,4,22,5),t:"fix",title:"Upload bar can no longer look frozen",body:"The background-upload bar now refreshes every few seconds and clearly warns if the connection makes no progress for 90 seconds, instead of silently sitting at 0%."},
  {at:D(2026,11,4,23,25),t:"fix",title:"No more upload card over the app",body:"The floating upload card no longer pops up over the website. Upload progress now shows only inside the Bank / AUTO upload section, and a bell notification arrives when an upload finishes."},
- {at:D(2026,11,4,23,40),t:"new",title:"Choose what Replace mode replaces",body:"Replace mode now shows every matching old subject with a tick box, grouped by folder, before uploading. Only ticked subjects are replaced - untick any subject to keep it safe."}
+ {at:D(2026,11,4,23,40),t:"new",title:"Choose what Replace mode replaces",body:"Replace mode now shows every matching old subject with a tick box, grouped by folder, before uploading. Only ticked subjects are replaced - untick any subject to keep it safe."},
+ {at:D(2026,11,4,23,50),t:"fix",title:"Bank corruption fix - every publish now writes the full bank",body:"A shortcut that skipped re-writing unchanged bank parts could mix two copies of the bank and break it. Publishing now writes every part in full, so one clean publish repairs the bank completely."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16873,7 +16874,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=138;window.__EG_BUILD=BUILD;
+  var BUILD=139;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
