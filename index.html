@@ -7606,7 +7606,7 @@ function auReplaceDrop(bk,dropNames){
   const bad=new Set();bk.SUB.forEach((s,i)=>{if(dropNames.has(norm(s&&s.name)))bad.add(i)});
   if(!bad.size)return{bank:bk,list:[],total:0};
   const cnt={};bk.Q0.forEach(q=>{const sc=bk.S[q.sec];if(sc&&bad.has(sc.sub))cnt[sc.sub]=(cnt[sc.sub]||0)+1});
-  const list=[...bad].map(i=>({name:String(bk.SUB[i].name||""),count:cnt[i]||0}));
+  const list=[...bad].map(i=>({name:String(bk.SUB[i].name||""),count:cnt[i]||0,cat:String(bk.SUB[i].cat||"")}));
   const total=list.reduce((a,x)=>a+x.count,0);
   const subMap={},nSUB=[];bk.SUB.forEach((s,i)=>{if(!bad.has(i)){subMap[i]=nSUB.length;nSUB.push(s)}});
   const secMap={},nS=[];bk.S.forEach((x,i)=>{if(x&&subMap[x.sub]!=null){secMap[i]=nS.length;nS.push(Object.assign({},x,{sub:subMap[x.sub]}))}});
@@ -9517,8 +9517,9 @@ function buildBank(host){
         if(sKeys0){auShow("Merging with the live study data (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","enrichmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","enrichP"+i));if(pd.exists())sv.push(await window.__zPart(pd.data()||{}))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(sMap).forEach(k=>{if(k in ex)sDup++;else sNew++});sOldJson=sv.join("");sOldCount=+((mm.data()||{}).count||0);const mg={};Object.keys(ex).forEach(k=>{const inc=sMap[k],old=ex[k];if(!inc)mg[k]=old;else{const o={};["d","e","u","ue","dg"].forEach(f=>{const v=inc[f]||old[f];if(v)o[f]=v});mg[k]=o}});Object.keys(sMap).forEach(k=>{if(!(k in mg))mg[k]=sMap[k]});sOut=mg}}catch(_){}}
         if(kKeys0){auShow("Merging with the live sketches (nothing is replaced)\u2026");try{const mm=await getDoc(doc(db,"sitedata","sketchmeta"));if(mm.exists()){const np=+((mm.data()||{}).parts||0),sv=[];for(let i=0;i<np;i++){const pd=await getDoc(doc(db,"sitedata","sketchP"+i));if(pd.exists())sv.push(await window.__zPart(pd.data()||{}))}const ex=JSON.parse(sv.join("")||"{}");Object.keys(kMap).forEach(k=>{if(k in ex)kDup++;else kNew++});kOldJson=sv.join("");kOldCount=+((mm.data()||{}).count||0);const mg2={};Object.keys(ex).forEach(k=>{mg2[k]=(k in kMap)?kMap[k]:ex[k]});Object.keys(kMap).forEach(k=>{if(!(k in mg2))mg2[k]=kMap[k]});kOut=mg2}}catch(_){}}
         if(!sDup&&!sNew)sNew=sKeys0;if(!kDup&&!kNew)kNew=kKeys0;
-        let auCur=null,repInfo=null;
+        let auCur=null,repInfo=null,auBase=null;
         if(mTot){try{auCur=curBank()}catch(_){auCur=null}
+          if(auCur)auBase=auCur;
           if(auCur&&repOn){const dn=new Set(qList.map(it=>norm(it.subj)).filter(Boolean));(Array.isArray(data.replace_subjects)?data.replace_subjects:[]).forEach(n=>dn.add(norm(n)));const rr=auReplaceDrop(auCur,dn);auCur=rr.bank;repInfo=rr}
           if(auCur&&repOn){mDup=0;mNew=mTot}
           else if(auCur){const bSeen=new Set(auCur.Q0.map(q=>String(q.text||"").trim().toLowerCase()));qList.forEach(it=>{if(bSeen.has(it.text.trim().toLowerCase()))mDup++;else mNew++})}}
@@ -9534,9 +9535,19 @@ function buildBank(host){
         if(kKeys0)repL.push("\u{1F4D0} Sketches: <b>"+kKeys0+"</b> in file \u00B7 <b>"+kDup+"</b> already live (duplicate \u2014 not uploaded again) \u00B7 <b style=\"color:#7EE2A8\">"+kNew+" new</b>"+(dupFK>0?" \u00B7 \u26A0\uFE0F "+dupFK+" duplicates inside the file":""));
         if(repOn)repL.push("\u{267B} <b>Replace mode ON</b> \u2014 "+(repInfo&&repInfo.list.length?("<b>"+repInfo.list.length+" old subject(s) will be REMOVED first ("+repInfo.total+" questions):</b> "+repInfo.list.map(x=>x.name+" ("+x.count+")").join(" \u00B7 ")):"no matching old subjects in the bank \u2014 nothing will be removed"));
         if(mTot)repL.push("\u{2753} MCQs: <b>"+mTot+"</b> in file \u00B7 <b>"+mDup+"</b> already in bank (duplicate \u2014 not added again) \u00B7 <b style=\"color:#7EE2A8\">"+mNew+" new</b> will be added"+(auCur?"":" \u00B7 \u26A0\uFE0F bank not loaded \u2014 MCQs will be skipped"));
+        window.__auPickHtml="";
+        if(repOn&&repInfo&&repInfo.list&&repInfo.list.length&&auBase){
+          const ctMap={};(auBase.CARDS||[]).forEach(c=>{if(c&&c.k)ctMap[c.k]=c.t||c.k});
+          const groups={};repInfo.list.forEach((x,i)=>{const g=x.cat||"";(groups[g]=groups[g]||[]).push({x,i})});
+          let ph="<div style=\"margin-top:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 12px;text-align:left\"><b>\u267B Konsay subjects replace hon?</b><br><span style=\"opacity:.85\">Tick = subject replace hoga \u00B7 tick hataya to wo subject mehfooz rahega (us ke sawal merge ho jayenge, duplicate skip).</span>";
+          Object.keys(groups).forEach(g=>{ph+="<div style=\"margin-top:8px\"><b>\u{1F4C1} "+(ctMap[g]||g||"Other")+"</b></div>";groups[g].forEach(o=>{ph+="<label style=\"display:flex;gap:8px;align-items:center;margin-top:5px;cursor:pointer\"><input type=\"checkbox\" class=\"auPick\" data-i=\""+o.i+"\" checked style=\"width:17px;height:17px;flex:none\"><span>"+o.x.name+" ("+o.x.count+")</span></label>"})});
+          window.__auPickHtml=ph+"</div>";
+        }
         auSt.textContent="File check: "+(sKeys0?("Study "+sKeys0+" MCQs ("+sDup+" duplicate, "+sNew+" new) "):"")+(kKeys0?("Sketches "+kKeys0+" ("+kDup+" duplicate, "+kNew+" new)"):"")+(mTot?("MCQs "+mTot+" ("+mDup+" duplicate, "+mNew+" new) "):"")+"\u2014 tap Upload now or Cancel.";
-        try{auProg.style.display="block";auProg.innerHTML="\u2B06 <b>"+fName+"</b> \u00B7 "+(f.size/1048576).toFixed(1)+" MB<br>"+repL.join("<br>")+"<div style=\"display:flex;gap:8px;margin-top:10px\"><button id=\"auGo\" style=\"flex:1;background:#C9A227;color:#14224D;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px;cursor:pointer\">\u2B06 Upload now</button><button id=\"auNo\" style=\"flex:1;background:#fff;color:#14224D;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px;cursor:pointer\">\u2716 Cancel</button></div>";auProg.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}
-        const goOn=await new Promise(res=>{const g=document.getElementById("auGo"),n=document.getElementById("auNo");if(g)g.onclick=()=>res(true);if(n)n.onclick=()=>res(false);if(!g&&!n)res(true)});
+        try{auProg.style.display="block";auProg.innerHTML="\u2B06 <b>"+fName+"</b> \u00B7 "+(f.size/1048576).toFixed(1)+" MB<br>"+repL.join("<br>")+(window.__auPickHtml||"")+"<div style=\"display:flex;gap:8px;margin-top:10px\"><button id=\"auGo\" style=\"flex:1;background:#C9A227;color:#14224D;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px;cursor:pointer\">\u2B06 Upload now</button><button id=\"auNo\" style=\"flex:1;background:#fff;color:#14224D;border:0;border-radius:10px;padding:11px;font-weight:800;font-size:14px;cursor:pointer\">\u2716 Cancel</button></div>";auProg.scrollIntoView({block:"center",behavior:"smooth"})}catch(_){}
+        let pickSel=null;
+        const goOn=await new Promise(res=>{const g=document.getElementById("auGo"),n=document.getElementById("auNo");if(g)g.onclick=()=>{if(repOn&&repInfo&&repInfo.list&&repInfo.list.length){pickSel=new Set();document.querySelectorAll(".auPick").forEach(cb=>{if(cb.checked)pickSel.add(+cb.dataset.i)})}res(true)};if(n)n.onclick=()=>res(false);if(!g&&!n)res(true)});
+        if(goOn&&repOn&&auBase&&pickSel&&repInfo&&pickSel.size<repInfo.list.length){const dn2=new Set();repInfo.list.forEach((x,i)=>{if(pickSel.has(i))dn2.add(norm(x.name))});auCur=auReplaceDrop(auBase,dn2).bank}
         if(!goOn){window.__auBusy=false;auShow("\u2716 Upload cancelled \u2014 nothing was changed.");return}
         if(bgOn){window.__upFileMode=true;window.__upStart(fName,Math.max(1,f.size||1),"Preparing\u2026")}
         const prog=msg=>{auSt.textContent=msg;if(bgOn)window.__upAdd(0,msg)};
@@ -9556,8 +9567,9 @@ function buildBank(host){
             done.push("📐 "+kNew+" new sketches · "+kDup+" duplicates skipped")}
           if(mNew&&auCur){
             prog("Adding "+mNew+" new MCQs to the bank…");
-            const bSeen2=new Set(auCur.Q0.map(q=>String(q.text||"").trim().toLowerCase()));const bySub={};let noSub=0;
-            qList.forEach(it=>{if(!repOn&&bSeen2.has(it.text.trim().toLowerCase()))return;(bySub[it.subj]=bySub[it.subj]||[]).push(it)});
+            const bSeen2=new Set(auCur.Q0.map(q=>String(q.text||"").trim().toLowerCase()));const bSeenSub=new Set();if(repOn)auCur.Q0.forEach(q=>{const sc=auCur.S[q.sec],sb=sc&&auCur.SUB[sc.sub];if(sb)bSeenSub.add(norm(sb.name)+"|"+String(q.text||"").trim().toLowerCase())});
+            const bySub={};let noSub=0;
+            qList.forEach(it=>{if(repOn){if(bSeenSub.has(norm(it.subj)+"|"+it.text.trim().toLowerCase()))return}else if(bSeen2.has(it.text.trim().toLowerCase()))return;(bySub[it.subj]=bySub[it.subj]||[]).push(it)});
             let added=0;
             Object.keys(bySub).forEach(sn=>{
               let si=auCur.SUB.findIndex(y=>norm(y.name)===norm(sn));
@@ -11191,7 +11203,8 @@ var HIST=[
  {at:D(2026,11,4,21,15),t:"fix",title:"Uploads tuned for slow networks",body:"Bank publishing now sends small parts with more time for each part, so uploads keep moving on slow connections instead of timing out and retrying the same big part."},
  {at:D(2026,11,4,21,30),t:"new",title:"Replace mode for paper files",body:"AUTO upload now has a Replace mode: old subjects with the same name are removed first and the file's fresh questions take their place - made for clean past-paper sets."},
  {at:D(2026,11,4,22,5),t:"fix",title:"Upload bar can no longer look frozen",body:"The background-upload bar now refreshes every few seconds and clearly warns if the connection makes no progress for 90 seconds, instead of silently sitting at 0%."},
- {at:D(2026,11,4,23,25),t:"fix",title:"No more upload card over the app",body:"The floating upload card no longer pops up over the website. Upload progress now shows only inside the Bank / AUTO upload section, and a bell notification arrives when an upload finishes."}
+ {at:D(2026,11,4,23,25),t:"fix",title:"No more upload card over the app",body:"The floating upload card no longer pops up over the website. Upload progress now shows only inside the Bank / AUTO upload section, and a bell notification arrives when an upload finishes."},
+ {at:D(2026,11,4,23,40),t:"new",title:"Choose what Replace mode replaces",body:"Replace mode now shows every matching old subject with a tick box, grouped by folder, before uploading. Only ticked subjects are replaced - untick any subject to keep it safe."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16860,7 +16873,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=137;window.__EG_BUILD=BUILD;
+  var BUILD=138;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
