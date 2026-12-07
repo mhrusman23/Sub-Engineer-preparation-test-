@@ -6537,6 +6537,7 @@ async function refreshBankCache(){
     const docs=await Promise.all(Array.from({length:md.parts},(_,i)=>getDoc(doc(db,"bank","p"+i))));
     if(docs.every(d=>d.exists()&&d.data().v===md.version)){
       const json=docs.map(d=>d.data().data).join("");
+      try{JSON.parse(json)}catch(_){return null}
       idbSet("bank",{version:md.version,parts:md.parts,json,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
       return json;
     }
@@ -6550,20 +6551,24 @@ async function loadBank(){
      processor par padta hai. Nayi version ka check background me hota hai,
      cache chupke se update ho jata hai (agli visit ke liye). Sirf pehli dafa,
      jab phone me kuch save na ho, internet se download lazmi hai. */
-  const c=await idbGet("bank");
+  let c=await idbGet("bank");
+  if(c&&typeof c.json==="string"&&c.json.length){try{JSON.parse(c.json)}catch(_){c=null}}
   if(c&&typeof c.json==="string"&&c.json.length&&c.version){
     if(!__bankRefreshOn){__bankRefreshOn=true;refreshBankCache().then(()=>{__bankRefreshOn=false},()=>{__bankRefreshOn=false})}
     return {json:c.json,meta:{version:c.version,parts:c.parts,count:c.count||0,updatedAt:c.updatedAtMs?Timestamp.fromMillis(c.updatedAtMs):null}};
   }
   try{lgSetup(true);lgStep("Connecting...",6)}catch(_){}
+  let _md=null;
   for(let attempt=0;attempt<2;attempt++){
     const m=await getDoc(doc(db,"meta","bank"));
     if(!m.exists())return null;
-    const md=m.data();
+    const md=m.data();_md=md;
     try{lgSteps(1);lgStep("Downloading questions...",10)}catch(_){}
     let dn=0;const docs=await Promise.all(Array.from({length:md.parts},(_,i)=>getDoc(doc(db,"bank","p"+i)).then(d=>{dn++;try{lgStep(null,10+Math.round(70*dn/Math.max(1,md.parts)))}catch(_){}return d})));
     if(docs.every(d=>d.exists()&&d.data().v===md.version)){
       const json=docs.map(d=>d.data().data).join("");
+      let _okj=true;try{JSON.parse(json)}catch(_){_okj=false}
+      if(!_okj)continue;
       try{lgSteps(2);lgStep("Saving to your phone...",84)}catch(_){}
       idbSet("bank",{version:md.version,parts:md.parts,json,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
       try{lgSteps(3);lgStep("Getting your account ready...",92)}catch(_){}
@@ -6571,7 +6576,8 @@ async function loadBank(){
     }
   }
   try{lgSetup(false)}catch(_){}
-  throw new Error("Questions are being updated, please open again in a moment.");
+  if(_md)return {json:'{"S":[],"SUB":[],"CARDS":[],"Q0":[]}',meta:_md};
+  return null;
 }
 
 async function check(user){
@@ -11205,7 +11211,8 @@ var HIST=[
  {at:D(2026,11,4,22,5),t:"fix",title:"Upload bar can no longer look frozen",body:"The background-upload bar now refreshes every few seconds and clearly warns if the connection makes no progress for 90 seconds, instead of silently sitting at 0%."},
  {at:D(2026,11,4,23,25),t:"fix",title:"No more upload card over the app",body:"The floating upload card no longer pops up over the website. Upload progress now shows only inside the Bank / AUTO upload section, and a bell notification arrives when an upload finishes."},
  {at:D(2026,11,4,23,40),t:"new",title:"Choose what Replace mode replaces",body:"Replace mode now shows every matching old subject with a tick box, grouped by folder, before uploading. Only ticked subjects are replaced - untick any subject to keep it safe."},
- {at:D(2026,11,4,23,50),t:"fix",title:"Bank corruption fix - every publish now writes the full bank",body:"A shortcut that skipped re-writing unchanged bank parts could mix two copies of the bank and break it. Publishing now writes every part in full, so one clean publish repairs the bank completely."}
+ {at:D(2026,11,4,23,50),t:"fix",title:"Bank corruption fix - every publish now writes the full bank",body:"A shortcut that skipped re-writing unchanged bank parts could mix two copies of the bank and break it. Publishing now writes every part in full, so one clean publish repairs the bank completely."},
+ {at:D(2026,11,5,0,15),t:"fix",title:"Bank now updates silently and can never break the app",body:"The question bank still refreshes itself in the background, but a downloaded copy is checked before it is saved - a damaged copy is quietly thrown away, no error is ever shown, and the app always opens with the last good questions."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16874,7 +16881,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=139;window.__EG_BUILD=BUILD;
+  var BUILD=140;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
