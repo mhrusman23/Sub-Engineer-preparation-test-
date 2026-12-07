@@ -9616,7 +9616,7 @@ function buildBank(host){
       await publishBank(obj);
       try{hubSync(obj)}catch(_){}
       auSt.textContent="\u2705 Backup bank restored: "+obj.Q0.length+" MCQs in "+obj.SUB.length+" subjects. Close and reopen the app once to see everything in its place.";
-      toast("Backup bank restored \u2705");
+      try{auDone("Backup bank restored")}catch(_){}
     }catch(e){auSt.textContent="\u274C Restore failed: "+((e&&e.message)||e)}
     window.__auBusy=false;rsBtn.disabled=false;
   };
@@ -11233,7 +11233,8 @@ var HIST=[
  {at:D(2026,11,5,0,15),t:"fix",title:"Bank now updates silently and can never break the app",body:"The question bank still refreshes itself in the background, but a downloaded copy is checked before it is saved - a damaged copy is quietly thrown away, no error is ever shown, and the app always opens with the last good questions."},
  {at:D(2026,11,5,0,30),t:"fix",title:"No more loading steps screen",body:"The Connecting / Downloading questions steps and progress screen no longer appear - the website simply opens."},
  {at:D(2026,11,5,0,45),t:"fix",title:"Exact backup bank restore",body:"An admin Restore button in Bank brings back the exact backup bank: 29,834 MCQs with every subject in its own course and folder, exactly as it was."},
- {at:D(2026,11,5,1,10),t:"fix",title:"Restore button: in-page confirm",body:"The Restore button now confirms with a second click on the button itself instead of a browser popup, so it works everywhere."}
+ {at:D(2026,11,5,1,10),t:"fix",title:"Restore button: in-page confirm",body:"The Restore button now confirms with a second click on the button itself instead of a browser popup, so it works everywhere."},
+ {at:D(2026,11,5,1,20),t:"fix",title:"Backup bank fully restored",body:"The exact backup bank is live again: 29,834 MCQs in 256 subjects, every subject back in its own course, and all 25 past papers complete."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16902,7 +16903,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=143;window.__EG_BUILD=BUILD;
+  var BUILD=144;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
