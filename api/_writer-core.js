@@ -284,6 +284,31 @@ async function runOnce() {
     const qs = await db.collection("writer_queue").limit(400).get();
     const queued = qs.docs.map((s) => Object.assign({ _id: s.id }, s.data()));
 
+    /* Publish runs in its OWN round: the full-bank write used to share a round with
+       AI generation, and together they crossed cron-job.org's 30s limit (timeouts).
+       Now a due publish takes the whole round; generation resumes next round. */
+    const lastPub0 = d.serverPubAt && d.serverPubAt.toMillis ? d.serverPubAt.toMillis() : 0;
+    if (queued.length > 0 && (queued.length >= PUBLISH_QUEUE_MIN || Date.now() - lastPub0 >= PUBLISH_EVERY_MS)) {
+      let published = 0, pnote = "";
+      try {
+        const all = await db.collection("writer_queue").limit(500).get();
+        const rows = all.docs.map((x) => x.data());
+        const fresh = await db.doc("meta/bank").get();
+        if (fresh.exists && fresh.data().version === lb.version) {
+          published = mergeQueue(lb.bank, rows);
+          if (published) await publishBank(lb.bank, lb.parts);
+          const del = db.batch(); all.docs.forEach((x) => del.delete(x.ref)); await del.commit();
+        } else pnote = "Bank changed meanwhile, will merge next time.";
+      } catch (e) { pnote = "Publish: " + String((e && e.message) || e).slice(0, 120); }
+      await logRef.set({
+        serverAt: FV.serverTimestamp(), serverRot: (d.serverRot || 0) + 1,
+        ...(published ? { serverPubAt: FV.serverTimestamp() } : {}),
+        writerDay: today, writerDayN: dayN, writerTotal: d.writerTotal || 0,
+        writerLast: "Free server: publish round" + (published ? " | published " + published + " to bank" : "") + (pnote ? " \u2014 " + pnote : ""),
+      }, { merge: true });
+      return { ok: true, saved: 0, published, subject: "", note: pnote, publishRound: true };
+    }
+
     let saved = 0, note = "", subj = "";
     const pick = pickTarget(lb.bank, queued, d.serverRot || 0);
     if (!pick) note = "No subjects to fill (run 'Organize folders' in the admin panel first).";
@@ -306,22 +331,9 @@ async function runOnce() {
       } catch (e) { const m = String((e && e.message) || e); note = /429|rate limit|quota/i.test(m) ? "AI limit reached on all keys (waiting for the limit to reset)" : m.slice(0, 160); }
     }
 
-    /* merge the queue into the bank: every 30 minutes or when 100+ are waiting */
+    /* Publish is handled by the publish-only round above (keeps every round light). */
     let published = 0;
     const waiting = queued.length + saved;
-    const lastPub = d.serverPubAt && d.serverPubAt.toMillis ? d.serverPubAt.toMillis() : 0;
-    if (waiting > 0 && (waiting >= PUBLISH_QUEUE_MIN || Date.now() - lastPub >= PUBLISH_EVERY_MS)) {
-      try {
-        const all = await db.collection("writer_queue").limit(500).get();
-        const rows = all.docs.map((s) => s.data());
-        const fresh = await db.doc("meta/bank").get();
-        if (fresh.exists && fresh.data().version === lb.version) {   // nobody published meanwhile
-          published = mergeQueue(lb.bank, rows);
-          if (published) await publishBank(lb.bank, lb.parts);
-          const del = db.batch(); all.docs.forEach((s) => del.delete(s.ref)); await del.commit();
-        } else note = (note ? note + " | " : "") + "Bank changed meanwhile, will merge next time.";
-      } catch (e) { note = (note ? note + " | " : "") + "Publish: " + String((e && e.message) || e).slice(0, 120); }
-    }
 
     await logRef.set({
       serverAt: FV.serverTimestamp(), serverRot: (d.serverRot || 0) + 1,
