@@ -7629,7 +7629,7 @@ function auReplaceDrop(bk,dropNames){
   return{bank:Object.assign({},bk,{S:nS,SUB:nSUB,CARDS:nCARDS,Q0:nQ0}),list,total};
 }
 window.__auReplaceDrop=auReplaceDrop;
-async function publishBank(bank){
+async function publishBank(bank,opts){
   const bad=validBank(bank);if(bad)throw new Error(bad);
   /* BUILD 55 · STALE-COPY GUARD: agar server par is copy se NAYI bank pehle hi publish
      ho chuki hai (dusri device ya purani khuli hui app), to ye publish ROK do — warna
@@ -7640,7 +7640,7 @@ async function publishBank(bank){
   try{
     const _sm=await getDoc(doc(db,"meta","bank"));
     const _sv=_sm.exists()?(+_sm.data().version||0):0;
-    if(_sv&&window.__BANKV&&_sv>(+window.__BANKV||0))_stale=true;
+    if(!(opts&&opts.force)&&_sv&&window.__BANKV&&_sv>(+window.__BANKV||0))_stale=true;
   }catch(_){}
   if(_stale)throw new Error("This copy is out of date \u2014 newer changes were already published from another device/app. Reload the site (Menu \u2192 Update & Fix Website) and try again. Nothing was overwritten.");
   bank=gsPurgeBank(bank);   /* BUILD 123: GS: search subjects kabhi bank me publish nahi honge */
@@ -9623,7 +9623,7 @@ function buildBank(host){
       const obj=JSON.parse(await r.text());
       if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==30077||!Array.isArray(obj.SUB)||obj.SUB.length!==256)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
       auSt.textContent="Publishing the backup bank ("+obj.Q0.length+" MCQs)... keep the app open.";
-      await publishBank(obj);
+      await publishBank(obj,{force:true});
       try{hubSync(obj)}catch(_){}
       auSt.textContent="\u2705 Backup bank restored: "+obj.Q0.length+" MCQs in "+obj.SUB.length+" subjects. Close and reopen the app once to see everything in its place.";
       try{auDone("Backup bank restored")}catch(_){}
@@ -11246,7 +11246,8 @@ var HIST=[
  {at:D(2026,11,5,1,10),t:"fix",title:"Restore button: in-page confirm",body:"The Restore button now confirms with a second click on the button itself instead of a browser popup, so it works everywhere."},
  {at:D(2026,11,5,1,20),t:"fix",title:"Backup bank fully restored",body:"The exact backup bank is live again: 29,834 MCQs in 256 subjects, every subject back in its own course, and all 25 past papers complete."},
  {at:D(2026,11,9,11,30),t:"feature",title:"Premium opening card, no checking screen",body:"The login card now has a premium ivory-and-gold look with a PREMIUM ribbon and a trusted-by-students line, and the 'Checking access...' screen no longer appears - the app opens straight into your dashboard."},
- {at:D(2026,11,9,11,55),t:"fix",title:"Bank repaired after a stopped publish",body:"A publish that stopped halfway had mixed two copies of the question bank, so students kept seeing an old MCQ count. The complete bank is restored: 30,077 MCQs in 256 subjects, with every verified answer fix included."}
+ {at:D(2026,11,9,11,55),t:"fix",title:"Bank repaired after a stopped publish",body:"A publish that stopped halfway had mixed two copies of the question bank, so students kept seeing an old MCQ count. The complete bank is restored: 30,077 MCQs in 256 subjects, with every verified answer fix included."},
+ {at:D(2026,11,9,12,5),t:"fix",title:"Restore button can repair a mixed bank",body:"The admin Restore button can now complete its repair even when this copy is older than the live bank - it is the recovery tool, and it still asks for a confirming second click before publishing."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16943,7 +16944,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=146;window.__EG_BUILD=BUILD;
+  var BUILD=147;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
