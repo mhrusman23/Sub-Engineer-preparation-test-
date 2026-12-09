@@ -1,6 +1,6 @@
 {
- "web": 147,
+ "web": 148,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 147: admin Restore button publishes with force (recovery tool exemption from the stale-copy guard, still two-click confirm) so it can repair a mixed bank."
+ "note": "BUILD 148: app opens straight into the website - login card hidden from first paint during background sign-in/guest entry (gate background stays, no SEO page flash); anonymous sign-in retries on slow networks; card returns only when a login is truly needed."
 }

@@ -1174,6 +1174,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 <button type="button" id="gshare" class="gsec" style="margin-top:6px">📤 Share</button>
 <div id="gcontacts"></div>
 </div><div class="gfoot">By Engr Usman Amjad &amp; Engr Umar Sajjid</div><div class="gfoot" style="margin-top:8px;font-size:12px"><a href="/about.html" style="color:inherit;text-decoration:underline">About</a> · <a href="/privacy-policy.html" style="color:inherit;text-decoration:underline">Privacy Policy</a> · <a href="/contact.html" style="color:inherit;text-decoration:underline">Contact</a></div><div class="gfoot" style="margin-top:8px;opacity:.8;font-size:11px;line-height:1.5;padding:0 16px">Sub Engineer PPSC past papers · Civil Diploma 1st, 2nd &amp; 3rd year MCQs · Online mock tests with Urdu translation</div></div>
+<script>try{var _g=document.getElementById("gate");if(_g){_g.classList.add("gchecking");setTimeout(function(){if(!window.__gateBooted)_g.classList.remove("gchecking")},12000)}}catch(e){}</script>
 <template id="app-tpl">
 <div class="bgpic" aria-hidden="true"></div>
 <div class="wrap">
@@ -6255,10 +6256,12 @@ function lgHide(){
    hain), aur 15s ki safety: check atak jaye to card khud wapis aa jata hai. */
 let __gCheckT=null;
 function gateChecking(on){
+  window.__gateBooted=true;
   const g=$("gate");if(!g)return;
-  if(on){g.classList.add("gchecking");clearTimeout(__gCheckT);__gCheckT=setTimeout(()=>{if(!started){g.classList.remove("gchecking");if(!ge.textContent)msg("Still loading - please wait...")}},15000)}
+  if(on){g.classList.add("gchecking");clearTimeout(__gCheckT);__gCheckT=setTimeout(()=>{if(!started){g.classList.remove("gchecking");if(!ge.textContent)msg("Still loading - please wait...")}},45000)}
   else{g.classList.remove("gchecking");clearTimeout(__gCheckT)}
 }
+gateChecking(true);   /* BUILD 148: open hote hi card background me - site seedha khulti hai, login card sirf zaroorat par */
 /* First-open setup screen (2026-11-26): pehli dafa jab sawal phone me
    download hon to loading screen setup-wizard jaisi banti hai - steps ke
    sath asal progress. Sirf loadBank ke download raste par chalti hai; jis
@@ -6313,8 +6316,11 @@ async function goLogin(){
 async function startBrowse(){
   try{localStorage.removeItem("eg23g")}catch(_){}
   try{await setPersistence(auth,browserLocalPersistence)}catch(_){}
-  try{await signInAnonymously(auth)}
-  catch(e){lgHide();showMethods(true);msg("")}   /* anonymous sign-in not available: normal login screen */
+  for(let i=0;i<3;i++){
+    try{await signInAnonymously(auth);return}
+    catch(e){if(i<2)await new Promise(r=>setTimeout(r,i?4000:1500))}
+  }
+  gateChecking(false);lgHide();showMethods(true);msg("")   /* anonymous sign-in not available: normal login screen */
 }
 async function browseEnter(user){
   lgShow("Opening the app...",25);busy=true;
@@ -6331,7 +6337,8 @@ async function browseEnter(user){
     startApp(JSON.parse(b.json));
     lgHide();
   }catch(e){
-    window.__VISITOR=false;busy=false;lgHide();
+    if(!browseEnter._rt){browseEnter._rt=true;busy=false;await new Promise(r=>setTimeout(r,2000));return browseEnter(user)}
+    window.__VISITOR=false;busy=false;lgHide();gateChecking(false);
     try{await signOut(auth)}catch(_){}
     showMethods(true);msg("");
   }
@@ -6347,7 +6354,7 @@ onAuthStateChanged(auth,user=>{
     try{localStorage.removeItem("eg23in");localStorage.removeItem("eg23ok")}catch(_){}
     browseOn().then(ok=>{
       if(ok){startBrowse();return}
-      lgHide();showMethods(true);gverbox.hidden=true;gout.hidden=true;gtrial.hidden=true;gcon.textContent="";
+      lgHide();gateChecking(false);showMethods(true);gverbox.hidden=true;gout.hidden=true;gtrial.hidden=true;gcon.textContent="";
       try{if(sessionStorage.getItem("eg23nobrowse")==="1")msg("Log in or choose Guest so you can continue solving MCQs.");else msg("")}catch(_){msg("")}
     });
   }
@@ -11247,7 +11254,8 @@ var HIST=[
  {at:D(2026,11,5,1,20),t:"fix",title:"Backup bank fully restored",body:"The exact backup bank is live again: 29,834 MCQs in 256 subjects, every subject back in its own course, and all 25 past papers complete."},
  {at:D(2026,11,9,11,30),t:"feature",title:"Premium opening card, no checking screen",body:"The login card now has a premium ivory-and-gold look with a PREMIUM ribbon and a trusted-by-students line, and the 'Checking access...' screen no longer appears - the app opens straight into your dashboard."},
  {at:D(2026,11,9,11,55),t:"fix",title:"Bank repaired after a stopped publish",body:"A publish that stopped halfway had mixed two copies of the question bank, so students kept seeing an old MCQ count. The complete bank is restored: 30,077 MCQs in 256 subjects, with every verified answer fix included."},
- {at:D(2026,11,9,12,5),t:"fix",title:"Restore button can repair a mixed bank",body:"The admin Restore button can now complete its repair even when this copy is older than the live bank - it is the recovery tool, and it still asks for a confirming second click before publishing."}
+ {at:D(2026,11,9,12,5),t:"fix",title:"Restore button can repair a mixed bank",body:"The admin Restore button can now complete its repair even when this copy is older than the live bank - it is the recovery tool, and it still asks for a confirming second click before publishing."},
+ {at:D(2026,11,9,12,20),t:"fix",title:"The app now opens straight in",body:"Opening the app no longer shows the login card first - sign-in and guest entry happen quietly in the background and the website opens directly. The login card now appears only when a login is actually needed."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -14500,7 +14508,7 @@ w.parentNode.insertBefore(fp,w.nextSibling);
 </script>
 
 <style id="gateIvoryCss">
-#gate.gchecking{visibility:hidden!important}
+#gate.gchecking .gbox{visibility:hidden!important}
 #gate .gbox{background:#FFFEFA!important;border:1.5px solid #D9B34A!important;border-radius:26px!important;box-shadow:0 24px 60px -18px rgba(20,34,77,.35),0 2px 0 rgba(201,162,39,.30)!important;color:#26314D!important}
 #gate .gbandWrap::before,#gate .gbandWrap::after{display:none!important}
 #gate .gbrand{background:transparent!important;border:none!important;box-shadow:none!important;color:#14224D!important;-webkit-text-fill-color:#14224D!important;text-shadow:none!important;text-transform:none!important;letter-spacing:0!important;padding:6px 10px 0!important;font-size:clamp(26px,7vw,34px)!important}
@@ -16944,7 +16952,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=147;window.__EG_BUILD=BUILD;
+  var BUILD=148;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
