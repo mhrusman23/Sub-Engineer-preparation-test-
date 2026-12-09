@@ -9617,18 +9617,18 @@ function buildBank(host){
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
   const rsBtn=el("button","btn");rsBtn.type="button";rsBtn.style.cssText="margin-top:10px";
-  rsBtn.textContent="\u267B Restore exact backup bank (30,077 MCQs \u00B7 every subject back in its own course)";
+  rsBtn.textContent="\u267B Restore exact backup bank (30,089 MCQs \u00B7 every subject back in its own course)";
   rsBtn.onclick=async()=>{
     if(window.__auBusy){auSt.textContent="An upload is already running \u2014 please wait for it to finish first.";return}
-    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (30,077 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,077 MCQs \u00B7 every subject back in its own course)"},15000);return}
-    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,077 MCQs \u00B7 every subject back in its own course)";
+    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (30,089 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,089 MCQs \u00B7 every subject back in its own course)"},15000);return}
+    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,089 MCQs \u00B7 every subject back in its own course)";
     window.__auBusy=true;rsBtn.disabled=true;
     try{
       auSt.textContent="Downloading the backup bank...";
       const r=await fetch("restore-bank.json",{cache:"no-store"});
       if(!r.ok)throw new Error("Backup file not found on the server.");
       const obj=JSON.parse(await r.text());
-      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==30077||!Array.isArray(obj.SUB)||obj.SUB.length!==256)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
+      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==30089||!Array.isArray(obj.SUB)||obj.SUB.length!==256)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
       auSt.textContent="Publishing the backup bank ("+obj.Q0.length+" MCQs)... keep the app open.";
       await publishBank(obj,{force:true});
       try{hubSync(obj)}catch(_){}
@@ -11255,7 +11255,8 @@ var HIST=[
  {at:D(2026,11,9,11,30),t:"feature",title:"Premium opening card, no checking screen",body:"The login card now has a premium ivory-and-gold look with a PREMIUM ribbon and a trusted-by-students line, and the 'Checking access...' screen no longer appears - the app opens straight into your dashboard."},
  {at:D(2026,11,9,11,55),t:"fix",title:"Bank repaired after a stopped publish",body:"A publish that stopped halfway had mixed two copies of the question bank, so students kept seeing an old MCQ count. The complete bank is restored: 30,077 MCQs in 256 subjects, with every verified answer fix included."},
  {at:D(2026,11,9,12,5),t:"fix",title:"Restore button can repair a mixed bank",body:"The admin Restore button can now complete its repair even when this copy is older than the live bank - it is the recovery tool, and it still asks for a confirming second click before publishing."},
- {at:D(2026,11,9,12,20),t:"fix",title:"The app now opens straight in",body:"Opening the app no longer shows the login card first - sign-in and guest entry happen quietly in the background and the website opens directly. The login card now appears only when a login is actually needed."}
+ {at:D(2026,11,9,12,20),t:"fix",title:"The app now opens straight in",body:"Opening the app no longer shows the login card first - sign-in and guest entry happen quietly in the background and the website opens directly. The login card now appears only when a login is actually needed."},
+ {at:D(2026,11,9,12,40),t:"fix",title:"Bank completed: 30,089 MCQs",body:"The repaired bank is now complete at 30,089 MCQs in 256 subjects - the newest AI questions from every device are merged in, the 58 questions lost in the stopped publish are back, and every verified answer fix is included."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16952,7 +16953,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=148;window.__EG_BUILD=BUILD;
+  var BUILD=149;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

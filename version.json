@@ -1,6 +1,6 @@
 {
- "web": 148,
+ "web": 149,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 148: app opens straight into the website - login card hidden from first paint during background sign-in/guest entry (gate background stays, no SEO page flash); anonymous sign-in retries on slow networks; card returns only when a login is truly needed."
+ "note": "BUILD 149: backup/restore bank updated to the completed merged bank (30,089 MCQs): live bank + 58 recovered questions + all verified fixes."
 }
