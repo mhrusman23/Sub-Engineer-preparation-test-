@@ -6249,6 +6249,16 @@ function lgHide(){
   lgStep("Ready",100);
   setTimeout(()=>{lgW.hidden=true;lgPct=0;lgF.style.width="0%";lgP.textContent="0%";lgN.textContent="";try{lgSetup(false)}catch(_){}},40);
 }
+/* BUILD 145: login checking ke doran gate card nahi dikhta - site seedha
+   dashboard me khulti hai. Gate sirf tab wapis ata hai jab waqai login,
+   verify ya deny ki zaroorat ho (deny / needVerify / claimGuest isay kholte
+   hain), aur 15s ki safety: check atak jaye to card khud wapis aa jata hai. */
+let __gCheckT=null;
+function gateChecking(on){
+  const g=$("gate");if(!g)return;
+  if(on){g.classList.add("gchecking");clearTimeout(__gCheckT);__gCheckT=setTimeout(()=>{if(!started){g.classList.remove("gchecking");if(!ge.textContent)msg("Still loading - please wait...")}},15000)}
+  else{g.classList.remove("gchecking");clearTimeout(__gCheckT)}
+}
 /* First-open setup screen (2026-11-26): pehli dafa jab sawal phone me
    download hon to loading screen setup-wizard jaisi banti hai - steps ke
    sath asal progress. Sirf loadBank ke download raste par chalti hai; jis
@@ -6329,7 +6339,7 @@ async function browseEnter(user){
 let GFLAG=false;try{GFLAG=localStorage.getItem("eg23g")==="1"}catch(e){}
 /* stay signed in on this phone: after the first login the user opens straight into the app (access is still re-checked on every open) */
 try{await setPersistence(auth,browserLocalPersistence)}catch(e){}
-try{if(localStorage.getItem("eg23in")==="1"){showMethods(false);msg("Signing you in...")}}catch(e){}
+try{if(localStorage.getItem("eg23in")==="1"){showMethods(false);msg("");gateChecking(true)}}catch(e){}
 onAuthStateChanged(auth,user=>{
   if(started||busy)return;
   if(user)check(user);
@@ -6426,7 +6436,7 @@ async function isApproved(email){
 }
 const NOT_APPROVED="Your Gmail is not approved yet. First contact the admin and ask them to approve your Gmail. Once it is approved, tap 'Send verification email' below and the email will be sent to you.";
 async function needVerify(user,email,fresh){
-  busy=false;showMethods(false);gout.hidden=false;gtrial.hidden=true;gverbox.hidden=false;gcon.textContent="";
+  busy=false;showMethods(false);gout.hidden=false;gtrial.hidden=true;gverbox.hidden=false;gcon.textContent="";gateChecking(false);
   $("gvok").hidden=true;$("gvres").textContent="Send verification email";
   msg("Checking approval...");
   const ok=await isApproved(email);
@@ -6470,7 +6480,7 @@ function deny(email,text){
     if(/^(Error: )|\(permission-denied\)|rules are not published/i.test(String(text||"")))return;
     location.reload();return;
   }
-  lgHide();
+  lgHide();gateChecking(false);
   busy=false;showMethods(false);gverbox.hidden=true;gout.hidden=false;gtrial.hidden=true;
   msg(text+(email?"  ("+email+")":""));renderContacts(gcon);
 }
@@ -6488,7 +6498,7 @@ async function sha256hex(x){
 }
 /* Guest login: 12 hours, one guest per network (IP). Google / Email / Phone = approved users only. */
 async function claimGuest(user,email){
-  showMethods(false);gverbox.hidden=true;gout.hidden=false;gtrial.hidden=true;
+  showMethods(false);gverbox.hidden=true;gout.hidden=false;gtrial.hidden=true;gateChecking(false);
   msg("Starting your "+ACC_H+"-hour guest access...");
   const ip=await getIp();
   if(!ip){busy=false;msg("Could not check the network (IP). Check your internet, turn off VPN, then try again.");return}
@@ -6586,7 +6596,7 @@ async function check(user){
     }
   }
   lgShow("Signing you in...",12);
-  busy=true;showMethods(false);gout.hidden=true;gverbox.hidden=true;msg("Checking access...");
+  busy=true;showMethods(false);gout.hidden=true;gverbox.hidden=true;msg("");gateChecking(true);
   const email=idOf(user);
   if(user.email&&!user.emailVerified&&!user.phoneNumber)return needVerify(user,email);
   if(!email)return deny("","This account cannot sign in.");
@@ -11234,7 +11244,8 @@ var HIST=[
  {at:D(2026,11,5,0,30),t:"fix",title:"No more loading steps screen",body:"The Connecting / Downloading questions steps and progress screen no longer appear - the website simply opens."},
  {at:D(2026,11,5,0,45),t:"fix",title:"Exact backup bank restore",body:"An admin Restore button in Bank brings back the exact backup bank: 29,834 MCQs with every subject in its own course and folder, exactly as it was."},
  {at:D(2026,11,5,1,10),t:"fix",title:"Restore button: in-page confirm",body:"The Restore button now confirms with a second click on the button itself instead of a browser popup, so it works everywhere."},
- {at:D(2026,11,5,1,20),t:"fix",title:"Backup bank fully restored",body:"The exact backup bank is live again: 29,834 MCQs in 256 subjects, every subject back in its own course, and all 25 past papers complete."}
+ {at:D(2026,11,5,1,20),t:"fix",title:"Backup bank fully restored",body:"The exact backup bank is live again: 29,834 MCQs in 256 subjects, every subject back in its own course, and all 25 past papers complete."},
+ {at:D(2026,11,9,11,30),t:"feature",title:"Premium opening card, no checking screen",body:"The login card now has a premium ivory-and-gold look with a PREMIUM ribbon and a trusted-by-students line, and the 'Checking access...' screen no longer appears - the app opens straight into your dashboard."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -14486,6 +14497,34 @@ w.parentNode.insertBefore(fp,w.nextSibling);
 }catch(e){}})();
 </script>
 
+<style id="gateIvoryCss">
+#gate.gchecking{visibility:hidden!important}
+#gate .gbox{background:#FFFEFA!important;border:1.5px solid #D9B34A!important;border-radius:26px!important;box-shadow:0 24px 60px -18px rgba(20,34,77,.35),0 2px 0 rgba(201,162,39,.30)!important;color:#26314D!important}
+#gate .gbandWrap::before,#gate .gbandWrap::after{display:none!important}
+#gate .gbrand{background:transparent!important;border:none!important;box-shadow:none!important;color:#14224D!important;-webkit-text-fill-color:#14224D!important;text-shadow:none!important;text-transform:none!important;letter-spacing:0!important;padding:6px 10px 0!important;font-size:clamp(26px,7vw,34px)!important}
+#gate .gbrand b{color:#C9A227!important;-webkit-text-fill-color:#C9A227!important;background:none!important;text-shadow:none!important}
+#gate .egOff{display:none!important}
+#gate .gFreePaid{background:linear-gradient(135deg,#F3EDCB,#DFE5BE)!important;color:#3C4A1E!important;box-shadow:0 8px 18px rgba(120,130,60,.22),inset 0 1px 0 rgba(255,255,255,.65)!important}
+#gate .gFreePaid .fpF,#gate .gFreePaid .fpP,#gate .gFreePaid .fpB{color:#3C4A1E!important}
+#gate .gFreePaid .fpA{color:#7A8446!important}
+#gate .glogo{border:3px solid #C9A227!important;border-radius:50%!important;box-shadow:0 10px 24px rgba(201,162,39,.35)!important}
+#gate .gPremRibbon{display:table;margin:10px auto 2px;background:linear-gradient(135deg,#8E2434,#6E1622);color:#F6C945;font:800 10.5px/1 system-ui,sans-serif;letter-spacing:.28em;padding:7px 14px 7px 17px;border-radius:4px;box-shadow:0 6px 14px rgba(110,22,34,.35);text-align:center}
+#gate .gTrust{margin-top:12px;text-align:center;font:600 13px system-ui,sans-serif;color:#5B6579}
+#gate .gTrust .gtick{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#C9A227;color:#fff;font-size:11px;font-weight:900;margin-right:5px;vertical-align:-3px}
+#gate .gdesc{color:#5B6579!important}
+#gate .ghint{color:#5B6579!important}
+#gate #gshare{background:#14224D!important;color:#F6C945!important;border:1.5px solid #14224D!important;font-weight:800!important}
+#gate .gfoot{color:#7A8499!important}
+</style>
+<script>
+(function(){try{
+var logo=document.querySelector("#gate .glogo");
+if(logo&&!document.querySelector("#gate .gPremRibbon")){var r=document.createElement("div");r.className="gPremRibbon";r.textContent="PREMIUM";logo.insertAdjacentElement("afterend",r)}
+var anchor=document.querySelector("#gate .gFreePaid")||document.querySelector("#gate .gdesc");
+if(anchor&&!document.querySelector("#gate .gTrust")){var t=document.createElement("div");t.className="gTrust";t.innerHTML='<span class="gtick">\u2713</span> 30,000+ MCQs \u00B7 256 Subjects \u00B7 Trusted by Students';anchor.insertAdjacentElement("afterend",t)}
+}catch(e){}})();
+</script>
+
 <script type="text/plain" data-lz="1">
 /* ===== AUTO HEALTH CHECK + AUTO REPAIR (Option 1) =====
    Website khulte hi khamoshi se check: loading atki to nahi, dashboard khali to nahi,
@@ -16903,7 +16942,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=144;window.__EG_BUILD=BUILD;
+  var BUILD=145;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
