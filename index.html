@@ -11273,7 +11273,8 @@ var HIST=[
  {at:D(2026,11,9,12,20),t:"fix",title:"The app now opens straight in",body:"Opening the app no longer shows the login card first - sign-in and guest entry happen quietly in the background and the website opens directly. The login card now appears only when a login is actually needed."},
  {at:D(2026,11,9,12,40),t:"fix",title:"Bank completed: 30,089 MCQs",body:"The repaired bank is now complete at 30,089 MCQs in 256 subjects - the newest AI questions from every device are merged in, the 58 questions lost in the stopped publish are back, and every verified answer fix is included."},
  {at:D(2026,11,9,14,25),t:"fix",title:"Bank completed: 30,211 MCQs",body:"The complete bank is now 30,211 MCQs in 256 subjects - today's new uploads (Income Tax Basis, Ohm's Law and more) and every student's AI questions are merged in, the 58 recovered questions are back, and all verified answer fixes are included."},
- {at:D(2026,11,9,19,55),t:"fix",title:"Opening screen: moving subjects are back",body:"When the app opens, you now see the mascot with all subjects moving past - just like before - while the website loads in the background. No more blank page, and the app can never open empty."}
+ {at:D(2026,11,9,19,55),t:"fix",title:"Opening screen: moving subjects are back",body:"When the app opens, you now see the mascot with all subjects moving past - just like before - while the website loads in the background. No more blank page, and the app can never open empty."},
+ {at:D(2026,11,9,20,15),t:"fix",title:"Login password field fixed",body:"The show/hide eye button no longer covers the password box as a wide bar - saved logins now fill the password correctly."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -12325,6 +12326,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #gate button:hover:not([disabled]){transform:translate(-1px,-1px)!important;box-shadow:5px 5px 0 var(--cow-plum)!important}
 #gate button:active:not([disabled]){transform:translate(2px,2px)!important;box-shadow:2px 2px 0 var(--cow-plum)!important}
 #gate button.gg{background:#fff!important;color:var(--cow-plum)!important;border:2px solid var(--cow-plum)!important}
+/* BUILD 152: password eye button - chhota icon hi rahe, wide yellow bar nahi (login field dhak jata tha) */
+#gate button.pw-eye{position:absolute!important;right:4px!important;top:50%!important;transform:translateY(-50%)!important;width:auto!important;min-height:0!important;padding:8px 10px!important;background:transparent!important;border:0!important;border-radius:6px!important;box-shadow:none!important;font-weight:400!important;color:#5B6B76!important}
 #gate button.glink{background:transparent!important;border:0!important;box-shadow:none!important;min-height:0;color:var(--cow-plum)!important;text-decoration:underline}
 #gate .gtabs{display:flex;gap:9px}
 #gate .gtabs button{background:#fff!important;box-shadow:3px 3px 0 var(--cow-plum)!important}
@@ -16970,7 +16973,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=151;window.__EG_BUILD=BUILD;
+  var BUILD=152;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

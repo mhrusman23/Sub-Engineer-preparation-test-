@@ -1,6 +1,6 @@
 {
- "web": 151,
+ "web": 152,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 151: opening screen restored - mascot with all subjects moving while the site loads (no text/bar/steps), blank opening page fixed, app can never start on an empty bank."
+ "note": "BUILD 152: password eye button no longer covers the login password field (wide yellow bar bug) - saved logins can fill it."
 }
