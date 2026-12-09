@@ -9610,18 +9610,18 @@ function buildBank(host){
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
   const rsBtn=el("button","btn");rsBtn.type="button";rsBtn.style.cssText="margin-top:10px";
-  rsBtn.textContent="\u267B Restore exact backup bank (29,834 MCQs \u00B7 every subject back in its own course)";
+  rsBtn.textContent="\u267B Restore exact backup bank (30,077 MCQs \u00B7 every subject back in its own course)";
   rsBtn.onclick=async()=>{
     if(window.__auBusy){auSt.textContent="An upload is already running \u2014 please wait for it to finish first.";return}
-    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (29,834 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (29,834 MCQs \u00B7 every subject back in its own course)"},15000);return}
-    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (29,834 MCQs \u00B7 every subject back in its own course)";
+    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (30,077 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,077 MCQs \u00B7 every subject back in its own course)"},15000);return}
+    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,077 MCQs \u00B7 every subject back in its own course)";
     window.__auBusy=true;rsBtn.disabled=true;
     try{
       auSt.textContent="Downloading the backup bank...";
       const r=await fetch("restore-bank.json",{cache:"no-store"});
       if(!r.ok)throw new Error("Backup file not found on the server.");
       const obj=JSON.parse(await r.text());
-      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==29834||!Array.isArray(obj.SUB)||obj.SUB.length!==256)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
+      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==30077||!Array.isArray(obj.SUB)||obj.SUB.length!==256)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
       auSt.textContent="Publishing the backup bank ("+obj.Q0.length+" MCQs)... keep the app open.";
       await publishBank(obj);
       try{hubSync(obj)}catch(_){}
@@ -11245,7 +11245,8 @@ var HIST=[
  {at:D(2026,11,5,0,45),t:"fix",title:"Exact backup bank restore",body:"An admin Restore button in Bank brings back the exact backup bank: 29,834 MCQs with every subject in its own course and folder, exactly as it was."},
  {at:D(2026,11,5,1,10),t:"fix",title:"Restore button: in-page confirm",body:"The Restore button now confirms with a second click on the button itself instead of a browser popup, so it works everywhere."},
  {at:D(2026,11,5,1,20),t:"fix",title:"Backup bank fully restored",body:"The exact backup bank is live again: 29,834 MCQs in 256 subjects, every subject back in its own course, and all 25 past papers complete."},
- {at:D(2026,11,9,11,30),t:"feature",title:"Premium opening card, no checking screen",body:"The login card now has a premium ivory-and-gold look with a PREMIUM ribbon and a trusted-by-students line, and the 'Checking access...' screen no longer appears - the app opens straight into your dashboard."}
+ {at:D(2026,11,9,11,30),t:"feature",title:"Premium opening card, no checking screen",body:"The login card now has a premium ivory-and-gold look with a PREMIUM ribbon and a trusted-by-students line, and the 'Checking access...' screen no longer appears - the app opens straight into your dashboard."},
+ {at:D(2026,11,9,11,55),t:"fix",title:"Bank repaired after a stopped publish",body:"A publish that stopped halfway had mixed two copies of the question bank, so students kept seeing an old MCQ count. The complete bank is restored: 30,077 MCQs in 256 subjects, with every verified answer fix included."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -16942,7 +16943,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=145;window.__EG_BUILD=BUILD;
+  var BUILD=146;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
