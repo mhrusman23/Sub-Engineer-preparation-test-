@@ -281,14 +281,22 @@ async function runOnce() {
 
     const lb = await loadBank();
     if (!lb) { await logRef.set({ serverAt: FV.serverTimestamp(), writerLast: "Server: bank not ready, will retry" }, { merge: true }); return { skipped: "bank not ready" }; }
-    const qs = await db.collection("writer_queue").limit(400).get();
-    const queued = qs.docs.map((s) => Object.assign({ _id: s.id }, s.data()));
+    /* Quota guard: counting the queue costs ~1 read. Reading up to 400 queue docs
+       on every 5-minute round burned the free Firestore read quota (writer died
+       2026-12-09 night: RESOURCE_EXHAUSTED, TODAY stuck at 0). Queue rows are now
+       read only on publish rounds; generation ranks subjects by bank counts and
+       mergeQueue still dedupes by text at publish time. */
+    let queueN = 0;
+    try { const cs = await db.collection("writer_queue").count().get(); queueN = (cs.data() && cs.data().count) || 0; }
+    catch (e) { try { const qs2 = await db.collection("writer_queue").limit(PUBLISH_QUEUE_MIN).get(); queueN = qs2.size; } catch (e2) { queueN = 0; } }
+    const queued = [];
 
     /* Publish runs in its OWN round: the full-bank write used to share a round with
        AI generation, and together they crossed cron-job.org's 30s limit (timeouts).
        Now a due publish takes the whole round; generation resumes next round. */
     const lastPub0 = d.serverPubAt && d.serverPubAt.toMillis ? d.serverPubAt.toMillis() : 0;
-    if (queued.length > 0 && (queued.length >= PUBLISH_QUEUE_MIN || Date.now() - lastPub0 >= PUBLISH_EVERY_MS)) {
+    const lastPubTry = d.serverPubTryAt && d.serverPubTryAt.toMillis ? d.serverPubTryAt.toMillis() : 0;
+    if (queueN > 0 && (queueN >= PUBLISH_QUEUE_MIN || Date.now() - lastPub0 >= PUBLISH_EVERY_MS) && Date.now() - lastPubTry >= 25 * 60 * 1000) {
       let published = 0, pnote = "";
       try {
         const all = await db.collection("writer_queue").limit(500).get();
@@ -302,6 +310,7 @@ async function runOnce() {
       } catch (e) { pnote = "Publish: " + String((e && e.message) || e).slice(0, 120); }
       await logRef.set({
         serverAt: FV.serverTimestamp(), serverRot: (d.serverRot || 0) + 1,
+        serverPubTryAt: FV.serverTimestamp(),
         ...(published ? { serverPubAt: FV.serverTimestamp() } : {}),
         writerDay: today, writerDayN: dayN, writerTotal: d.writerTotal || 0,
         writerLast: "Free server: publish round" + (published ? " | published " + published + " to bank" : "") + (pnote ? " \u2014 " + pnote : ""),
@@ -333,7 +342,7 @@ async function runOnce() {
 
     /* Publish is handled by the publish-only round above (keeps every round light). */
     let published = 0;
-    const waiting = queued.length + saved;
+    const waiting = queueN + saved;
 
     await logRef.set({
       serverAt: FV.serverTimestamp(), serverRot: (d.serverRot || 0) + 1,
