@@ -1,6 +1,6 @@
 {
- "web": 152,
+ "web": 153,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 152: password eye button no longer covers the login password field (wide yellow bar bug) - saved logins can fill it."
+ "note": "BUILD 153: fresh question bank now reaches every phone - background bank download is batched with retries, publish refreshes the device copy, and Update & Fix truly removes the old saved bank copy."
 }

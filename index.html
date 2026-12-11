@@ -6544,21 +6544,36 @@ function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open("eg23",
 async function idbGet(k){try{const d=await idbOpen();return await new Promise((res,rej)=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){return null}}
 async function idbSet(k,v){try{const d=await idbOpen();await new Promise((res,rej)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
 async function refreshBankCache(){
+  /* BUILD 153: purani copy atakne ka fix. Pehle saare hisse (26 bare docs) aik
+     sath mangwaye jate thay - slow net par khamoshi se fail, aur phone purani
+     bank par atka rehta tha (naye MCQs nazar hi nahi ate thay). Ab hisse 4-4 ke
+     batch me retry ke sath ate hain, cache write mukammal hone ka intizar hota
+     hai, aur fail ho to Website Doctor ko report jati hai. */
   try{
     const m=await getDoc(doc(db,"meta","bank"));
-    if(!m.exists())return;
+    if(!m.exists())return null;
     const md=m.data();
     const c=await idbGet("bank");
-    if(c&&c.version===md.version&&c.parts===md.parts&&typeof c.json==="string"&&c.json.length)return;
-    const docs=await Promise.all(Array.from({length:md.parts},(_,i)=>getDoc(doc(db,"bank","p"+i))));
-    if(docs.every(d=>d.exists()&&d.data().v===md.version)){
-      const json=docs.map(d=>d.data().data).join("");
-      try{JSON.parse(json)}catch(_){return null}
-      idbSet("bank",{version:md.version,parts:md.parts,json,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
-      return json;
+    if(c&&+c.version===+md.version&&+c.parts===+md.parts&&typeof c.json==="string"&&c.json.length)return c.json;
+    const docs=new Array(md.parts);
+    for(let s0=0;s0<md.parts;s0+=4){
+      const grp=[];
+      for(let i=s0;i<Math.min(s0+4,md.parts);i++)grp.push((async i=>{
+        for(let att=0;att<2;att++){try{const d=await getDoc(doc(db,"bank","p"+i));if(d.exists()&&+d.data().v===+md.version)return d}catch(_){}await new Promise(r=>setTimeout(r,800))}
+        return null;
+      })(i));
+      const got=await Promise.all(grp);
+      got.forEach((d,k)=>{docs[s0+k]=d});
+      if(got.some(d=>!d))throw new Error("bank part download failed ("+md.parts+" parts)");
     }
-  }catch(e){}
-  return null;
+    const json=docs.map(d=>d.data().data).join("");
+    JSON.parse(json);
+    await idbSet("bank",{version:md.version,parts:md.parts,json,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
+    return json;
+  }catch(e){
+    try{if(!window.__bankRefreshErr){window.__bankRefreshErr=1;window.__errReport&&window.__errReport([{kind:"bank-refresh",msg:String((e&&e.message)||e),page:"refreshBankCache"}])}}catch(_){}
+    return null;
+  }
 }
 let __bankRefreshOn=false;
 async function loadBank(){
@@ -6586,7 +6601,7 @@ async function loadBank(){
       let _okj=true;try{JSON.parse(json)}catch(_){_okj=false}
       if(!_okj)continue;
       try{lgSteps(2);lgStep("Saving to your phone...",84)}catch(_){}
-      idbSet("bank",{version:md.version,parts:md.parts,json,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
+      await idbSet("bank",{version:md.version,parts:md.parts,json,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
       try{lgSteps(3);lgStep("Getting your account ready...",92)}catch(_){}
       return {json,meta:md};
     }
@@ -7734,6 +7749,9 @@ async function publishBank(bank,opts){
     }catch(_){}
   }
   BANK_JSON=JSON.stringify(full);BANK_META={version,parts:pieces.length,count:free.Q0.length,updatedAt:Timestamp.fromMillis(version)};
+  /* BUILD 153: publish karne wali device ki apni saved copy bhi fresh kar do -
+     pehle cache purani rehti thi aur agli visit par purani bank khulti thi. */
+  try{await idbSet("bank",{version,parts:pieces.length,json,count:free.Q0.length,updatedAtMs:version})}catch(_){}
   /* BUILD 101 · naye MCQs publish hon to sab students ko notification (bell) */
   try{const _nt=full.Q0.length,_lt=+localStorage.getItem("eg23lastBankTotal")||0;localStorage.setItem("eg23lastBankTotal",String(_nt));if(_lt&&_nt>_lt&&window.__notifAdd)window.__notifAdd({t:"mcqs",title:"New MCQs added",body:(_nt-_lt)+" new MCQs added — total is now "+_nt+". Happy studying!",admin:false})}catch(_){}
   hubSync(full); try{lgAutoSync(full)}catch(_){}
@@ -11274,7 +11292,8 @@ var HIST=[
  {at:D(2026,11,9,12,40),t:"fix",title:"Bank completed: 30,089 MCQs",body:"The repaired bank is now complete at 30,089 MCQs in 256 subjects - the newest AI questions from every device are merged in, the 58 questions lost in the stopped publish are back, and every verified answer fix is included."},
  {at:D(2026,11,9,14,25),t:"fix",title:"Bank completed: 30,211 MCQs",body:"The complete bank is now 30,211 MCQs in 256 subjects - today's new uploads (Income Tax Basis, Ohm's Law and more) and every student's AI questions are merged in, the 58 recovered questions are back, and all verified answer fixes are included."},
  {at:D(2026,11,9,19,55),t:"fix",title:"Opening screen: moving subjects are back",body:"When the app opens, you now see the mascot with all subjects moving past - just like before - while the website loads in the background. No more blank page, and the app can never open empty."},
- {at:D(2026,11,9,20,15),t:"fix",title:"Login password field fixed",body:"The show/hide eye button no longer covers the password box as a wide bar - saved logins now fill the password correctly."}
+ {at:D(2026,11,9,20,15),t:"fix",title:"Login password field fixed",body:"The show/hide eye button no longer covers the password box as a wide bar - saved logins now fill the password correctly."},
+ {at:D(2026,11,11,21,0),t:"fix",title:"New MCQs now reach every phone",body:"Some phones were stuck on an old saved copy of the question bank, so newly added MCQs never appeared. The website now downloads the fresh bank reliably in the background, and Menu \u2192 Update & Fix Website truly removes the old saved copy. Your account, records and progress stay safe."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -13626,7 +13645,7 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
     ov=document.createElement("div"); ov.id="updFixOv"; ov.hidden=true;
     ov.innerHTML='<div class="updBox"><h3>\uD83D\uDD04 Update &amp; Fix Website</h3>'
       +'<p class="updSub">This removes the old saved copy of the website from this phone and loads the newest version. It fixes a stuck old version, missing badges and display glitches.<br><b>Your account, MCQs and progress stay safe.</b></p>'
-      +'<div class="updStep"><span class="ic">1</span><span>Removing the old saved copy (cache &amp; service worker)</span></div>'
+      +'<div class="updStep"><span class="ic">1</span><span>Removing the old saved copy (cache, service worker &amp; saved questions)</span></div>'
       +'<div class="updStep"><span class="ic">2</span><span>Resetting saved look &amp; template choices</span></div>'
       +'<div class="updStep"><span class="ic">3</span><span>Downloading the newest version</span></div>'
       +'<div class="updStep"><span class="ic">4</span><span>Restarting the website</span></div>'
@@ -13646,6 +13665,10 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
         var ps=[];
         try{ if(window.caches&&caches.keys) ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))})); }catch(e){}
         try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) ps.push(navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ try{r.unregister()}catch(e){} }); })); }catch(e){}
+        /* BUILD 153: saved questions copy (IndexedDB "bank") bhi saaf - pehle ye
+           reh jati thi, is liye atki hui purani bank Update & Fix se bhi nahi
+           hat-ti thi. Sirf bank key delete hoti hai; records/streak/mistakes safe. */
+        try{ ps.push(new Promise(function(res){ try{ var rq=indexedDB.open("eg23",1); rq.onsuccess=function(){ try{ var tx=rq.result.transaction("kv","readwrite"); tx.objectStore("kv").delete("bank"); tx.oncomplete=function(){res()}; tx.onerror=function(){res()}; }catch(e){res()} }; rq.onerror=function(){res()}; }catch(e){res()} })); }catch(e){}
         return Promise.all(ps);
       },
       function(){ /* sirf look/template ki saved choices reset - login, SEO data aur user data (Solved Records, streak, mistakes) safe */
@@ -14654,6 +14677,7 @@ if(anchor&&!document.querySelector("#gate .gTrust")){var t=document.createElemen
       /* fallback: agar Update & Fix wala hisa hi load na hua ho */
       try{ if(window.caches&&caches.keys) caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}); }catch(e){}
       try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister()}catch(e){}})}); }catch(e){}
+      try{ var rq2=indexedDB.open("eg23",1); rq2.onsuccess=function(){ try{ rq2.result.transaction("kv","readwrite").objectStore("kv").delete("bank"); }catch(e){} }; }catch(e){}
       setTimeout(function(){ try{ location.replace(location.pathname+"?upd="+Date.now()+location.hash); }catch(e){ location.reload(); } },700);
     },1400);
   }
@@ -16973,7 +16997,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=152;window.__EG_BUILD=BUILD;
+  var BUILD=153;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
