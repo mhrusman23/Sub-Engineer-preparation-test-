@@ -9679,18 +9679,18 @@ function buildBank(host){
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
   const rsBtn=el("button","btn");rsBtn.type="button";rsBtn.style.cssText="margin-top:10px";
-  rsBtn.textContent="\u267B Restore exact backup bank (30,211 MCQs \u00B7 every subject back in its own course)";
+  rsBtn.textContent="\u267B Restore exact backup bank (30,426 MCQs \u00B7 every subject back in its own course)";
   rsBtn.onclick=async()=>{
     if(window.__auBusy){auSt.textContent="An upload is already running \u2014 please wait for it to finish first.";return}
-    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (30,211 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,211 MCQs \u00B7 every subject back in its own course)"},15000);return}
-    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,211 MCQs \u00B7 every subject back in its own course)";
+    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (30,426 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,426 MCQs \u00B7 every subject back in its own course)"},15000);return}
+    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,426 MCQs \u00B7 every subject back in its own course)";
     window.__auBusy=true;rsBtn.disabled=true;
     try{
       auSt.textContent="Downloading the backup bank...";
       const r=await fetch("restore-bank.json",{cache:"no-store"});
       if(!r.ok)throw new Error("Backup file not found on the server.");
       const obj=JSON.parse(await r.text());
-      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==30211||!Array.isArray(obj.SUB)||obj.SUB.length!==256)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
+      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==30426||!Array.isArray(obj.SUB)||obj.SUB.length!==256)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
       auSt.textContent="Publishing the backup bank ("+obj.Q0.length+" MCQs)... keep the app open.";
       await publishBank(obj,{force:true});
       try{hubSync(obj)}catch(_){}
@@ -11323,7 +11323,8 @@ var HIST=[
  {at:D(2026,11,9,19,55),t:"fix",title:"Opening screen: moving subjects are back",body:"When the app opens, you now see the mascot with all subjects moving past - just like before - while the website loads in the background. No more blank page, and the app can never open empty."},
  {at:D(2026,11,9,20,15),t:"fix",title:"Login password field fixed",body:"The show/hide eye button no longer covers the password box as a wide bar - saved logins now fill the password correctly."},
  {at:D(2026,11,11,21,0),t:"fix",title:"New MCQs now reach every phone",body:"Some phones were stuck on an old saved copy of the question bank, so newly added MCQs never appeared. The website now downloads the fresh bank reliably in the background, and Menu \u2192 Update & Fix Website truly removes the old saved copy. Your account, records and progress stay safe."},
- {at:D(2026,11,11,21,40),t:"fix",title:"Website can never open empty",body:"If the fresh question bank cannot download on a slow connection, the website now opens with your saved copy and keeps retrying in the background until the newest MCQs arrive - no more empty dashboard."}
+ {at:D(2026,11,11,21,40),t:"fix",title:"Website can never open empty",body:"If the fresh question bank cannot download on a slow connection, the website now opens with your saved copy and keeps retrying in the background until the newest MCQs arrive - no more empty dashboard."},
+ {at:D(2026,11,11,22,40),t:"fix",title:"Question bank repaired: 30,426 MCQs",body:"A publish that stopped halfway had mixed two copies of the bank, so new visitors could not download the questions. The complete verified bank (30,426 MCQs, 256 subjects) is restored, including one corrected GRE answer."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17028,7 +17029,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=154;window.__EG_BUILD=BUILD;
+  var BUILD=155;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
