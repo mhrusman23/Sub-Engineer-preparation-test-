@@ -6543,6 +6543,7 @@ $("gguest").onclick=async()=>{
 function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open("eg23",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function idbGet(k){try{const d=await idbOpen();return await new Promise((res,rej)=>{const q=d.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){return null}}
 async function idbSet(k,v){try{const d=await idbOpen();await new Promise((res,rej)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
+async function idbDel(k){try{const d=await idbOpen();await new Promise((res,rej)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
 async function refreshBankCache(){
   /* BUILD 153: purani copy atakne ka fix. Pehle saare hisse (26 bare docs) aik
      sath mangwaye jate thay - slow net par khamoshi se fail, aur phone purani
@@ -6559,16 +6560,17 @@ async function refreshBankCache(){
     for(let s0=0;s0<md.parts;s0+=4){
       const grp=[];
       for(let i=s0;i<Math.min(s0+4,md.parts);i++)grp.push((async i=>{
-        for(let att=0;att<2;att++){try{const d=await getDoc(doc(db,"bank","p"+i));if(d.exists()&&+d.data().v===+md.version)return d}catch(_){}await new Promise(r=>setTimeout(r,800))}
+        for(let att=0;att<2;att++){try{const d=await getDoc(doc(db,"bank","p"+i));if(d.exists()&&+d.data().v===+md.version)return d;window.__bankDlErr="part "+i+" missing/old version"}catch(e){window.__bankDlErr="part "+i+": "+String((e&&(e.code||e.message))||e).slice(0,120)}await new Promise(r=>setTimeout(r,800))}
         return null;
       })(i));
       const got=await Promise.all(grp);
       got.forEach((d,k)=>{docs[s0+k]=d});
-      if(got.some(d=>!d))throw new Error("bank part download failed ("+md.parts+" parts)");
+      if(got.some(d=>!d))throw new Error("bank part download failed ("+md.parts+" parts)"+(window.__bankDlErr?" - "+window.__bankDlErr:""));
     }
     const json=docs.map(d=>d.data().data).join("");
     JSON.parse(json);
     await idbSet("bank",{version:md.version,parts:md.parts,json,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
+    idbDel("bankBak");
     return json;
   }catch(e){
     try{if(!window.__bankRefreshErr){window.__bankRefreshErr=1;window.__errReport&&window.__errReport([{kind:"bank-refresh",msg:String((e&&e.message)||e),page:"refreshBankCache"}])}}catch(_){}
@@ -6590,23 +6592,45 @@ async function loadBank(){
   }
   try{lgSetup(true);lgStep("Connecting...",6)}catch(_){}
   let _md=null;
+  /* BUILD 154: pehli download bhi 4-4 ke batch me retry ke sath (pehle saare
+     hisse aik sath jate thay aur slow net par download ruk jata tha). */
   for(let attempt=0;attempt<2;attempt++){
-    const m=await getDoc(doc(db,"meta","bank"));
-    if(!m.exists())return null;
-    const md=m.data();_md=md;
+    let md=null;
+    try{const m=await getDoc(doc(db,"meta","bank"));if(!m.exists())return null;md=m.data();_md=md}catch(_){continue}
     try{lgSteps(1);lgStep("Downloading questions...",10)}catch(_){}
-    let dn=0;const docs=await Promise.all(Array.from({length:md.parts},(_,i)=>getDoc(doc(db,"bank","p"+i)).then(d=>{dn++;try{lgStep(null,10+Math.round(70*dn/Math.max(1,md.parts)))}catch(_){}return d})));
-    if(docs.every(d=>d.exists()&&d.data().v===md.version)){
+    const docs=new Array(md.parts);let dn=0,failed=false;
+    for(let s0=0;s0<md.parts&&!failed;s0+=4){
+      const grp=[];
+      for(let i=s0;i<Math.min(s0+4,md.parts);i++)grp.push((async i=>{
+        for(let att=0;att<2;att++){try{const d=await getDoc(doc(db,"bank","p"+i));if(d.exists()&&+d.data().v===+md.version){dn++;try{lgStep(null,10+Math.round(70*dn/Math.max(1,md.parts)))}catch(_){}return d}}catch(_){}await new Promise(r=>setTimeout(r,800))}
+        return null;
+      })(i));
+      const got=await Promise.all(grp);
+      got.forEach((d,k)=>{docs[s0+k]=d});
+      if(got.some(d=>!d))failed=true;
+    }
+    if(!failed){
       const json=docs.map(d=>d.data().data).join("");
       let _okj=true;try{JSON.parse(json)}catch(_){_okj=false}
       if(!_okj)continue;
       try{lgSteps(2);lgStep("Saving to your phone...",84)}catch(_){}
       await idbSet("bank",{version:md.version,parts:md.parts,json,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
+      idbDel("bankBak");
       try{lgSteps(3);lgStep("Getting your account ready...",92)}catch(_){}
       return {json,meta:md};
     }
   }
   try{lgSetup(false)}catch(_){}
+  /* BUILD 154: download na ho sake to Update & Fix wali backup copy se kholo -
+     website kabhi khali nahi rehni chahiye. Fresh bank peeche se ata rahega. */
+  const bak=await idbGet("bankBak");
+  if(bak&&typeof bak.json==="string"&&bak.json.length&&bak.version){
+    try{JSON.parse(bak.json);
+      if(!__bankRefreshOn){__bankRefreshOn=true;refreshBankCache().then(()=>{__bankRefreshOn=false},()=>{__bankRefreshOn=false})}
+      return {json:bak.json,meta:{version:bak.version,parts:bak.parts,count:bak.count||0,updatedAt:bak.updatedAtMs?Timestamp.fromMillis(bak.updatedAtMs):null}};
+    }catch(_){}
+  }
+  window.__bankEmpty=1;
   if(_md)return {json:'{"S":[],"SUB":[],"CARDS":[],"Q0":[]}',meta:_md};
   return null;
 }
@@ -7770,17 +7794,22 @@ function bankWatch(){
     onSnapshot(doc(db,"meta","bank"),async s=>{
       if(!s||!s.exists())return;
       const v=+s.data().version||0;
-      if(!v||!window.__BANKV||!started)return;
-      if(v<=window.__BANKV)return;
+      if(!v||!started)return;
+      if(v<=(window.__BANKV||0)&&!window.__bankEmpty)return;
+      if(window.__bkBusy)return;window.__bkBusy=1;
       try{
         let json=await refreshBankCache();
         if(!json){const c=await idbGet("bank");if(c&&+c.version===v&&typeof c.json==="string")json=c.json}
         if(json){const _m=await vipTryMerge(json);if(_m)json=_m}
         if(json&&window.__bankLiveApply){
           const r=window.__bankLiveApply(JSON.parse(json),v);
-          if(r===true){window.__BANKV=v;vipSyncStamp();try{if(window.__aiqRebuild)window.__aiqRebuild(JSON.parse(json))}catch(_){}}
-        }else if(json){window.__BANKV=v;vipSyncStamp()}
+          if(r===true){window.__BANKV=v;window.__bankEmpty=0;vipSyncStamp();try{if(window.__aiqRebuild)window.__aiqRebuild(JSON.parse(json))}catch(_){}}
+        }else if(json){window.__BANKV=v;window.__bankEmpty=0;vipSyncStamp()}
+        /* BUILD 154: bank khali ho aur download fail ho jaye to 25 second baad
+           khud dobara koshish - student ko khali website par nahi chhorna. */
+        if(!json&&window.__bankEmpty&&!window.__bkRetry){window.__bkRetry=setTimeout(function(){window.__bkRetry=null;try{refreshBankCache().then(function(j2){if(j2&&window.__bankLiveApply){var r2=window.__bankLiveApply(JSON.parse(j2),v);if(r2===true){window.__BANKV=v;window.__bankEmpty=0}}})}catch(_){}},25000)}
       }catch(_){}
+      window.__bkBusy=0;
     });
   }catch(_){}
 }
@@ -11293,7 +11322,8 @@ var HIST=[
  {at:D(2026,11,9,14,25),t:"fix",title:"Bank completed: 30,211 MCQs",body:"The complete bank is now 30,211 MCQs in 256 subjects - today's new uploads (Income Tax Basis, Ohm's Law and more) and every student's AI questions are merged in, the 58 recovered questions are back, and all verified answer fixes are included."},
  {at:D(2026,11,9,19,55),t:"fix",title:"Opening screen: moving subjects are back",body:"When the app opens, you now see the mascot with all subjects moving past - just like before - while the website loads in the background. No more blank page, and the app can never open empty."},
  {at:D(2026,11,9,20,15),t:"fix",title:"Login password field fixed",body:"The show/hide eye button no longer covers the password box as a wide bar - saved logins now fill the password correctly."},
- {at:D(2026,11,11,21,0),t:"fix",title:"New MCQs now reach every phone",body:"Some phones were stuck on an old saved copy of the question bank, so newly added MCQs never appeared. The website now downloads the fresh bank reliably in the background, and Menu \u2192 Update & Fix Website truly removes the old saved copy. Your account, records and progress stay safe."}
+ {at:D(2026,11,11,21,0),t:"fix",title:"New MCQs now reach every phone",body:"Some phones were stuck on an old saved copy of the question bank, so newly added MCQs never appeared. The website now downloads the fresh bank reliably in the background, and Menu \u2192 Update & Fix Website truly removes the old saved copy. Your account, records and progress stay safe."},
+ {at:D(2026,11,11,21,40),t:"fix",title:"Website can never open empty",body:"If the fresh question bank cannot download on a slow connection, the website now opens with your saved copy and keeps retrying in the background until the newest MCQs arrive - no more empty dashboard."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -13665,10 +13695,11 @@ body.acNewMode2 #homeCards .ycard:not(.add){display:none!important}
         var ps=[];
         try{ if(window.caches&&caches.keys) ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))})); }catch(e){}
         try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) ps.push(navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ try{r.unregister()}catch(e){} }); })); }catch(e){}
-        /* BUILD 153: saved questions copy (IndexedDB "bank") bhi saaf - pehle ye
-           reh jati thi, is liye atki hui purani bank Update & Fix se bhi nahi
-           hat-ti thi. Sirf bank key delete hoti hai; records/streak/mistakes safe. */
-        try{ ps.push(new Promise(function(res){ try{ var rq=indexedDB.open("eg23",1); rq.onsuccess=function(){ try{ var tx=rq.result.transaction("kv","readwrite"); tx.objectStore("kv").delete("bank"); tx.oncomplete=function(){res()}; tx.onerror=function(){res()}; }catch(e){res()} }; rq.onerror=function(){res()}; }catch(e){res()} })); }catch(e){}
+        /* BUILD 153/154: saved questions copy (IndexedDB "bank") backup me rakh
+           kar hatao - pehle ye reh jati thi, is liye atki hui purani bank Update
+           & Fix se bhi nahi hat-ti thi. Backup is liye ke fresh download fail ho
+           to website khali na rahe. Records/streak/mistakes safe rehte hain. */
+        try{ ps.push(new Promise(function(res){ try{ var rq=indexedDB.open("eg23",1); rq.onsuccess=function(){ try{ var st=rq.result.transaction("kv","readwrite").objectStore("kv"); var g=st.get("bank"); g.onsuccess=function(){ try{ if(g.result)st.put(g.result,"bankBak"); st.delete("bank"); }catch(e){} res(); }; g.onerror=function(){res()}; }catch(e){res()} }; rq.onerror=function(){res()}; }catch(e){res()} })); }catch(e){}
         return Promise.all(ps);
       },
       function(){ /* sirf look/template ki saved choices reset - login, SEO data aur user data (Solved Records, streak, mistakes) safe */
@@ -14677,7 +14708,7 @@ if(anchor&&!document.querySelector("#gate .gTrust")){var t=document.createElemen
       /* fallback: agar Update & Fix wala hisa hi load na hua ho */
       try{ if(window.caches&&caches.keys) caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}); }catch(e){}
       try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations) navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{r.unregister()}catch(e){}})}); }catch(e){}
-      try{ var rq2=indexedDB.open("eg23",1); rq2.onsuccess=function(){ try{ rq2.result.transaction("kv","readwrite").objectStore("kv").delete("bank"); }catch(e){} }; }catch(e){}
+      try{ var rq2=indexedDB.open("eg23",1); rq2.onsuccess=function(){ try{ var st2=rq2.result.transaction("kv","readwrite").objectStore("kv"); var g2=st2.get("bank"); g2.onsuccess=function(){ try{ if(g2.result)st2.put(g2.result,"bankBak"); st2.delete("bank"); }catch(e){} }; }catch(e){} }; }catch(e){}
       setTimeout(function(){ try{ location.replace(location.pathname+"?upd="+Date.now()+location.hash); }catch(e){ location.reload(); } },700);
     },1400);
   }
@@ -16997,7 +17028,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=153;window.__EG_BUILD=BUILD;
+  var BUILD=154;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

@@ -1,6 +1,6 @@
 {
- "web": 153,
+ "web": 154,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 153: fresh question bank now reaches every phone - background bank download is batched with retries, publish refreshes the device copy, and Update & Fix truly removes the old saved bank copy."
+ "note": "BUILD 154: website can never open empty - first bank download batched with retries, Update & Fix keeps a backup copy, empty bank auto-retries in background."
 }
