@@ -1,6 +1,6 @@
 {
- "web": 157,
+ "web": 158,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 157: silent background auto-update (no banner), starter MCQs on phone for instant open with full compressed bank arriving in background, faster opening."
+ "note": "BUILD 158: atomic bank publish (never half-updated), 1st/2nd/3rd Year folders back to real chapters only, extra/Sketch MCQs moved to New Civil."
 }
