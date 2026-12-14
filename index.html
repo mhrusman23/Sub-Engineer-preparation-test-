@@ -1607,7 +1607,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
   var TMP=null; /* temporary one-time test opened from a Mock Tests file (not saved, not published) */
   function tmpClean(){if(!TMP)return;var t=TMP;TMP=null;Q.length=t.q;QO.length=t.q;QA.length=t.q;S.length=t.s;SUB.length=t.sub}
   function save(){if(TMP)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,bv:bv,n:Q.length,order:order,ans:ans,started:started,startTs:startTs,paused:paused,pausedAt:pausedAt,pos:pos,sel:sel,tot:TOTAL,ti:TTITLE,perm:perm,tmo:TMOFF}))}catch(e){}}
-  function subCount(i){var n=0;Q.forEach(function(q){if(S[q.sec].sub===i)n++});return n}
+  function subCount(i){if(window.__bankPartial&&window.__trueCounts&&window.__trueCounts.sub&&window.__trueCounts.sub[i]!=null)return window.__trueCounts.sub[i];var n=0;Q.forEach(function(q){if(S[q.sec].sub===i)n++});return n}
   /* BUILD 159 (Usman): 1st/2nd/3rd Year ke falto MCQs New Civil me move ho gaye,
      lekin in folders ka TOTAL pehle wala hi show ho. */
   function folderBonus(k){var m={y1:44,y2:138,y3:85};if(!m[k])return 0;try{return SUB.some(function(x){return x&&x.name==="Extra & Sketch MCQs"})?m[k]:0}catch(e){return 0}}
@@ -1664,6 +1664,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     $("#yNote").textContent=(y.d?y.d+". ":"")+(pp?"Start any past paper on its own, or tick several papers and start them together.":"Start any subject on its own (or chapter by chapter), or tick several subjects and start them together.");
     var list=$("#yList");list.textContent="";
     var secN=[];Q.forEach(function(q){secN[q.sec]=(secN[q.sec]||0)+1});
+    if(window.__bankPartial&&window.__trueCounts&&window.__trueCounts.sec)secN=window.__trueCounts.sec;
     var tq=folderBonus(k);ids.forEach(function(i){tq+=subCount(i)});
     if(!ids.length)list.appendChild(el("p","hnote",ADM?"Nothing in this option yet. Add a subject or paper above.":"Nothing in this option yet."));
     if(ids.filter(function(i){return subCount(i)}).length>1){
@@ -1874,7 +1875,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       YEARS=CARDS.filter(function(c){return c&&typeof c.k==="string"&&typeof c.t==="string"}).map(function(c){return {k:c.k,t:c.t,d:c.d||"",course:c.course||""}});
     }
     swap(Q0,nb.Q0);swap(Q,JSON.parse(JSON.stringify(nb.Q0)));
-    window.__bankPartial=0;window.__BANK_COUNT=nb.Q0.length;
+    window.__bankPartial=0;window.__BANK_COUNT=nb.Q0.length;window.__trueCounts=null;
     SUB.forEach(function(s,i){if(!s.cat||!YEARS.some(function(y){return y.k===s.cat}))s.cat=yearOf(i)});
     QO=Q.map(function(q){return q.opts.slice()});QA=Q.map(function(q){return q.ans});perm={};   /* rebuildOpts waisa hi kaam, inline */
     if(typeof recalcT==="function")recalcT();
@@ -6559,6 +6560,13 @@ function bankStarterJson(fullJson){
     return JSON.stringify({S:b.S,SUB:b.SUB,CARDS:b.CARDS,Q0:out});
   }catch(_){return fullJson}
 }
+function bankTrueCounts(fullJson){
+  try{
+    const b=JSON.parse(fullJson),sec=[],sub=[];
+    for(const q of (b.Q0||[])){sec[q.sec]=(sec[q.sec]||0)+1;const si=b.S[q.sec]&&b.S[q.sec].sub;if(si!=null)sub[si]=(sub[si]||0)+1}
+    return {sec:sec,sub:sub};
+  }catch(_){return null}
+}
 async function bankPartText(dd){try{if(dd&&dd.z&&dd.data&&typeof DecompressionStream!=="undefined"){const bin=atob(String(dd.data));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}}catch(_){}return String((dd&&dd.data)||"")}
 async function bankZipText(str){try{if(typeof CompressionStream==="undefined")return null;const buf=await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();const b=new Uint8Array(buf);let bin="";for(let i=0;i<b.length;i+=32768)bin+=String.fromCharCode.apply(null,b.subarray(i,i+32768));const out=btoa(bin);return out.length<str.length?out:null}catch(_){return null}}
 async function refreshBankCache(_retry){
@@ -6586,7 +6594,7 @@ async function refreshBankCache(_retry){
     }
     const json=(await Promise.all(docs.map(d=>bankPartText(d.data())))).join("");
     JSON.parse(json);
-    await idbSet("bank",{version:md.version,parts:md.parts,json:bankStarterJson(json),partial:1,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
+    await idbSet("bank",{version:md.version,parts:md.parts,json:bankStarterJson(json),counts:bankTrueCounts(json),partial:1,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
     idbDel("bankBak");
     return json;
   }catch(e){
@@ -6605,7 +6613,7 @@ async function loadBank(){
   let c=await idbGet("bank");
   if(c&&typeof c.json==="string"&&c.json.length){try{JSON.parse(c.json)}catch(_){c=null}}
   if(c&&typeof c.json==="string"&&c.json.length&&c.version){
-    window.__bankPartial=c.partial?1:0;window.__BANK_COUNT=c.count||0;
+    window.__bankPartial=c.partial?1:0;window.__BANK_COUNT=c.count||0;window.__trueCounts=c.counts||null;
     if(!__bankRefreshOn){__bankRefreshOn=true;refreshBankCache().then(()=>{__bankRefreshOn=false},()=>{__bankRefreshOn=false})}
     return {json:c.json,meta:{version:c.version,parts:c.parts,count:c.count||0,updatedAt:c.updatedAtMs?Timestamp.fromMillis(c.updatedAtMs):null}};
   }
@@ -6634,7 +6642,7 @@ async function loadBank(){
       if(!_okj)continue;
       try{lgSteps(2);lgStep("Saving to your phone...",84)}catch(_){}
       window.__bankPartial=0;window.__BANK_COUNT=md.count||0;
-      await idbSet("bank",{version:md.version,parts:md.parts,json:bankStarterJson(json),partial:1,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
+      await idbSet("bank",{version:md.version,parts:md.parts,json:bankStarterJson(json),counts:bankTrueCounts(json),partial:1,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
       idbDel("bankBak");
       try{lgSteps(3);lgStep("Getting your account ready...",92)}catch(_){}
       return {json,meta:md};
@@ -7800,7 +7808,7 @@ async function publishBank(bank,opts){
   BANK_JSON=JSON.stringify(full);BANK_META={version,parts:pieces.length,count:free.Q0.length,updatedAt:Timestamp.fromMillis(version)};
   /* BUILD 153: publish karne wali device ki apni saved copy bhi fresh kar do -
      pehle cache purani rehti thi aur agli visit par purani bank khulti thi. */
-  try{await idbSet("bank",{version,parts:pieces.length,json:bankStarterJson(json),partial:1,count:free.Q0.length,updatedAtMs:version})}catch(_){}
+  try{await idbSet("bank",{version,parts:pieces.length,json:bankStarterJson(json),counts:bankTrueCounts(json),partial:1,count:free.Q0.length,updatedAtMs:version})}catch(_){}
   /* BUILD 101 · naye MCQs publish hon to sab students ko notification (bell) */
   try{const _nt=full.Q0.length,_lt=+localStorage.getItem("eg23lastBankTotal")||0;localStorage.setItem("eg23lastBankTotal",String(_nt));if(_lt&&_nt>_lt&&window.__notifAdd)window.__notifAdd({t:"mcqs",title:"New MCQs added",body:(_nt-_lt)+" new MCQs added — total is now "+_nt+". Happy studying!",admin:false})}catch(_){}
   hubSync(full); try{lgAutoSync(full)}catch(_){}
@@ -11366,7 +11374,8 @@ var HIST=[
  {at:D(2026,11,14,20,45),t:"fix",title:"Latest MCQs reach every phone faster",body:"The question bank is now sent compressed - about four times smaller - so the newest MCQs download completely even on slow connections, and the website keeps retrying by itself in the background until your copy is fully up to date."},
  {at:D(2026,11,14,20,50),t:"fix",title:"Updates now happen quietly in the background",body:"No more update banners or notes - the website updates itself silently in the background and the newest MCQs arrive on their own. Just open the website and study."},
  {at:D(2026,11,14,21,35),t:"fix",title:"Question bank publishing made unbreakable",body:"New MCQs are now published in one single safe step, so the bank can never be left half-updated again. Every phone always receives the complete latest bank."},
- {at:D(2026,11,14,21,40),t:"fix",title:"Civil years cleaned up",body:"1st, 2nd and 3rd Year now show only their real book chapters. The extra and sketch MCQs moved to New Civil under Extra & Sketch MCQs - nothing was deleted, and the year totals show as before."}
+ {at:D(2026,11,14,21,40),t:"fix",title:"Civil years cleaned up",body:"1st, 2nd and 3rd Year now show only their real book chapters. The extra and sketch MCQs moved to New Civil under Extra & Sketch MCQs - nothing was deleted, and the year totals show as before."},
+ {at:D(2026,11,14,21,45),t:"fix",title:"All MCQ counts show correctly from the first second",body:"Every course, folder, subject and chapter now shows its full real MCQ count immediately when the website opens, while the complete bank arrives quietly in the background."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17071,7 +17080,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=159;window.__EG_BUILD=BUILD;
+  var BUILD=160;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
