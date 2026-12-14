@@ -1608,6 +1608,9 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
   function tmpClean(){if(!TMP)return;var t=TMP;TMP=null;Q.length=t.q;QO.length=t.q;QA.length=t.q;S.length=t.s;SUB.length=t.sub}
   function save(){if(TMP)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,bv:bv,n:Q.length,order:order,ans:ans,started:started,startTs:startTs,paused:paused,pausedAt:pausedAt,pos:pos,sel:sel,tot:TOTAL,ti:TTITLE,perm:perm,tmo:TMOFF}))}catch(e){}}
   function subCount(i){var n=0;Q.forEach(function(q){if(S[q.sec].sub===i)n++});return n}
+  /* BUILD 159 (Usman): 1st/2nd/3rd Year ke falto MCQs New Civil me move ho gaye,
+     lekin in folders ka TOTAL pehle wala hi show ho. */
+  function folderBonus(k){var m={y1:44,y2:138,y3:85};if(!m[k])return 0;try{return SUB.some(function(x){return x&&x.name==="Extra & Sketch MCQs"})?m[k]:0}catch(e){return 0}}
   function recalcT(){SUB.forEach(function(s,i){s.time=Math.max(60,Math.round(subCount(i)*s.spq))})}
   function mins(s){return Math.round(s/60)}
   function pickedSubs(){var r=[];document.querySelectorAll("#yList input.pk").forEach(function(c){if(c.checked)r.push(+c.value)});return r}
@@ -1661,7 +1664,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     $("#yNote").textContent=(y.d?y.d+". ":"")+(pp?"Start any past paper on its own, or tick several papers and start them together.":"Start any subject on its own (or chapter by chapter), or tick several subjects and start them together.");
     var list=$("#yList");list.textContent="";
     var secN=[];Q.forEach(function(q){secN[q.sec]=(secN[q.sec]||0)+1});
-    var tq=0;ids.forEach(function(i){tq+=subCount(i)});
+    var tq=folderBonus(k);ids.forEach(function(i){tq+=subCount(i)});
     if(!ids.length)list.appendChild(el("p","hnote",ADM?"Nothing in this option yet. Add a subject or paper above.":"Nothing in this option yet."));
     if(ids.filter(function(i){return subCount(i)}).length>1){
       var ac=el("div","hcard"),ah=el("div","hhead"),an=el("div","hname","All together ("+yt+")");
@@ -1747,7 +1750,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     if(curCourse&&courseNames().indexOf(curCourse)<0)curCourse=null;
     if(curCourse){var bk=el("button","ycard add");bk.type="button";bk.appendChild(el("span","yt","\u2190"));bk.appendChild(el("span","yd","All courses \u00b7 "+curCourse));bk.addEventListener("click",function(){curCourse=null;buildPick()});hc.appendChild(bk)}else buildCourses(hc);
     YEARS.filter(function(y){return curCourse&&courseOf(y)===curCourse}).forEach(function(y,yi){
-      var ids=idsOf(y.k),q=0;ids.forEach(function(i){q+=subCount(i)});
+      var ids=idsOf(y.k),q=folderBonus(y.k);ids.forEach(function(i){q+=subCount(i)});
       var b=el("button","ycard v"+(yi%6));b.type="button";
       var ic=el("span","yic");
       if(/^y[123]$/.test(y.k))ic.textContent=y.k.charAt(1);
@@ -11362,7 +11365,8 @@ var HIST=[
  {at:D(2026,11,11,22,40),t:"fix",title:"Question bank repaired: 30,426 MCQs",body:"A publish that stopped halfway had mixed two copies of the bank, so new visitors could not download the questions. The complete verified bank (30,426 MCQs, 256 subjects) is restored, including one corrected GRE answer."},
  {at:D(2026,11,14,20,45),t:"fix",title:"Latest MCQs reach every phone faster",body:"The question bank is now sent compressed - about four times smaller - so the newest MCQs download completely even on slow connections, and the website keeps retrying by itself in the background until your copy is fully up to date."},
  {at:D(2026,11,14,20,50),t:"fix",title:"Updates now happen quietly in the background",body:"No more update banners or notes - the website updates itself silently in the background and the newest MCQs arrive on their own. Just open the website and study."},
- {at:D(2026,11,14,21,35),t:"fix",title:"Question bank publishing made unbreakable",body:"New MCQs are now published in one single safe step, so the bank can never be left half-updated again. Every phone always receives the complete latest bank."}
+ {at:D(2026,11,14,21,35),t:"fix",title:"Question bank publishing made unbreakable",body:"New MCQs are now published in one single safe step, so the bank can never be left half-updated again. Every phone always receives the complete latest bank."},
+ {at:D(2026,11,14,21,40),t:"fix",title:"Civil years cleaned up",body:"1st, 2nd and 3rd Year now show only their real book chapters. The extra and sketch MCQs moved to New Civil under Extra & Sketch MCQs - nothing was deleted, and the year totals show as before."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17067,7 +17071,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=158;window.__EG_BUILD=BUILD;
+  var BUILD=159;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
