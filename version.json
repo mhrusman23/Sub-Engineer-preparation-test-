@@ -1,6 +1,6 @@
 {
- "web": 161,
+ "web": 162,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 161: Civil years exactly as before; extra/sketch MCQs also in New Civil."
+ "note": "BUILD 162: permanent fix - empty merged/falto subjects hidden and auto-removed on every publish."
 }

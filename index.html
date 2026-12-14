@@ -1647,7 +1647,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
   var ADM=!!window.__publishBank&&!document.body.classList.contains("pv");
   var curYear=null;
   function cardOf(k){return YEARS.filter(function(x){return x.k===k})[0]||null}
-  function idsOf(k,all){var r=[];SUB.forEach(function(s,i){if(!s.tmp&&yearOf(i)===k&&(all||subCount(i)||s.code==="Subject"))r.push(i)});return r}
+  function idsOf(k,all){var r=[];SUB.forEach(function(s,i){if(!s.tmp&&s.code!=="merged"&&yearOf(i)===k&&(all||subCount(i)||s.code==="Subject"))r.push(i)});return r}
   function refreshPick(){
     var p=pickedSubs(),n=0;p.forEach(function(i){n+=subCount(i)});
     $("#ySel").textContent=p.length?(p.length+" selected \u00b7 "+n+" Q"):"Nothing selected";
@@ -7735,6 +7735,21 @@ async function publishBank(bank,opts){
   }catch(_){}
   if(_stale)throw new Error("This copy is out of date \u2014 newer changes were already published from another device/app. Reload the site (Menu \u2192 Update & Fix Website) and try again. Nothing was overwritten.");
   bank=gsPurgeBank(bank);   /* BUILD 123: GS: search subjects kabhi bank me publish nahi honge */
+  /* BUILD 162 permanent fix: falto merged subjects (b, ACCA naam 2nd Year me waghera,
+     0 MCQs wale) har publish par khud khatam - dobara kabhi show nahi honge. */
+  try{
+    const _subQ={};bank.Q0.forEach(function(q){const si=bank.S[q.sec]&&bank.S[q.sec].sub;if(si!=null)_subQ[si]=(_subQ[si]||0)+1});
+    const _rm=new Set();bank.SUB.forEach(function(x,i){if(x&&x.code==="merged"&&!_subQ[i])_rm.add(i)});
+    if(_rm.size){
+      const _keepSub=bank.SUB.map(function(_,i){return i}).filter(function(i){return !_rm.has(i)});
+      const _subMap={};_keepSub.forEach(function(oldI,newI){_subMap[oldI]=newI});
+      bank.SUB=_keepSub.map(function(i){return bank.SUB[i]});
+      const _keepSec=bank.S.map(function(_,j){return j}).filter(function(j){return !_rm.has(bank.S[j].sub)});
+      const _secMap={};_keepSec.forEach(function(oldJ,newJ){_secMap[oldJ]=newJ});
+      bank.S=_keepSec.map(function(j){const x=Object.assign({},bank.S[j]);x.sub=_subMap[x.sub];return x});
+      bank.Q0.forEach(function(q){q.sec=_secMap[q.sec]});
+    }
+  }catch(_){}
   /* BUILD 37 · VIP HARD LOCK: pehle purana vipbank wapas jor kar FULL bank banao (jis
      session se bhi publish ho, premium sawal kabhi zaya na hon), phir current VIP setting
      ke hisab se dobara split karo. vipbank hamesha PEHLE likha jata hai — us ki write fail
@@ -9723,18 +9738,18 @@ function buildBank(host){
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
   const rsBtn=el("button","btn");rsBtn.type="button";rsBtn.style.cssText="margin-top:10px";
-  rsBtn.textContent="\u267B Restore exact backup bank (31,854 MCQs \u00B7 every subject back in its own course)";
+  rsBtn.textContent="\u267B Restore exact backup bank (31,860 MCQs \u00B7 every subject back in its own course)";
   rsBtn.onclick=async()=>{
     if(window.__auBusy){auSt.textContent="An upload is already running \u2014 please wait for it to finish first.";return}
-    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (31,854 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (31,854 MCQs \u00B7 every subject back in its own course)"},15000);return}
-    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (31,854 MCQs \u00B7 every subject back in its own course)";
+    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (31,860 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (31,860 MCQs \u00B7 every subject back in its own course)"},15000);return}
+    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (31,860 MCQs \u00B7 every subject back in its own course)";
     window.__auBusy=true;rsBtn.disabled=true;
     try{
       auSt.textContent="Downloading the backup bank...";
       const r=await fetch("restore-bank.json",{cache:"no-store"});
       if(!r.ok)throw new Error("Backup file not found on the server.");
       const obj=JSON.parse(await r.text());
-      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==31854||!Array.isArray(obj.SUB)||obj.SUB.length!==257)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
+      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==31860||!Array.isArray(obj.SUB)||obj.SUB.length!==244)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
       auSt.textContent="Publishing the backup bank ("+obj.Q0.length+" MCQs)... keep the app open.";
       await publishBank(obj,{force:true});
       try{hubSync(obj)}catch(_){}
@@ -11374,7 +11389,8 @@ var HIST=[
  {at:D(2026,11,14,21,35),t:"fix",title:"Question bank publishing made unbreakable",body:"New MCQs are now published in one single safe step, so the bank can never be left half-updated again. Every phone always receives the complete latest bank."},
  {at:D(2026,11,14,21,40),t:"fix",title:"Civil years cleaned up",body:"1st, 2nd and 3rd Year now show only their real book chapters. The extra and sketch MCQs moved to New Civil under Extra & Sketch MCQs - nothing was deleted, and the year totals show as before."},
  {at:D(2026,11,14,21,45),t:"fix",title:"All MCQ counts show correctly from the first second",body:"Every course, folder, subject and chapter now shows its full real MCQ count immediately when the website opens, while the complete bank arrives quietly in the background."},
- {at:D(2026,11,14,21,50),t:"fix",title:"Civil years back exactly as before",body:"All subjects, chapters and MCQs in 1st, 2nd and 3rd Year are exactly as before. The extra and sketch MCQs are also added in New Civil under Extra & Sketch MCQs."}
+ {at:D(2026,11,14,21,50),t:"fix",title:"Civil years back exactly as before",body:"All subjects, chapters and MCQs in 1st, 2nd and 3rd Year are exactly as before. The extra and sketch MCQs are also added in New Civil under Extra & Sketch MCQs."},
+ {at:D(2026,11,14,21,55),t:"fix",title:"Empty extra subjects removed for good",body:"Empty leftover subjects that appeared in 2nd Year and Past Papers are removed, and the website now cleans them automatically on every publish so they can never come back."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17079,7 +17095,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=161;window.__EG_BUILD=BUILD;
+  var BUILD=162;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
