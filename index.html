@@ -8366,6 +8366,7 @@ async function poolAutoClean(){
     qs.forEach(function(d){
       const x=d.data()||{},subj=String(x.subject||"");
       if(/^civil/i.test(subj))return;
+      if(subj.indexOf("GS: ")===0)return; /* Searched folder permanent */
       let ts=0;try{const c=x.createdAt;if(c&&typeof c.toMillis==="function")ts=c.toMillis();else if(c&&typeof c.seconds==="number")ts=c.seconds*1000}catch(_){}
       if(ts<FIXTS||AIQ_CIVIL_RX.test(String(x.question||"")))jobs.push(deleteDoc(doc(db,"ai_pool",d.id)).catch(function(){}));
     });
@@ -8901,7 +8902,7 @@ async function aimcqAutoRun(manual){
     for(const [coll,field] of [["ai_pool","createdAt"],["mcqs","approvedAt"]]){
       try{
         const sn=await getDocs(query(collection(db,coll),orderBy(field),limit(40)));
-        sn.docs.forEach(x=>{const d=x.data();if(typeof d.question==="string"&&d.question.trim()&&Array.isArray(d.options)&&d.options.length>=2&&d.options.length<=4&&d.options.every(o=>String(o).trim())&&Number.isInteger(d.correct)&&d.correct>=0&&d.correct<d.options.length)rows.push({coll,id:x.id,d})});
+        sn.docs.forEach(x=>{const d=x.data();if(String(d.subject||"").indexOf("GS: ")===0)return; /* Searched folder MCQs permanent - auto organizer inhe bank me merge/delete na kare */if(typeof d.question==="string"&&d.question.trim()&&Array.isArray(d.options)&&d.options.length>=2&&d.options.length<=4&&d.options.every(o=>String(o).trim())&&Number.isInteger(d.correct)&&d.correct>=0&&d.correct<d.options.length)rows.push({coll,id:x.id,d})});
       }catch(_){}
     }
     let review=true;
@@ -11392,7 +11393,8 @@ var HIST=[
  {at:D(2026,11,14,21,50),t:"fix",title:"Civil years back exactly as before",body:"All subjects, chapters and MCQs in 1st, 2nd and 3rd Year are exactly as before. The extra and sketch MCQs are also added in New Civil under Extra & Sketch MCQs."},
  {at:D(2026,11,14,21,55),t:"fix",title:"Empty extra subjects removed for good",body:"Empty leftover subjects that appeared in 2nd Year and Past Papers are removed, and the website now cleans them automatically on every publish so they can never come back."},
  {at:D(2026,11,14,22,0),t:"fix",title:"Civil years: only real book MCQs",body:"1st, 2nd and 3rd Year now contain only their real book chapters - not one extra MCQ. All extra and sketch MCQs are in New Civil under Extra & Sketch MCQs, and year totals show as before."},
- {at:D(2026,11,14,22,5),t:"new",title:"Manager permissions expanded",body:"The manager can now add and delete MCQs from the Admin panel Questions tab and change VIP Premium settings."}
+ {at:D(2026,11,14,22,5),t:"new",title:"Manager permissions expanded",body:"The manager can now add and delete MCQs from the Admin panel Questions tab and change VIP Premium settings."},
+ {at:D(2026,11,14,22,10),t:"fix",title:"Searched MCQs folder protected for good",body:"Searched topics and their MCQs now stay saved in the Searched MCQs folder permanently. The automatic organizer will never move or delete them again."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17097,7 +17099,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=164;window.__EG_BUILD=BUILD;
+  var BUILD=165;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
