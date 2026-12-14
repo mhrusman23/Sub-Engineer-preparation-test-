@@ -1608,9 +1608,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
   function tmpClean(){if(!TMP)return;var t=TMP;TMP=null;Q.length=t.q;QO.length=t.q;QA.length=t.q;S.length=t.s;SUB.length=t.sub}
   function save(){if(TMP)return;try{localStorage.setItem(KEY,JSON.stringify({v:1,bv:bv,n:Q.length,order:order,ans:ans,started:started,startTs:startTs,paused:paused,pausedAt:pausedAt,pos:pos,sel:sel,tot:TOTAL,ti:TTITLE,perm:perm,tmo:TMOFF}))}catch(e){}}
   function subCount(i){if(window.__bankPartial&&window.__trueCounts&&window.__trueCounts.sub&&window.__trueCounts.sub[i]!=null)return window.__trueCounts.sub[i];var n=0;Q.forEach(function(q){if(S[q.sec].sub===i)n++});return n}
-  /* BUILD 159 (Usman): 1st/2nd/3rd Year ke falto MCQs New Civil me move ho gaye,
-     lekin in folders ka TOTAL pehle wala hi show ho. */
-  function folderBonus(k){var m={y1:44,y2:138,y3:85};if(!m[k])return 0;try{return SUB.some(function(x){return x&&x.name==="Extra & Sketch MCQs"})?m[k]:0}catch(e){return 0}}
+  function folderBonus(k){return 0}
   function recalcT(){SUB.forEach(function(s,i){s.time=Math.max(60,Math.round(subCount(i)*s.spq))})}
   function mins(s){return Math.round(s/60)}
   function pickedSubs(){var r=[];document.querySelectorAll("#yList input.pk").forEach(function(c){if(c.checked)r.push(+c.value)});return r}
@@ -9725,18 +9723,18 @@ function buildBank(host){
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
   const rsBtn=el("button","btn");rsBtn.type="button";rsBtn.style.cssText="margin-top:10px";
-  rsBtn.textContent="\u267B Restore exact backup bank (31,576 MCQs \u00B7 every subject back in its own course)";
+  rsBtn.textContent="\u267B Restore exact backup bank (31,854 MCQs \u00B7 every subject back in its own course)";
   rsBtn.onclick=async()=>{
     if(window.__auBusy){auSt.textContent="An upload is already running \u2014 please wait for it to finish first.";return}
-    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (31,576 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (31,576 MCQs \u00B7 every subject back in its own course)"},15000);return}
-    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (31,576 MCQs \u00B7 every subject back in its own course)";
+    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (31,854 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (31,854 MCQs \u00B7 every subject back in its own course)"},15000);return}
+    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (31,854 MCQs \u00B7 every subject back in its own course)";
     window.__auBusy=true;rsBtn.disabled=true;
     try{
       auSt.textContent="Downloading the backup bank...";
       const r=await fetch("restore-bank.json",{cache:"no-store"});
       if(!r.ok)throw new Error("Backup file not found on the server.");
       const obj=JSON.parse(await r.text());
-      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==31576||!Array.isArray(obj.SUB)||obj.SUB.length!==257)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
+      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==31854||!Array.isArray(obj.SUB)||obj.SUB.length!==257)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
       auSt.textContent="Publishing the backup bank ("+obj.Q0.length+" MCQs)... keep the app open.";
       await publishBank(obj,{force:true});
       try{hubSync(obj)}catch(_){}
@@ -11375,7 +11373,8 @@ var HIST=[
  {at:D(2026,11,14,20,50),t:"fix",title:"Updates now happen quietly in the background",body:"No more update banners or notes - the website updates itself silently in the background and the newest MCQs arrive on their own. Just open the website and study."},
  {at:D(2026,11,14,21,35),t:"fix",title:"Question bank publishing made unbreakable",body:"New MCQs are now published in one single safe step, so the bank can never be left half-updated again. Every phone always receives the complete latest bank."},
  {at:D(2026,11,14,21,40),t:"fix",title:"Civil years cleaned up",body:"1st, 2nd and 3rd Year now show only their real book chapters. The extra and sketch MCQs moved to New Civil under Extra & Sketch MCQs - nothing was deleted, and the year totals show as before."},
- {at:D(2026,11,14,21,45),t:"fix",title:"All MCQ counts show correctly from the first second",body:"Every course, folder, subject and chapter now shows its full real MCQ count immediately when the website opens, while the complete bank arrives quietly in the background."}
+ {at:D(2026,11,14,21,45),t:"fix",title:"All MCQ counts show correctly from the first second",body:"Every course, folder, subject and chapter now shows its full real MCQ count immediately when the website opens, while the complete bank arrives quietly in the background."},
+ {at:D(2026,11,14,21,50),t:"fix",title:"Civil years back exactly as before",body:"All subjects, chapters and MCQs in 1st, 2nd and 3rd Year are exactly as before. The extra and sketch MCQs are also added in New Civil under Extra & Sketch MCQs."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17080,7 +17079,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=160;window.__EG_BUILD=BUILD;
+  var BUILD=161;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
