@@ -59,7 +59,7 @@
 <meta name="theme-color" content="#0B1530">
 <meta property="og:site_name" content="Engrgroup23">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js" crossorigin><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com"><link rel="preconnect" href="https://identitytoolkit.googleapis.com"><link rel="preconnect" href="https://securetoken.googleapis.com">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin="">
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1743,7 +1743,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
   function buildPick(keep){
     var hc=$("#homeCards");hc.textContent="";
     var hs=$("#heroStats");
-    if(hs){hs.textContent="";[[Q.length,"MCQs"],[SUB.length,"Subjects & papers"],[YEARS.length,"Options"]].forEach(function(x){var s=el("span","hstat");s.appendChild(el("b","",String(x[0])));s.appendChild(document.createTextNode(" "+x[1]));hs.appendChild(s)})}
+    if(hs){hs.textContent="";[[(window.__BANK_COUNT||Q.length),"MCQs"],[SUB.length,"Subjects & papers"],[YEARS.length,"Options"]].forEach(function(x){var s=el("span","hstat");s.appendChild(el("b","",String(x[0])));s.appendChild(document.createTextNode(" "+x[1]));hs.appendChild(s)})}
     if(curCourse&&courseNames().indexOf(curCourse)<0)curCourse=null;
     if(curCourse){var bk=el("button","ycard add");bk.type="button";bk.appendChild(el("span","yt","\u2190"));bk.appendChild(el("span","yd","All courses \u00b7 "+curCourse));bk.addEventListener("click",function(){curCourse=null;buildPick()});hc.appendChild(bk)}else buildCourses(hc);
     YEARS.filter(function(y){return curCourse&&courseOf(y)===curCourse}).forEach(function(y,yi){
@@ -1871,6 +1871,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       YEARS=CARDS.filter(function(c){return c&&typeof c.k==="string"&&typeof c.t==="string"}).map(function(c){return {k:c.k,t:c.t,d:c.d||"",course:c.course||""}});
     }
     swap(Q0,nb.Q0);swap(Q,JSON.parse(JSON.stringify(nb.Q0)));
+    window.__bankPartial=0;window.__BANK_COUNT=nb.Q0.length;
     SUB.forEach(function(s,i){if(!s.cat||!YEARS.some(function(y){return y.k===s.cat}))s.cat=yearOf(i)});
     QO=Q.map(function(q){return q.opts.slice()});QA=Q.map(function(q){return q.ans});perm={};   /* rebuildOpts waisa hi kaam, inline */
     if(typeof recalcT==="function")recalcT();
@@ -6546,6 +6547,15 @@ async function idbSet(k,v){try{const d=await idbOpen();await new Promise((res,re
 async function idbDel(k){try{const d=await idbOpen();await new Promise((res,rej)=>{const t=d.transaction("kv","readwrite");t.objectStore("kv").delete(k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
 /* BUILD 156: bank hisse ab gzip compressed (z:1) bhi ho sakte hain - download
    ~4 guna chota, slow net par bhi mukammal. Purane plain hisse bhi chalte hain. */
+/* BUILD 157 (Usman): phone me sirf chand MCQs save hon taake website jaldi
+   khule - baqi saare MCQs har dafa background me network se ate hain. */
+function bankStarterJson(fullJson){
+  try{
+    const b=JSON.parse(fullJson),per={},out=[];
+    for(const q of (b.Q0||[])){const k=q.sec;per[k]=(per[k]||0)+1;if(per[k]<=6&&out.length<3000)out.push(q)}
+    return JSON.stringify({S:b.S,SUB:b.SUB,CARDS:b.CARDS,Q0:out});
+  }catch(_){return fullJson}
+}
 async function bankPartText(dd){try{if(dd&&dd.z&&dd.data&&typeof DecompressionStream!=="undefined"){const bin=atob(String(dd.data));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}}catch(_){}return String((dd&&dd.data)||"")}
 async function bankZipText(str){try{if(typeof CompressionStream==="undefined")return null;const buf=await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();const b=new Uint8Array(buf);let bin="";for(let i=0;i<b.length;i+=32768)bin+=String.fromCharCode.apply(null,b.subarray(i,i+32768));const out=btoa(bin);return out.length<str.length?out:null}catch(_){return null}}
 async function refreshBankCache(){
@@ -6559,7 +6569,7 @@ async function refreshBankCache(){
     if(!m.exists())return null;
     const md=m.data();
     const c=await idbGet("bank");
-    if(c&&+c.version===+md.version&&+c.parts===+md.parts&&typeof c.json==="string"&&c.json.length)return c.json;
+    if(c&&!c.partial&&+c.version===+md.version&&+c.parts===+md.parts&&typeof c.json==="string"&&c.json.length)return c.json;
     const docs=new Array(md.parts);
     for(let s0=0;s0<md.parts;s0+=4){
       const grp=[];
@@ -6573,7 +6583,7 @@ async function refreshBankCache(){
     }
     const json=(await Promise.all(docs.map(d=>bankPartText(d.data())))).join("");
     JSON.parse(json);
-    await idbSet("bank",{version:md.version,parts:md.parts,json,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
+    await idbSet("bank",{version:md.version,parts:md.parts,json:bankStarterJson(json),partial:1,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
     idbDel("bankBak");
     return json;
   }catch(e){
@@ -6591,6 +6601,7 @@ async function loadBank(){
   let c=await idbGet("bank");
   if(c&&typeof c.json==="string"&&c.json.length){try{JSON.parse(c.json)}catch(_){c=null}}
   if(c&&typeof c.json==="string"&&c.json.length&&c.version){
+    window.__bankPartial=c.partial?1:0;window.__BANK_COUNT=c.count||0;
     if(!__bankRefreshOn){__bankRefreshOn=true;refreshBankCache().then(()=>{__bankRefreshOn=false},()=>{__bankRefreshOn=false})}
     return {json:c.json,meta:{version:c.version,parts:c.parts,count:c.count||0,updatedAt:c.updatedAtMs?Timestamp.fromMillis(c.updatedAtMs):null}};
   }
@@ -6618,7 +6629,8 @@ async function loadBank(){
       let _okj=true;try{JSON.parse(json)}catch(_){_okj=false}
       if(!_okj)continue;
       try{lgSteps(2);lgStep("Saving to your phone...",84)}catch(_){}
-      await idbSet("bank",{version:md.version,parts:md.parts,json,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
+      window.__bankPartial=0;window.__BANK_COUNT=md.count||0;
+      await idbSet("bank",{version:md.version,parts:md.parts,json:bankStarterJson(json),partial:1,count:md.count||0,updatedAtMs:(md.updatedAt&&md.updatedAt.toMillis)?md.updatedAt.toMillis():0});
       idbDel("bankBak");
       try{lgSteps(3);lgStep("Getting your account ready...",92)}catch(_){}
       return {json,meta:md};
@@ -7533,8 +7545,11 @@ function startApp(bank){
   try{bankWatch()}catch(_){}
   try{buildMockTests()}catch(e){console.error("Mock tests init failed",e)}
   try{aiqInit(bank)}catch(e){console.error("AI MCQs init failed",e)}
-  setTimeout(()=>{try{window.__enrichLoad&&window.__enrichLoad()}catch(_){}try{window.__impLoad&&window.__impLoad()}catch(_){}try{window.__sketchLoad&&window.__sketchLoad()}catch(_){}},3500);
-  setTimeout(()=>{try{hubSync(bank)}catch(_){} try{lgAutoSync(bank)}catch(_){}},6000);
+  /* BUILD 157 speed: dashboard pehle, study/sketch data peeche se - khulne ke
+     pehle seconds me network aur phone sirf dashboard par lagein. */
+  setTimeout(()=>{try{window.__enrichLoad&&window.__enrichLoad()}catch(_){}try{window.__impLoad&&window.__impLoad()}catch(_){}},4500);
+  setTimeout(()=>{try{window.__sketchLoad&&window.__sketchLoad()}catch(_){}},9000);
+  setTimeout(()=>{try{hubSync(bank)}catch(_){} try{lgAutoSync(bank)}catch(_){}},12000);
   try{aimcqAutoStart()}catch(e){}
   try{updInstallUI()}catch(_){}
   recordVisit();
@@ -7695,6 +7710,7 @@ function auReplaceDrop(bk,dropNames){
 }
 window.__auReplaceDrop=auReplaceDrop;
 async function publishBank(bank,opts){
+  if(window.__bankPartial)throw new Error("MCQs are still loading in the background - wait a few seconds and try again. Nothing was published.");
   const bad=validBank(bank);if(bad)throw new Error(bad);
   /* BUILD 55 · STALE-COPY GUARD: agar server par is copy se NAYI bank pehle hi publish
      ho chuki hai (dusri device ya purani khuli hui app), to ye publish ROK do — warna
@@ -7779,7 +7795,7 @@ async function publishBank(bank,opts){
   BANK_JSON=JSON.stringify(full);BANK_META={version,parts:pieces.length,count:free.Q0.length,updatedAt:Timestamp.fromMillis(version)};
   /* BUILD 153: publish karne wali device ki apni saved copy bhi fresh kar do -
      pehle cache purani rehti thi aur agli visit par purani bank khulti thi. */
-  try{await idbSet("bank",{version,parts:pieces.length,json,count:free.Q0.length,updatedAtMs:version})}catch(_){}
+  try{await idbSet("bank",{version,parts:pieces.length,json:bankStarterJson(json),partial:1,count:free.Q0.length,updatedAtMs:version})}catch(_){}
   /* BUILD 101 · naye MCQs publish hon to sab students ko notification (bell) */
   try{const _nt=full.Q0.length,_lt=+localStorage.getItem("eg23lastBankTotal")||0;localStorage.setItem("eg23lastBankTotal",String(_nt));if(_lt&&_nt>_lt&&window.__notifAdd)window.__notifAdd({t:"mcqs",title:"New MCQs added",body:(_nt-_lt)+" new MCQs added — total is now "+_nt+". Happy studying!",admin:false})}catch(_){}
   hubSync(full); try{lgAutoSync(full)}catch(_){}
@@ -7792,6 +7808,7 @@ async function publishBank(bank,opts){
    peeche se download hoti hai aur window.__bankLiveApply (app ke andar) use usi
    waqt dashboard par laga deta hai; test chal raha ho to apply test ke baad hota hai. */
 function bankUpdPill(on){
+  return; /* BUILD 157: update bilkul background me - screen par koi nishan nahi (Usman) */
   try{
     let el=document.getElementById("egBankUpd");
     if(on){
@@ -7808,16 +7825,17 @@ function bankWatch(){
       if(!s||!s.exists())return;
       const v=+s.data().version||0;
       if(!v||!started)return;
-      if(v<=(window.__BANKV||0)&&!window.__bankEmpty)return;
+      if(v<=(window.__BANKV||0)&&!window.__bankEmpty&&!window.__bankPartial)return;
       if(window.__bkBusy)return;window.__bkBusy=1;
       bankUpdPill(true);
       try{
+        if(!window.__bankEmpty&&!window.__bankPartial&&!window.__bkFirstDone){window.__bkFirstDone=1;await new Promise(r=>setTimeout(r,4000))}
         let json=await refreshBankCache();
         if(!json){const c=await idbGet("bank");if(c&&+c.version===v&&typeof c.json==="string")json=c.json}
         if(json){const _m=await vipTryMerge(json);if(_m)json=_m}
         if(json&&window.__bankLiveApply){
           const r=window.__bankLiveApply(JSON.parse(json),v);
-          if(r===true){window.__BANKV=v;window.__bankEmpty=0;vipSyncStamp();try{if(window.__aiqRebuild)window.__aiqRebuild(JSON.parse(json))}catch(_){}}
+          if(r===true){window.__BANKV=v;window.__bankEmpty=0;BANK_JSON=json;vipSyncStamp();try{if(window.__aiqRebuild)window.__aiqRebuild(JSON.parse(json))}catch(_){}}
         }else if(json){window.__BANKV=v;window.__bankEmpty=0;vipSyncStamp()}
         /* BUILD 154: bank khali ho aur download fail ho jaye to 25 second baad
            khud dobara koshish - student ko khali website par nahi chhorna. */
@@ -7849,8 +7867,8 @@ window.__enrichLoad=async function(){
     if(!meta.exists()){window.__ENRICH={};return}
     const md=meta.data(),ver=+md.version||0;
     try{const c=await idbGet("enrich");if(c&&c.version===ver&&c.map){window.__ENRICH=c.map;try{if(window.__studyRefresh)window.__studyRefresh()}catch(_){}return}}catch(_){}
-    const parts=+md.parts||0,chunks=[];
-    for(let i=0;i<parts;i++){const d=await getDoc(doc(db,"sitedata","enrichP"+i));if(d.exists())chunks.push(await window.__zPart(d.data()))}
+    const parts=+md.parts||0,chunks=new Array(parts).fill("");
+    for(let s0=0;s0<parts;s0+=6){await Promise.all(Array.from({length:Math.min(6,parts-s0)},(_,k)=>s0+k).map(async i=>{try{const d=await getDoc(doc(db,"sitedata","enrichP"+i));if(d.exists())chunks[i]=await window.__zPart(d.data())}catch(_){}}))}
     let map={};try{map=JSON.parse(chunks.join("")||"{}")}catch(_){}
     window.__ENRICH=map;
     try{idbSet("enrich",{version:ver,map})}catch(_){}
@@ -7868,8 +7886,8 @@ window.__sketchLoad=async function(){
     if(!meta.exists()){window.__SKETCH={};return}
     const md=meta.data(),ver=+md.version||0;
     try{const c=await idbGet("sketch");if(c&&c.version===ver&&c.map){window.__SKETCH=c.map;try{if(window.__studyRefresh)window.__studyRefresh()}catch(_){}return}}catch(_){}
-    const parts=+md.parts||0,chunks=[];
-    for(let i=0;i<parts;i++){const d=await getDoc(doc(db,"sitedata","sketchP"+i));if(d.exists())chunks.push(await window.__zPart(d.data()))}
+    const parts=+md.parts||0,chunks=new Array(parts).fill("");
+    for(let s0=0;s0<parts;s0+=6){await Promise.all(Array.from({length:Math.min(6,parts-s0)},(_,k)=>s0+k).map(async i=>{try{const d=await getDoc(doc(db,"sitedata","sketchP"+i));if(d.exists())chunks[i]=await window.__zPart(d.data())}catch(_){}}))}
     let map={};try{map=JSON.parse(chunks.join("")||"{}")}catch(_){}
     window.__SKETCH=map;
     try{idbSet("sketch",{version:ver,map})}catch(_){}
@@ -9694,18 +9712,18 @@ function buildBank(host){
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
   const rsBtn=el("button","btn");rsBtn.type="button";rsBtn.style.cssText="margin-top:10px";
-  rsBtn.textContent="\u267B Restore exact backup bank (30,426 MCQs \u00B7 every subject back in its own course)";
+  rsBtn.textContent="\u267B Restore exact backup bank (31,476 MCQs \u00B7 every subject back in its own course)";
   rsBtn.onclick=async()=>{
     if(window.__auBusy){auSt.textContent="An upload is already running \u2014 please wait for it to finish first.";return}
-    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (30,426 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,426 MCQs \u00B7 every subject back in its own course)"},15000);return}
-    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (30,426 MCQs \u00B7 every subject back in its own course)";
+    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (31,476 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (31,476 MCQs \u00B7 every subject back in its own course)"},15000);return}
+    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (31,476 MCQs \u00B7 every subject back in its own course)";
     window.__auBusy=true;rsBtn.disabled=true;
     try{
       auSt.textContent="Downloading the backup bank...";
       const r=await fetch("restore-bank.json",{cache:"no-store"});
       if(!r.ok)throw new Error("Backup file not found on the server.");
       const obj=JSON.parse(await r.text());
-      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==30426||!Array.isArray(obj.SUB)||obj.SUB.length!==256)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
+      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==31476||!Array.isArray(obj.SUB)||obj.SUB.length!==256)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
       auSt.textContent="Publishing the backup bank ("+obj.Q0.length+" MCQs)... keep the app open.";
       await publishBank(obj,{force:true});
       try{hubSync(obj)}catch(_){}
@@ -11340,7 +11358,8 @@ var HIST=[
  {at:D(2026,11,11,21,0),t:"fix",title:"New MCQs now reach every phone",body:"Some phones were stuck on an old saved copy of the question bank, so newly added MCQs never appeared. The website now downloads the fresh bank reliably in the background, and Menu \u2192 Update & Fix Website truly removes the old saved copy. Your account, records and progress stay safe."},
  {at:D(2026,11,11,21,40),t:"fix",title:"Website can never open empty",body:"If the fresh question bank cannot download on a slow connection, the website now opens with your saved copy and keeps retrying in the background until the newest MCQs arrive - no more empty dashboard."},
  {at:D(2026,11,11,22,40),t:"fix",title:"Question bank repaired: 30,426 MCQs",body:"A publish that stopped halfway had mixed two copies of the bank, so new visitors could not download the questions. The complete verified bank (30,426 MCQs, 256 subjects) is restored, including one corrected GRE answer."},
- {at:D(2026,11,14,20,45),t:"fix",title:"Latest MCQs reach every phone faster",body:"The question bank is now sent compressed - about four times smaller - so the newest MCQs download completely even on slow connections. While they arrive you will see a small Updating MCQs note, and the website keeps retrying by itself until your copy is fully up to date."}
+ {at:D(2026,11,14,20,45),t:"fix",title:"Latest MCQs reach every phone faster",body:"The question bank is now sent compressed - about four times smaller - so the newest MCQs download completely even on slow connections, and the website keeps retrying by itself in the background until your copy is fully up to date."},
+ {at:D(2026,11,14,20,50),t:"fix",title:"Updates now happen quietly in the background",body:"No more update banners or notes - the website updates itself silently in the background and the newest MCQs arrive on their own. Just open the website and study."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17045,7 +17064,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=156;window.__EG_BUILD=BUILD;
+  var BUILD=157;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -17090,9 +17109,16 @@ body.egBarOn #webAssist{bottom:102px}
       var seenApk=parseInt(ls("eg23apkSeen")||"1",10)||1;
       var kind=null;
       if(standalone&&/android/i.test(navigator.userAgent||"")&&latest.apk>seenApk&&dis!=="apk"+latest.apk)kind="apk";
-      else if(latest.web>BUILD&&dis!=="web"+latest.web)kind="web";
+      else if(latest.web>BUILD)kind="web";
       if(!kind)return;
       if(blocked()){if(tries++<10)setTimeout(check,30000);return}
+      if(kind==="web"){
+        /* BUILD 157: auto update background me, banner nahi (Usman). Har build
+           sirf aik dafa khud update hota hai taake loop na bane. */
+        var doneKey="eg23autoUpd"+latest.web;
+        try{if(sessionStorage.getItem(doneKey))return;sessionStorage.setItem(doneKey,"1")}catch(e){}
+        doUpdate();return;
+      }
       show(kind);
     }).catch(function(){});
   }

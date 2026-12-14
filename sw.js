@@ -7,7 +7,7 @@
      update quietly in the background (stale-while-revalidate).
    - Questions (bank) are saved by the app itself in IndexedDB and also work offline.
    - Login, database and /api are never touched by this worker (always live). */
-const V = 'eg23-v7';
+const V = 'eg23-v8';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/verified-mcqs.js'];
 
 self.addEventListener('install', function (e) {
@@ -65,7 +65,7 @@ function navFast(req, key) {
       }
       return Promise.race([
         net,
-        new Promise(function (res) { setTimeout(function () { res(hit); }, 1200); })
+        new Promise(function (res) { setTimeout(function () { res(hit); }, 700); })
       ]).catch(function () { return hit; });
     });
   });

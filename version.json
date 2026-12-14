@@ -1,6 +1,6 @@
 {
- "web": 156,
+ "web": 157,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 156: compressed question bank (about 4x smaller download) + Updating MCQs indicator + stronger retries, so latest MCQs reach every phone even on slow connections."
+ "note": "BUILD 157: silent background auto-update (no banner), starter MCQs on phone for instant open with full compressed bank arriving in background, faster opening."
 }
