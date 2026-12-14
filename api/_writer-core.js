@@ -189,17 +189,20 @@ async function loadBank() {
   const md = m.data();
   const docs = await Promise.all(Array.from({ length: md.parts }, (_, i) => db.doc("bank/p" + i).get()));
   if (!docs.every((d) => d.exists && d.data().v === md.version)) return null; // being updated right now
-  return { bank: JSON.parse(docs.map((d) => d.data().data).join("")), version: md.version, parts: md.parts };
+  const zlib = require("zlib");
+  const partText = (dd) => (dd && dd.z && dd.data) ? zlib.gunzipSync(Buffer.from(String(dd.data), "base64")).toString("utf8") : String((dd && dd.data) || "");
+  return { bank: JSON.parse(docs.map((d) => partText(d.data())).join("")), version: md.version, parts: md.parts };
 }
 async function publishBank(bank, oldParts) {
-  const json = JSON.stringify(bank), CH = 200000, version = Date.now(), pieces = [];
+  const json = JSON.stringify(bank), CH = 900000, version = Date.now(), pieces = [];
   for (let i = 0; i < json.length;) {
     let e = Math.min(i + CH, json.length);
     if (e < json.length) { const c = json.charCodeAt(e - 1); if (c >= 0xD800 && c <= 0xDBFF) e--; }
     pieces.push(json.slice(i, e)); i = e;
   }
   const b = db.batch();
-  pieces.forEach((p, i) => b.set(db.doc("bank/p" + i), { i, v: version, data: p }));
+  const zlib = require("zlib");
+  pieces.forEach((p, i) => { const z = zlib.gzipSync(Buffer.from(p, "utf8")).toString("base64"); b.set(db.doc("bank/p" + i), z.length < p.length ? { i, v: version, data: z, z: 1 } : { i, v: version, data: p }); });
   for (let i = pieces.length; i < oldParts; i++) b.delete(db.doc("bank/p" + i));
   b.set(db.doc("meta/bank"), { version, parts: pieces.length, count: bank.Q0.length, updatedAt: FV.serverTimestamp() });
   await b.commit();
