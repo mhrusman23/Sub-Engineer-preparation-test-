@@ -8438,11 +8438,11 @@ window.__gsFolderSave=async function(topic,field,list){
       if(ex){var of=(ex.data().options||[])[0];
         if(of&&field&&of!==field){try{await updateDoc(doc(db,"ai_pool",iid),{options:[String(field).slice(0,60),"","",""]});__gsSnapP=null}catch(_){}}
       }else{
-        await setDoc(doc(db,"ai_pool",iid),{question:"GSIDX",question_urdu:"",options:[String(field||"General Knowledge").slice(0,60),"","",""],correct:0,explanation:"",subject:subj,by:uid,byEmail:em,createdAt:serverTimestamp()});
+        await setDoc(doc(db,"ai_pool",iid),{question:"GSIDX",question_urdu:"",options:[String(field||"General Knowledge").slice(0,60),"","",""],correct:0,explanation:"",subject:subj,by:uid,createdAt:serverTimestamp()});
       }}catch(_){}
     for(var i=0;i<list.length;i++){var m=list[i];if(!m||!m.question||!m.options)continue;
       try{var id="gs_"+(await sha256hex("gs:"+topic.toLowerCase()+":"+aiqKey(m))).slice(0,36);
-        await setDoc(doc(db,"ai_pool",id),{question:m.question,question_urdu:"",options:m.options,correct:m.correct,explanation:m.explanation||m.exp||"",subject:subj,by:uid,byEmail:em,createdAt:serverTimestamp()});}catch(_){}
+        await setDoc(doc(db,"ai_pool",id),{question:m.question,question_urdu:"",options:m.options,correct:m.correct,explanation:m.explanation||m.exp||"",subject:subj,by:uid,createdAt:serverTimestamp()});}catch(_){}
     }
     __gsSnapP=null;
   }catch(_){}
@@ -11394,7 +11394,8 @@ var HIST=[
  {at:D(2026,11,14,21,55),t:"fix",title:"Empty extra subjects removed for good",body:"Empty leftover subjects that appeared in 2nd Year and Past Papers are removed, and the website now cleans them automatically on every publish so they can never come back."},
  {at:D(2026,11,14,22,0),t:"fix",title:"Civil years: only real book MCQs",body:"1st, 2nd and 3rd Year now contain only their real book chapters - not one extra MCQ. All extra and sketch MCQs are in New Civil under Extra & Sketch MCQs, and year totals show as before."},
  {at:D(2026,11,14,22,5),t:"new",title:"Manager permissions expanded",body:"The manager can now add and delete MCQs from the Admin panel Questions tab and change VIP Premium settings."},
- {at:D(2026,11,14,22,10),t:"fix",title:"Searched MCQs folder protected for good",body:"Searched topics and their MCQs now stay saved in the Searched MCQs folder permanently. The automatic organizer will never move or delete them again."}
+ {at:D(2026,11,14,22,10),t:"fix",title:"Searched MCQs folder protected for good",body:"Searched topics and their MCQs now stay saved in the Searched MCQs folder permanently. The automatic organizer will never move or delete them again."},
+ {at:D(2026,11,14,22,20),t:"fix",title:"Searched MCQs saving fixed",body:"A hidden error was stopping searched MCQs from saving into the folder. It is fixed - every E23 AI Search now saves its MCQs in the Searched MCQs folder."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17099,7 +17100,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=165;window.__EG_BUILD=BUILD;
+  var BUILD=166;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
