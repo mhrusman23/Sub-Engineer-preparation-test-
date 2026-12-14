@@ -5361,7 +5361,7 @@ function openWm(){
 }
 window.__openWm=openWm;
 function openVip(){
-  if(!IS_OWNER){alert("Only the owner can change VIP Premium settings.");return}
+  if(!IS_OWNER&&!IS_ADMIN){alert("Only the owner or manager can change VIP Premium settings.");return}
   const old=document.getElementById("vipP");if(old)old.remove();
   const wrap=el("div");wrap.id="vipP";wrap.style.cssText="position:fixed;inset:0;z-index:1150;background:rgba(8,12,26,.62);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto";
   const box=el("div");box.style.cssText="background:var(--panel,#fff);border-radius:16px;max-width:560px;width:100%;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);margin:24px 0";
@@ -6893,11 +6893,11 @@ function openMenu(){
   if(FEAT.grand)mi("\u{1F4DD} Grand Mock Test",()=>{var m=document.getElementById("appmenu");if(m)m.remove();if(window.__openToolPage)window.__openToolPage("grand")});
   if(FEAT.board)mi("\u{1F3C6} Leaderboard",()=>{var m=document.getElementById("appmenu");if(m)m.remove();if(window.__openToolPage)window.__openToolPage("board")});
   mi("\u{1F4CA} My Progress",()=>{var m=document.getElementById("appmenu");if(m)m.remove();if(window.__openToolPage)window.__openToolPage("progress")});
-  if(IS_OWNER&&!PV)mi("\u{1F6E0}\uFE0F Admin panel",()=>openAdmin());
+  if((IS_OWNER||IS_ADMIN)&&!PV)mi("\u{1F6E0}\uFE0F Admin panel",()=>openAdmin());
   if(IS_ADMIN&&!PV)mi("\u{1F916} AI MCQs (approve / pool)",()=>openAdmin("aimcq"));
   if(IS_OWNER&&!PV)mi("\u{1F465} Managers (add / remove)",()=>openAdmin("managers"));
   if(IS_OWNER&&!PV)mi("\u2699\uFE0F Settings (important)",()=>openAdmin("settings"));
-  if(IS_OWNER&&!PV)mi("\u{1F451} VIP Premium settings",()=>openVip());
+  if((IS_OWNER||IS_ADMIN)&&!PV)mi("\u{1F451} VIP Premium settings",()=>openVip());
   if(IS_OWNER&&!PV)mi("\u{1F527} Fix misplaced subjects",()=>{if(window.__fixMisplaced)window.__fixMisplaced()});
   if(IS_OWNER&&!PV)mi("\u{1F5A8} PDF Watermark settings",()=>openWm());
   if(IS_OWNER&&!PV)mi("\u2705 Verified students (ID tick)",()=>openVerified());
@@ -7924,20 +7924,20 @@ window.__sketchLoad=async function(){
 
 /* ---------------- admin panel ---------------- */
 let adm=null;const tabs={};
-function openAdmin(tab){const okA=IS_OWNER||(IS_ADMIN&&tab==="aimcq");if(PV||!okA){alert("This admin setting is for the owner only.");return}if(adm&&((adm.dataset.scope==="owner")!==!!IS_OWNER)){adm.remove();adm=null;for(const k in tabs)delete tabs[k]}if(!adm)buildAdmin();adm.hidden=false;showTab(tab||(IS_OWNER?"users":"aimcq"))}
+function openAdmin(tab){const okA=IS_OWNER||(IS_ADMIN&&(tab==="aimcq"||tab==="bank"||!tab));if(PV||!okA){alert("This admin setting is for the owner only.");return}if(adm&&((adm.dataset.scope==="owner")!==!!IS_OWNER)){adm.remove();adm=null;for(const k in tabs)delete tabs[k]}if(!adm)buildAdmin();adm.hidden=false;showTab(tab||(IS_OWNER?"users":"aimcq"))}
 function buildAdmin(){
   adm=el("div");adm.id="adm";adm.dataset.scope=IS_OWNER?"owner":"manager";
   const box=el("div","box");adm.appendChild(box);
   const top=el("div","top");top.appendChild(el("h2","","Admin panel"));
   const cl=el("button","btn","Close");cl.type="button";cl.onclick=()=>{adm.hidden=true};top.appendChild(cl);box.appendChild(top);
   const tb=el("div","tabs");box.appendChild(tb);
-  const names=IS_OWNER?{users:"Users",guests:"Guests",visitors:"Visitors",reports:"Reports",bank:"Questions",library:"Library",aimcq:"AI MCQs"}:{aimcq:"AI MCQs"};
+  const names=IS_OWNER?{users:"Users",guests:"Guests",visitors:"Visitors",reports:"Reports",bank:"Questions",library:"Library",aimcq:"AI MCQs"}:{bank:"Questions",aimcq:"AI MCQs"};
   if(IS_OWNER){names.settings="Settings";names.managers="Managers"}   /* Settings + Managers: owner only, managers never see them */
   Object.keys(names).forEach(k=>{
     const b=el("button","btn",names[k]);b.type="button";b.onclick=()=>showTab(k);tb.appendChild(b);
     tabs[k]={btn:b,body:el("div")};box.appendChild(tabs[k].body);
   });
-  if(tabs.users){buildUsers(tabs.users.body);buildUsers(tabs.guests.body,true);buildVisitors(tabs.visitors.body);buildReports(tabs.reports.body);buildBank(tabs.bank.body);buildLibAdmin(tabs.library.body)}buildAiMcq(tabs.aimcq.body);if(tabs.settings)buildSettings(tabs.settings.body);
+  if(tabs.users){buildUsers(tabs.users.body);buildUsers(tabs.guests.body,true);buildVisitors(tabs.visitors.body);buildReports(tabs.reports.body);buildLibAdmin(tabs.library.body)}if(tabs.bank)buildBank(tabs.bank.body);buildAiMcq(tabs.aimcq.body);if(tabs.settings)buildSettings(tabs.settings.body);
   if(IS_OWNER&&tabs.managers)buildManagers(tabs.managers.body);
   document.body.appendChild(adm);
 }
@@ -11391,7 +11391,8 @@ var HIST=[
  {at:D(2026,11,14,21,45),t:"fix",title:"All MCQ counts show correctly from the first second",body:"Every course, folder, subject and chapter now shows its full real MCQ count immediately when the website opens, while the complete bank arrives quietly in the background."},
  {at:D(2026,11,14,21,50),t:"fix",title:"Civil years back exactly as before",body:"All subjects, chapters and MCQs in 1st, 2nd and 3rd Year are exactly as before. The extra and sketch MCQs are also added in New Civil under Extra & Sketch MCQs."},
  {at:D(2026,11,14,21,55),t:"fix",title:"Empty extra subjects removed for good",body:"Empty leftover subjects that appeared in 2nd Year and Past Papers are removed, and the website now cleans them automatically on every publish so they can never come back."},
- {at:D(2026,11,14,22,0),t:"fix",title:"Civil years: only real book MCQs",body:"1st, 2nd and 3rd Year now contain only their real book chapters - not one extra MCQ. All extra and sketch MCQs are in New Civil under Extra & Sketch MCQs, and year totals show as before."}
+ {at:D(2026,11,14,22,0),t:"fix",title:"Civil years: only real book MCQs",body:"1st, 2nd and 3rd Year now contain only their real book chapters - not one extra MCQ. All extra and sketch MCQs are in New Civil under Extra & Sketch MCQs, and year totals show as before."},
+ {at:D(2026,11,14,22,5),t:"new",title:"Manager permissions expanded",body:"The manager can now add and delete MCQs from the Admin panel Questions tab and change VIP Premium settings."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17096,7 +17097,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=163;window.__EG_BUILD=BUILD;
+  var BUILD=164;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
