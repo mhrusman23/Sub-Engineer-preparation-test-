@@ -7850,6 +7850,10 @@ function bankWatch(){
     onSnapshot(doc(db,"meta","bank"),async s=>{
       if(!s||!s.exists())return;
       const v=+s.data().version||0;
+      /* BUILD 169: dashboard total hamesha server ke asal count se - purani
+         phone copy (starter/old cache) par bhi 35k+ sahi dikhe, kam nahi. */
+      const _mc=+s.data().count||0;
+      if(_mc&&_mc!==(window.__BANK_COUNT||0)){window.__BANK_COUNT=_mc;try{const _hs=document.querySelector("#heroStats .hstat b");if(_hs)_hs.textContent=String(_mc)}catch(_){}}
       if(!v||!started)return;
       if(v<=(window.__BANKV||0)&&!window.__bankEmpty&&!window.__bankPartial)return;
       if(window.__bkBusy)return;window.__bkBusy=1;
@@ -7865,7 +7869,7 @@ function bankWatch(){
         }else if(json){window.__BANKV=v;window.__bankEmpty=0;vipSyncStamp()}
         /* BUILD 154: bank khali ho aur download fail ho jaye to 25 second baad
            khud dobara koshish - student ko khali website par nahi chhorna. */
-        if(!json&&!window.__bkRetry){window.__bkRetry=setTimeout(function(){window.__bkRetry=null;try{refreshBankCache().then(function(j2){if(j2&&window.__bankLiveApply){var r2=window.__bankLiveApply(JSON.parse(j2),v);if(r2===true){window.__BANKV=v;window.__bankEmpty=0;bankUpdPill(false)}}})}catch(_){}},25000)}
+        if(!json){window.__bkTries=(window.__bkTries||0)+1;if(window.__bkTries<=6&&!window.__bkRetry){const _wait=Math.min(60000,8000*window.__bkTries);window.__bkRetry=setTimeout(function(){window.__bkRetry=null;try{refreshBankCache().then(function(j2){if(j2&&window.__bankLiveApply){var r2=window.__bankLiveApply(JSON.parse(j2),v);if(r2===true){window.__BANKV=v;window.__bankEmpty=0;window.__bkTries=0;bankUpdPill(false)}}})}catch(_){}},_wait)}}
       }catch(_){}
       if((window.__BANKV||0)>=v)bankUpdPill(false);
       window.__bkBusy=0;
@@ -11397,7 +11401,8 @@ var HIST=[
  {at:D(2026,11,14,22,10),t:"fix",title:"Searched MCQs folder protected for good",body:"Searched topics and their MCQs now stay saved in the Searched MCQs folder permanently. The automatic organizer will never move or delete them again."},
  {at:D(2026,11,14,22,20),t:"fix",title:"Searched MCQs saving fixed",body:"A hidden error was stopping searched MCQs from saving into the folder. It is fixed - every E23 AI Search now saves its MCQs in the Searched MCQs folder."},
  {at:D(2026,11,20,0,45),t:"new",title:"Most Important MCQs folders in Civil",body:"Two new folders in Civil: Important MCQs - 27 Papers Combined (27 mock tests) and Very Very Most Important 300 MCQs (3 mock tests). Every mock test has exactly 100 MCQs in order, in tests and Paper Mode."},
- {at:D(2026,11,20,0,55),t:"fix",title:"AI Writer speed doubled",body:"The AI Writer now writes 12 MCQs per round instead of 6, with a daily limit of 1,000. New verified MCQs will be added to subjects much faster."}
+ {at:D(2026,11,20,0,55),t:"fix",title:"AI Writer speed doubled",body:"The AI Writer now writes 12 MCQs per round instead of 6, with a daily limit of 1,000. New verified MCQs will be added to subjects much faster."},
+ {at:D(2026,11,20,1,5),t:"fix",title:"All MCQs now show for every user",body:"The dashboard total always shows the full live MCQ count from the server, and the full question bank keeps retrying in the background until every MCQ is on your phone - no more old or partial copies."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17102,7 +17107,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=168;window.__EG_BUILD=BUILD;
+  var BUILD=169;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

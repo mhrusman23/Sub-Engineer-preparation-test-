@@ -1,6 +1,6 @@
 {
- "web": 168,
+ "web": 169,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 168: AI Writer speed doubled (12/round, cap 1000/day)."
+ "note": "BUILD 169: dashboard total from server count + bank download retries until full bank lands."
 }
