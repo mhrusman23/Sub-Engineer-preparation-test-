@@ -8116,7 +8116,7 @@ function aimcqParse(full,n){
 async function aimcqGenerate(subject,n,have,noUrdu){
   const cfg=await aiGenKey();
   AI_SYS_OVR="You write exam MCQs for Pakistani competitive tests (PPSC, FPSC, NTS, Sub Engineer) in engineering, IT, accounting and finance (ACCA, CA) and general knowledge. Write MCQs only for the subject the user names. Reply with ONLY a valid JSON array, no markdown and no other text.";
-  AI_MAXOUT=4096;
+  AI_MAXOUT=6144;
   try{
     const avoid=(have||[]).slice(-20).map(x=>String(x).slice(0,60)).join(" | ");
     const prompt="Write exactly "+n+" new multiple-choice questions for the subject: "+subject+".\nFocus on important, frequently tested exam topics. Write every question in your own original wording (never copy from books or past papers). Each question must have exactly one clearly correct option; double-check the answer before writing it.\n"+(avoid?"Do not repeat these: "+avoid+"\n":"")+
@@ -8957,9 +8957,9 @@ function aimcqAutoBanner(rep){
 }
 /* ---- AI WRITER: while an admin has the app open, about every minute it writes 6 new MCQs for the subject that has the fewest MCQs,
    a second independent AI check verifies each answer, and ONLY the checked MCQs are saved in the bank (course > subject > "AI Verified") ---- */
-const WRITER={busy:false,rot:0,cap:500};
+const WRITER={busy:false,rot:0,cap:1000};
 async function writerVerify(cfg,label,rows){
-  AI_SYS_OVR="You are a strict exam reviewer. Reply with ONLY a valid JSON array, no markdown and no other text.";AI_MAXOUT=1500;
+  AI_SYS_OVR="You are a strict exam reviewer. Reply with ONLY a valid JSON array, no markdown and no other text.";AI_MAXOUT=2500;
   try{
     const list=rows.map((r,i)=>i+". "+r.question+" | "+r.options.map((o,j)=>"ABCD".charAt(j)+") "+o).join("  ")+" | marked answer: "+"ABCD".charAt(r.correct)).join("\n");
     const prompt="Subject: "+label+". Check each MCQ independently, solving it yourself first. For each return {\"i\":number,\"ok\":true or false,\"answer\":0-based index of the one option you believe is correct}. ok is true ONLY if exactly one option is clearly correct, it is the marked answer, the wording is unambiguous, and the fact is standard textbook knowledge (not a rate, date, limit or rule that changes by year or country).\n\nMCQs:\n"+list;
@@ -8994,7 +8994,7 @@ async function writerCycle(){
     const label=(/^civil/i.test(pick.course)?"Civil Engineering":pick.course)+": "+pick.y.name;
     const have=(bank.Q0||[]).filter(q=>bank.S[q.sec]&&bank.S[q.sec].sub===pick.i).map(q=>q.text);
     const cfg=await aiFeatKey("writer");
-    const rows=await aimcqGenerate(label,6,have,true);
+    const rows=await aimcqGenerate(label,12,have,true);
     const good=await writerVerify(cfg,label,rows);
     if(!good.length){rep.note="No MCQ passed the check.";return rep}
     const res=await aiOrgCommit(good.map(r=>({question:r.question,options:r.options,correct:r.correct,kind:"chapter",course:pick.course,subject:pick.y.name,chapter:"AI Verified",trusted:true})));
@@ -11396,7 +11396,8 @@ var HIST=[
  {at:D(2026,11,14,22,5),t:"new",title:"Manager permissions expanded",body:"The manager can now add and delete MCQs from the Admin panel Questions tab and change VIP Premium settings."},
  {at:D(2026,11,14,22,10),t:"fix",title:"Searched MCQs folder protected for good",body:"Searched topics and their MCQs now stay saved in the Searched MCQs folder permanently. The automatic organizer will never move or delete them again."},
  {at:D(2026,11,14,22,20),t:"fix",title:"Searched MCQs saving fixed",body:"A hidden error was stopping searched MCQs from saving into the folder. It is fixed - every E23 AI Search now saves its MCQs in the Searched MCQs folder."},
- {at:D(2026,11,20,0,45),t:"new",title:"Most Important MCQs folders in Civil",body:"Two new folders in Civil: Important MCQs - 27 Papers Combined (27 mock tests) and Very Very Most Important 300 MCQs (3 mock tests). Every mock test has exactly 100 MCQs in order, in tests and Paper Mode."}
+ {at:D(2026,11,20,0,45),t:"new",title:"Most Important MCQs folders in Civil",body:"Two new folders in Civil: Important MCQs - 27 Papers Combined (27 mock tests) and Very Very Most Important 300 MCQs (3 mock tests). Every mock test has exactly 100 MCQs in order, in tests and Paper Mode."},
+ {at:D(2026,11,20,0,55),t:"fix",title:"AI Writer speed doubled",body:"The AI Writer now writes 12 MCQs per round instead of 6, with a daily limit of 1,000. New verified MCQs will be added to subjects much faster."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17101,7 +17102,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=167;window.__EG_BUILD=BUILD;
+  var BUILD=168;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

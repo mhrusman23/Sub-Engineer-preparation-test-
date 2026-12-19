@@ -5,11 +5,11 @@
 let db, FV;
 function init(_db, _FV) { db = _db; FV = _FV; }
 const F = (u, o) => fetch(u, Object.assign({ signal: AbortSignal.timeout(26000) }, o));
-const PER_RUN = 6;          // MCQs written per minute
+const PER_RUN = 12;          // MCQs written per minute
 const SEARCH_SHARE = Math.min(1, Math.max(0, Number(process.env.SEARCH_SHARE) || 0.8));   // 0.8 = 80% of runs use web search, 20% are AI only (change with the SEARCH_SHARE variable)
-const DAY_CAP = 500;        // stops by itself after this many saved MCQs a day
-const PUBLISH_EVERY_MS = 30 * 60 * 1000;
-const PUBLISH_QUEUE_MIN = 100;
+const DAY_CAP = 1000;        // stops by itself after this many saved MCQs a day
+const PUBLISH_EVERY_MS = 15 * 60 * 1000;
+const PUBLISH_QUEUE_MIN = 50;
 const CHAPTER = "AI Verified";
 
 /* ---------------- AI ---------------- */
@@ -160,7 +160,7 @@ async function generate(cfg, label, n, have, examples, facts) {
       : "") +
     (avoid ? "Do not repeat these: " + avoid + "\n" : "") +
     'Each array item must have exactly these keys: "question" (English), "options" (array of exactly 4 short strings), "correct" (number, 0-based index of the right option), "explanation" (1-2 simple English sentences).';
-  const arr = parseArr(await callAI(cfg, system, prompt, 4096));
+  const arr = parseArr(await callAI(cfg, system, prompt, 6144));
   const out = [];
   (Array.isArray(arr) ? arr : []).forEach((m) => {
     if (!m || !Array.isArray(m.options) || m.options.length !== 4) return;
@@ -175,7 +175,7 @@ async function verify(cfg, label, rows, facts) {
   const list = rows.map((r, i) => i + ". " + r.question + " | " + r.options.map((o, j) => "ABCD".charAt(j) + ") " + o).join("  ") + " | marked answer: " + "ABCD".charAt(r.correct)).join("\n");
   const ctx = facts && facts.length ? "Reference excerpts that may help you judge (they can be wrong too):\n" + facts.map((x, i) => "[" + (i + 1) + "] " + x.text.slice(0, 300)).join("\n") + "\n\n" : "";
   const prompt = ctx + "Subject: " + label + '. Check each MCQ independently, solving it yourself first. For each return {"i":number,"ok":true or false,"answer":0-based index of the one option you believe is correct}. ok is true ONLY if exactly one option is clearly correct, it is the marked answer, the wording is unambiguous, and the fact is standard textbook knowledge (not a rate, date, limit or rule that changes by year or country).\n\nMCQs:\n' + list;
-  const arr = parseArr(await callAI(cfg, system, prompt, 1500));
+  const arr = parseArr(await callAI(cfg, system, prompt, 2500));
   return rows.filter((r, i) => {
     const m = (Array.isArray(arr) ? arr : []).find((x) => x && x.i === i);
     return !!m && m.ok === true && Number(m.answer) === r.correct;
