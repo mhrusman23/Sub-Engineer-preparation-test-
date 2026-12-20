@@ -1,6 +1,6 @@
 {
- "web": 174,
+ "web": 175,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 174: Civil 1st Year chapters named by chapter, not Self Test."
+ "note": "BUILD 175: Paper Mode MCQ count + time-per-MCQ selector; mock-test Paper Mode fix."
 }

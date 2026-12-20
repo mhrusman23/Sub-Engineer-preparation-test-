@@ -1330,6 +1330,10 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 #egPaper .egpStartCard label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
 #egPaper .egpStartCard input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #BFE6E4;border-radius:10px;font-size:15px}
 #egPaper .egpStartBtn{width:100%;background:linear-gradient(135deg,#0E7C7B,#073B3A);color:#fff;border:0;border-radius:12px;padding:14px;font:800 16px system-ui,sans-serif;cursor:pointer;margin-top:14px}
+#egPaper .egpSel{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+#egPaper .egpChip{flex:1 1 auto;min-width:52px;padding:10px 6px;border:1.5px solid #BFE6E4;border-radius:999px;background:#EAF6F5;color:#073B3A;font:800 14px system-ui,sans-serif;cursor:pointer}
+#egPaper .egpChip.on{background:linear-gradient(135deg,#0E7C7B,#073B3A);color:#fff;border-color:#0E7C7B}
+#egPaper .egpChip:disabled{opacity:.35;cursor:not-allowed}
 #egPaper .egpRev{font-size:13px;margin-top:8px;color:#073B3A;background:#EAF6F5;border-radius:9px;padding:8px 10px}
 </style>
   <style id="aiFocusCss">
@@ -2304,7 +2308,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var s1=document.getElementById("egpSub");if(s1)s1.style.display="none";var s2=document.getElementById("egpSub2");if(s2)s2.style.display="none";
       if(ov)ov.scrollTo(0,0);
     }
-    window.__paperGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i)){if(window.__vipShow)window.__vipShow(sb.name);return}var qs=qsOfIdx(i);if(!qs.length){alert("Is subject me abhi apne MCQs nahi hain \u2014 Paper Mode ke liye MCQs hona zaroori hain.");return}
+    window.__paperGo=function(i){i=+i;var sb=SUB[i];if(!sb)return;if(!guardIdx(i)){if(window.__vipShow)window.__vipShow(sb.name);return}var qs=qsOfIdx(i);if(!qs.length){var _tc=(window.__trueCounts&&window.__trueCounts.sub&&window.__trueCounts.sub[i])||0;if((window.__bankPartial||_tc>0)&&(window.__paperRetry=(window.__paperRetry||0)+1)<=40){setTimeout(function(){window.__paperGo(i)},700);return}window.__paperRetry=0;alert(_tc>0?"MCQs are still loading in the background - please wait a few seconds and try Paper Mode again.":"This subject has no MCQs yet \u2014 Paper Mode needs MCQs.");return}window.__paperRetry=0;
       if(window.__useGate&&!window.__useGate("paperMode","Paper Mode"))return;closeModes();
       PP={qs:qs,ans:{},sub:false,left:qs.length*60,t0:Date.now()};
       var info={name:"Student",id:"",phone:"",photo:"",verified:false};try{if(window.__studentInfo)info=window.__studentInfo()}catch(e){}
@@ -2319,13 +2323,18 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var cand=rows.map(function(r){return '<div class="row"><span class="lb">'+r[0]+'</span><span class="vl">'+r[1]+"</span></div>"}).join("");
       var stampHtml=info.verified?stampSvg("egpSt1"):((window.__vipLocked&&window.__vipLocked("paperMode"))?trialSvg():"");
       var qh=qs.map(function(q,qi){var os=q.opts.map(function(o,j){return '<span class="egpOpt" data-j="'+j+'"><span class="bb">'+(L4[j]||(j+1))+"</span>"+escH(o)+"</span>"}).join("");var ii=impInfo(q.text);return '<div class="egpQ" data-i="'+qi+'">'+(ii.imp?impStrip(ii.n):"")+'<div class="t"><b>Q.'+(qi+1)+"</b>"+escH(q.text)+'</div><div class="egpOs">'+os+"</div></div>"}).join("");
+      var selN=qs.length,selT=60;
+      var tchips=[[30,"30 sec"],[60,"1 min"],[120,"2 min"],[180,"3 min"]].map(function(p){return '<button type="button" class="egpChip'+(p[0]===60?" on":"")+'" data-t="'+p[0]+'">'+p[1]+"</button>"}).join("");
+      var chips=[10,100,150,200,500,0].map(function(n){var dis=n&&n>qs.length;return '<button type="button" class="egpChip'+(n===0?" on":"")+'" data-n="'+n+'"'+(dis?" disabled":"")+'>'+(n===0?"All ("+qs.length+")":n)+"</button>"}).join("");
       var ov=document.createElement("div");ov.id="egPaper";
       ov.innerHTML='<div class="egpBar"><span class="tm" id="egpTm">\u23F1 '+ppFmt(PP.left)+'</span><span class="ct" id="egpCnt">Answered 0 / '+qs.length+'</span><button type="button" class="sb" id="egpSub">Submit Paper</button><button type="button" class="xb" id="egpX">\u2715</button></div>'
       +'<div class="egpSheet">'+wmTiles()+'<div class="egpPHd">'+logoSvg("egpPHdLg")+'<div class="egpPHdTx"><b>Engrgroup<i>23</i></b><span>FREE & PAID PAST PAPERS</span></div><div class="egpPHdLink">ppscengr.com</div></div><div class="egpPFt">\u{1F310} <b>ppscengr.com</b> \u2014 Engrgroup23 \u00B7 Free & Paid Past Papers & Solved MCQs</div>'+'<div class="egpBrand"><div class="lg">Engrgroup<i>23</i></div><p>FREE &amp; PAID PAST PAPERS</p></div><div class="egpKick">\u{1F4C4} PAPER MODE \u00B7 NEGATIVE MARKING \u22120.25</div>'
       +'<div class="egpCand"><div class="egpLeft"><div class="egpPh"><div class="av">'+escH(ini)+'</div><span>PHOTO</span>'+photo+'</div>'+stampHtml+'</div><div class="egpDet">'+cand+"</div></div>"
       +'<div class="egpRes" id="egpRes"></div>'
       +'<div class="egpStartCard" id="egpStartCard"><h3>\u{1F4C4} Full Exam \u00b7 '+escH(sb.name)+'</h3>'
-      +'<div><b>'+qs.length+' MCQs</b> \u00b7 <b>'+qs.length+' marks</b> \u00b7 <b>'+qs.length+' minutes</b> \u00b7 Negative marking <b>\u22120.25</b> per wrong answer</div>'
+      +'<div id="egpSum"><b>'+qs.length+' MCQs</b> \u00b7 <b>'+qs.length+' marks</b> \u00b7 <b>'+qs.length+' minutes</b> \u00b7 Negative marking <b>\u22120.25</b> per wrong answer</div>'
+      +'<label>Select MCQs</label><div class="egpSel" id="egpSel">'+chips+'</div>'
+      +'<label>Time per MCQ</label><div class="egpSel" id="egpSelT">'+tchips+'</div>'
       +'<ul><li>Answer all questions. Skipped questions get no marks.</li><li>The timer starts when you tap Start Paper and the paper submits itself when time ends.</li><li>No AI help during the paper \u2014 full exam style.</li><li>Tap Submit Paper at the end to see your detailed result.</li></ul>'
       +'<label for="egpNameIn">Student name</label><input type="text" id="egpNameIn" maxlength="60" value="'+escH(nm)+'">'
       +'<label for="egpPhotoIn">Photo (optional, stays on this device only)</label><input type="file" id="egpPhotoIn" accept="image/*">'
@@ -2337,12 +2346,33 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       document.getElementById("egpSub").addEventListener("click",function(){ppSubmit(false)});
       document.getElementById("egpSub2").addEventListener("click",function(){ppSubmit(false)});
       ov.querySelector(".egpSheet").addEventListener("click",function(ev){var o=ev.target&&ev.target.closest?ev.target.closest(".egpOpt"):null;if(!o||PP.sub)return;var qbox=o.parentNode&&o.parentNode.parentNode;if(!qbox)return;var qi=+qbox.getAttribute("data-i"),j=+o.getAttribute("data-j");if(PP.ans[qi]===j)delete PP.ans[qi];else PP.ans[qi]=j;ppPaint(qi);ppBar()});
+      var _rows=ov.querySelectorAll(".egpDet .row");if(_rows.length)_rows[_rows.length-1].querySelector(".vl").id="egpTotVl";
+      function ppUpd(){
+        var totMin=selN*selT/60,totTxt=(totMin%1?totMin.toFixed(1):totMin),perTxt=selT<60?selT+" sec":(selT/60)+" min";
+        var sm=document.getElementById("egpSum");if(sm)sm.innerHTML="<b>"+selN+" MCQs</b> \u00b7 <b>"+selN+" marks</b> \u00b7 <b>"+totTxt+" minutes</b> ("+perTxt+" per MCQ) \u00b7 Negative marking <b>\u22120.25</b> per wrong answer";
+        var tv=document.getElementById("egpTotVl");if(tv)tv.textContent=selN+" \u00b7 Time "+totTxt+" min \u00b7 Marks "+selN;
+        PP.left=selN*selT;var tm=document.getElementById("egpTm");if(tm)tm.textContent="\u23F1 "+ppFmt(PP.left);
+        var ct=document.getElementById("egpCnt");if(ct)ct.textContent="Answered 0 / "+selN;
+        var fc=document.getElementById("egpFootC");if(fc)fc.textContent="Answered 0 / "+selN;
+      }
+      ov.querySelectorAll("#egpSel .egpChip").forEach(function(ch){ch.addEventListener("click",function(){
+        var n=+ch.getAttribute("data-n");selN=n||qs.length;
+        ov.querySelectorAll("#egpSel .egpChip").forEach(function(c2){c2.classList.toggle("on",c2===ch)});
+        ppUpd();
+      })});
+      ov.querySelectorAll("#egpSelT .egpChip").forEach(function(ch){ch.addEventListener("click",function(){
+        selT=+ch.getAttribute("data-t")||60;
+        ov.querySelectorAll("#egpSelT .egpChip").forEach(function(c2){c2.classList.toggle("on",c2===ch)});
+        ppUpd();
+      })});
       document.getElementById("egpStartBtn").addEventListener("click",function(){
         var ni=document.getElementById("egpNameIn"),newNm=ni?ni.value.trim().slice(0,60):"";
         if(newNm){try{localStorage.setItem("eg23paperName",newNm)}catch(e){}
           var vl=ov.querySelector(".egpDet .row .vl");if(vl)vl.textContent=newNm;
           var av=ov.querySelector(".egpPh .av");if(av)av.textContent=newNm.split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase()||"S";}
         function beginPaper(){
+          PP.qs=PP.qs.slice(0,selN);PP.left=selN*selT;
+          ov.querySelectorAll(".egpQ").forEach(function(box){if(+box.getAttribute("data-i")>=selN)box.remove()});
           var sc=document.getElementById("egpStartCard");if(sc)sc.remove();
           ov.classList.remove("egpWait");PP.t0=Date.now();
           window.__egPaperT=setInterval(function(){PP.left--;var t=document.getElementById("egpTm");if(t)t.textContent="\u23F1 "+ppFmt(PP.left);if(PP.left<=0)ppSubmit(true)},1000);
@@ -11508,7 +11538,8 @@ var HIST=[
  {at:D(2026,11,20,1,15),t:"fix",title:"Every MCQ answer checked and fixed",body:"All 30,298 unique MCQs were checked one by one. Wrong answers were corrected, broken questions rewritten, and a few unusable questions removed - Civil and every other subject."},
  {at:D(2026,11,20,17,45),t:"new",title:"New Teal Professional theme",body:"The website now wears a clean, light Teal Professional theme - easier on the eyes, same MCQs, same Paper Mode, same everything else."},
  {at:D(2026,11,20,17,50),t:"new",title:"Classic Exam style, rename folders and fields, premium MCQs stay premium",body:"Classic mode now has a clean professional Classic Exam look with numbered subjects. Admins can rename any folder or field and publish it for everyone, the preview is now called Student Mode, premium MCQs no longer appear in AI Practice for non-premium users, Record with MCQs (PDF) is a Premium feature, and Paper Mode now opens with a full exam slip and instructions before the timer starts, App/Website/PC display modes are in the Menu, the half-screen glitch is fixed, and refresh now brings you back to the same page."},
- {at:D(2026,11,20,18,45),t:"fix",title:"Your MCQs are protected",body:"A permanent safety lock now guards the question bank: no old, partial or incomplete copy can ever replace the full bank, so the MCQ count can never suddenly drop. Your MCQs stay safe."}
+ {at:D(2026,11,20,18,45),t:"fix",title:"Your MCQs are protected",body:"A permanent safety lock now guards the question bank: no old, partial or incomplete copy can ever replace the full bank, so the MCQ count can never suddenly drop. Your MCQs stay safe."},
+ {at:D(2026,11,20,19,25),t:"new",title:"Paper Mode: select how many MCQs",body:"Paper Mode now lets you choose your paper size before you start - 10, 100, 150, 200, 500 or All MCQs. You can also choose the time per MCQ - 30 seconds, 1, 2 or 3 minutes - and the total time updates on the slip (for example 100 MCQs at 1 minute each = 100 minutes). Marks adjust automatically (1 mark per MCQ), negative marking stays -0.25. Paper Mode also opens correctly for the Important MCQs mock tests."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17213,7 +17244,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=174;window.__EG_BUILD=BUILD;
+  var BUILD=175;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
