@@ -2356,6 +2356,14 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       ov.querySelector(".egpSheet").addEventListener("click",function(ev){var o=ev.target&&ev.target.closest?ev.target.closest(".egpOpt"):null;if(!o||PP.sub)return;var qbox=o.parentNode&&o.parentNode.parentNode;if(!qbox)return;var qi=+qbox.getAttribute("data-i"),j=+o.getAttribute("data-j");if(PP.ans[qi]===j)delete PP.ans[qi];else PP.ans[qi]=j;ppPaint(qi);ppBar()});
       var _rows=ov.querySelectorAll(".egpDet .row");if(_rows.length)_rows[_rows.length-1].querySelector(".vl").id="egpTotVl";
       function ppUpd(){
+        if(rangeBad){
+          var sm0=document.getElementById("egpSum");if(sm0)sm0.innerHTML="<b>Invalid MCQs range</b> \u2014 please fix the From and To numbers above to start the paper.";
+          var tv0=document.getElementById("egpTotVl");if(tv0)tv0.textContent="Invalid range \u2014 fix From / To";
+          PP.left=0;var tm0=document.getElementById("egpTm");if(tm0)tm0.textContent="\u23F1 --:--";
+          var ct0=document.getElementById("egpCnt");if(ct0)ct0.textContent="Answered 0 / \u2014";
+          var fc0=document.getElementById("egpFootC");if(fc0)fc0.textContent="Answered 0 / \u2014";
+          return;
+        }
         var selTo=Math.min(qs.length,selFrom+spanN-1),aN=selTo-selFrom+1;
         var totMin=aN*selT/60,totTxt=(totMin%1?totMin.toFixed(1):totMin),perTxt=selT<60?selT+" sec":(selT/60)+" min";
         var sm=document.getElementById("egpSum");if(sm)sm.innerHTML="<b>"+aN+" MCQs</b> (MCQs "+selFrom+"\u2013"+selTo+") \u00b7 <b>"+aN+" marks</b> \u00b7 <b>"+totTxt+" minutes</b> ("+perTxt+" per MCQ) \u00b7 Negative marking <b>\u22120.25</b> per wrong answer";
@@ -2393,7 +2401,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         if(!(from>=1&&to>=from&&to<=qs.length)){
           rangeBad=true;
           if(er){er.textContent="Please enter a valid range: From must be 1 or more, To must be From or more, and both must be within this subject (1\u2013"+qs.length+").";er.style.display="block"}
-          return false;
+          ppUpd();return false;
         }
         rangeBad=false;if(er){er.style.display="none";er.textContent=""}
         selFrom=from;spanN=to-from+1;
@@ -2416,7 +2424,13 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       })});
       document.getElementById("egpStartBtn").addEventListener("click",function(){
         function beginPaper(){
-          if(rangeBad||!ppCustomRange()){alert("Please enter a valid MCQs range: From must be 1 or more, To must be From or more, and both must be within this subject (1\u2013"+qs.length+").");return}
+          if(!ppCustomRange()){
+            var er2=document.getElementById("egpRangeErr"),fi2=document.getElementById("egpFromIn"),ti2=document.getElementById("egpToIn");
+            if(er2&&er2.scrollIntoView)er2.scrollIntoView({behavior:"smooth",block:"center"});
+            var badEl=(ti2&&fi2&&(+ti2.value<+fi2.value||+ti2.value>qs.length))?ti2:fi2;
+            if(badEl&&badEl.focus)setTimeout(function(){try{badEl.focus({preventScroll:true});badEl.select()}catch(e){}},350);
+            return;
+          }
           var selTo=Math.min(qs.length,selFrom+spanN-1),aN=selTo-selFrom+1;
           PP.qs=PP.qs.slice(selFrom-1,selTo);PP.left=aN*selT;PP.selT=selT;
           var _keep=0;ov.querySelectorAll(".egpQ").forEach(function(box){var di=+box.getAttribute("data-i");if(di<selFrom-1||di>=selTo)box.remove();else box.setAttribute("data-i",_keep++)});
@@ -11633,7 +11647,8 @@ var HIST=[
  {at:D(2026,11,20,18,45),t:"fix",title:"Your MCQs are protected",body:"A permanent safety lock now guards the question bank: no old, partial or incomplete copy can ever replace the full bank, so the MCQ count can never suddenly drop. Your MCQs stay safe."},
  {at:D(2026,11,20,19,25),t:"new",title:"Paper Mode: select how many MCQs",body:"Paper Mode now lets you choose your paper size before you start - 10, 100, 150, 200, 500 or All MCQs. You can also choose the time per MCQ - 30 seconds, 1, 2 or 3 minutes - and the total time updates on the slip (for example 100 MCQs at 1 minute each = 100 minutes). Marks adjust automatically (1 mark per MCQ), negative marking stays -0.25. Paper Mode also opens correctly for the Important MCQs mock tests."},
  {at:D(2026,11,20,19,35),t:"fix",title:"Paper Mode slip is simpler",body:"The Paper Mode start slip no longer asks for your name or photo - your account name and photo already appear on the exam slip. You can also choose the MCQs Range now: pick how many MCQs, then choose which block to attempt - for example 1-100 first time and 101-200 next time. The ranges adjust automatically to the number of MCQs you select, and you can also write your own From and To numbers - for example MCQs 35 to 80. After the result, tap Paper of Wrong MCQs to attempt only the questions you got wrong again, with the same time per MCQ and negative marking."},
- {at:D(2026,11,20,19,45),t:"fix",title:"One edit updates the MCQ everywhere",body:"When an admin or manager corrects an MCQ - its statement, options or correct answer - every copy of that same question across the whole website is updated at once: Civil years, Most Important folders, Past Papers and every other place it appears. No old copy is left behind."}
+ {at:D(2026,11,20,19,45),t:"fix",title:"One edit updates the MCQ everywhere",body:"When an admin or manager corrects an MCQ - its statement, options or correct answer - every copy of that same question across the whole website is updated at once: Civil years, Most Important folders, Past Papers and every other place it appears. No old copy is left behind."},
+ {at:D(2026,11,20,19,55),t:"fix",title:"Paper Mode range check fixed",body:"If you write an invalid MCQs range in Paper Mode - for example From 80 and To 35 - the paper will no longer start with a wrong count. The slip clearly shows the range error and takes you back to the From and To boxes so you can fix the numbers first."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17338,7 +17353,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=177;window.__EG_BUILD=BUILD;
+  var BUILD=178;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

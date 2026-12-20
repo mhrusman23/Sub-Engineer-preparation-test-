@@ -1,6 +1,6 @@
 {
- "web": 177,
+ "web": 178,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 177: admin/manager MCQ edit updates every copy everywhere (bank + Searched/AI pool), manager can edit+publish MCQs."
+ "note": "BUILD 178: Paper Mode invalid custom range fully blocks Start Paper, summary shows invalid instead of clamped count."
 }
