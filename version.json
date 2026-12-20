@@ -1,6 +1,6 @@
 {
- "web": 172,
+ "web": 173,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 172: rename folder/field, premium MCQs out of AI Practice, Record with MCQs premium-only."
+ "note": "BUILD 173: permanent bank protection - MCQs can never drop from a partial/stale copy publish."
 }

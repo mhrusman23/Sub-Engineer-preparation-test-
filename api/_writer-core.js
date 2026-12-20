@@ -194,6 +194,12 @@ async function loadBank() {
   return { bank: JSON.parse(docs.map((d) => partText(d.data())).join("")), version: md.version, parts: md.parts };
 }
 async function publishBank(bank, oldParts) {
+  /* Bank protection (2026-12-20): never publish a copy materially smaller
+     than the live bank - MCQs must never drop. */
+  const cur = await db.doc("meta/bank").get();
+  const curCount = cur.exists ? Number((cur.data() || {}).count || 0) : 0;
+  if (curCount > 20000 && bank.Q0.length < 10000) throw new Error("bank-guard: refusing tiny publish " + bank.Q0.length + " vs live " + curCount);
+  if (curCount - bank.Q0.length > 500 && bank.Q0.length < curCount * 0.9) throw new Error("bank-guard: refusing shrink publish " + bank.Q0.length + " vs live " + curCount);
   const json = JSON.stringify(bank), CH = 900000, version = Date.now(), pieces = [];
   for (let i = 0; i < json.length;) {
     let e = Math.min(i + CH, json.length);

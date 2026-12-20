@@ -1885,6 +1885,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
   }
   function bankSwap(nb){
     if(!nb||!Array.isArray(nb.S)||!Array.isArray(nb.SUB)||!Array.isArray(nb.Q0))return false;
+    if((window.__BANK_COUNT||0)>20000&&nb.Q0.length<(window.__BANK_COUNT||0)*0.5)return false; /* BUILD 173: starter/choti copy screen aur BANK_JSON par kabhi na chadhe */
     if(window.__gsPurge)nb=window.__gsPurge(nb);   /* BUILD 123: GS: subjects har live update par bhi saaf */
     function swap(dst,src){dst.length=0;for(var i=0;i<src.length;i++)dst.push(src[i])}
     swap(S,nb.S);swap(SUB,nb.SUB);
@@ -6727,6 +6728,7 @@ async function loadBank(){
   const bak=await idbGet("bankBak");
   if(bak&&typeof bak.json==="string"&&bak.json.length&&bak.version){
     try{JSON.parse(bak.json);
+      window.__bankPartial=bak.partial?1:0;window.__BANK_COUNT=bak.count||0;window.__trueCounts=bak.counts||null; /* BUILD 173: backup starter copy partial hi rahegi, publish nahi hogi */
       if(!__bankRefreshOn){__bankRefreshOn=true;refreshBankCache().then(()=>{__bankRefreshOn=false},()=>{__bankRefreshOn=false})}
       return {json:bak.json,meta:{version:bak.version,parts:bak.parts,count:bak.count||0,updatedAt:bak.updatedAtMs?Timestamp.fromMillis(bak.updatedAtMs):null}};
     }catch(_){}
@@ -7795,8 +7797,29 @@ function auReplaceDrop(bk,dropNames){
 }
 window.__auReplaceDrop=auReplaceDrop;
 async function publishBank(bank,opts){
-  if(window.__bankPartial)throw new Error("MCQs are still loading in the background - wait a few seconds and try again. Nothing was published.");
+  /* BUILD 173 · PERMANENT BANK PROTECTION (Usman: "mcqs kam na ho"): koi bhi
+     publish - writer, AUTO, rename, add/delete, organize - server bank ko
+     kabhi chota nahi kar sakta. Starter/partial copy (~3,000 MCQs) ya purani
+     choti copy publish karne ki koshish yahin ruk jayegi. Sirf do exceptions:
+     (1) Admin Restore exact backup count ke sath, (2) choti si deliberate
+     delete (500 tak). Refusal khamosh nahi: error UI me dikhta hai aur
+     Website Doctor errlog me bhi jata hai. */
+  const _isRestore=!!(opts&&opts.force&&opts.restoreCount&&bank&&Array.isArray(bank.Q0)&&bank.Q0.length===opts.restoreCount&&bank.Q0.length>=10000);
+  const _guardStop=function(why){
+    try{if(window.__errReport)window.__errReport([{kind:"bank-guard",msg:why,page:"publishBank"}])}catch(_){}
+    throw new Error(why+" Nothing was published - the live MCQs are safe.");
+  };
+  if(window.__bankPartial&&!_isRestore)_guardStop("MCQs are still loading in the background - wait a few seconds and try again.");
   const bad=validBank(bank);if(bad)throw new Error(bad);
+  if(!_isRestore){
+    const _newN=bank.Q0.length;
+    let _srvN=0,_srvRead=false;
+    try{const _gm=await getDoc(doc(db,"meta","bank"));if(_gm.exists()){_srvN=+_gm.data().count||0;_srvRead=true}}catch(_){}
+    if(!_srvRead)_srvN=+window.__BANK_COUNT||0;
+    if(_srvN>20000&&_newN<10000)_guardStop("Bank protection stopped this publish: this copy has only "+_newN+" MCQs but the live bank has "+_srvN+". Reload the site (Menu \u2192 Update & Fix Website) so the full bank loads, then try again.");
+    if(_srvN>0&&_srvN-_newN>500&&_newN<_srvN*0.9)_guardStop("Bank protection stopped this publish: it would drop the live bank from "+_srvN+" to "+_newN+" MCQs. If you really want to remove that many, use Admin Restore with an exact backup instead.");
+    if(!_srvRead&&_srvN>20000&&_newN<_srvN*0.9)_guardStop("Bank protection stopped this publish: the live MCQ count could not be checked and this copy looks incomplete ("+_newN+" of about "+_srvN+"). Check your internet, reload, then try again.");
+  }
   /* BUILD 55 · STALE-COPY GUARD: agar server par is copy se NAYI bank pehle hi publish
      ho chuki hai (dusri device ya purani khuli hui app), to ye publish ROK do — warna
      purani copy apni purani bank se nayi tabdeeliyan mita degi aur delete kiye hue
@@ -7806,7 +7829,7 @@ async function publishBank(bank,opts){
   try{
     const _sm=await getDoc(doc(db,"meta","bank"));
     const _sv=_sm.exists()?(+_sm.data().version||0):0;
-    if(!(opts&&opts.force)&&_sv&&window.__BANKV&&_sv>(+window.__BANKV||0))_stale=true;
+    if(!_isRestore&&_sv&&window.__BANKV&&_sv>(+window.__BANKV||0))_stale=true;
   }catch(_){}
   if(_stale)throw new Error("This copy is out of date \u2014 newer changes were already published from another device/app. Reload the site (Menu \u2192 Update & Fix Website) and try again. Nothing was overwritten.");
   bank=gsPurgeBank(bank);   /* BUILD 123: GS: search subjects kabhi bank me publish nahi honge */
@@ -7936,7 +7959,7 @@ function bankWatch(){
       try{
         if(!window.__bankEmpty&&!window.__bankPartial&&!window.__bkFirstDone){window.__bkFirstDone=1;await new Promise(r=>setTimeout(r,4000))}
         let json=await refreshBankCache();
-        if(!json){const c=await idbGet("bank");if(c&&+c.version===v&&typeof c.json==="string")json=c.json}
+        if(!json){const c=await idbGet("bank");if(c&&!c.partial&&+c.version===v&&typeof c.json==="string")json=c.json} /* BUILD 173: starter cache kabhi live-apply nahi - wahi 3,012 wali truncation ki jad thi */
         if(json){const _m=await vipTryMerge(json);if(_m)json=_m}
         if(json&&window.__bankLiveApply){
           const r=window.__bankLiveApply(JSON.parse(json),v);
@@ -8903,6 +8926,7 @@ async function verifiedImport(){
 const AUTOORG={busy:false,started:false};
 async function aiOrgCommit(items){
   if(!BANK_JSON)throw new Error("There is no question bank yet. Upload a bank first (Questions tab).");
+  if(window.__bankPartial)throw new Error("MCQs are still loading in the background - nothing was saved to the bank yet.");
   const cur=JSON.parse(BANK_JSON),lc=x=>String(x).toLowerCase(),cc=c=>String((c&&c.course)||"").trim()||"Civil",cut=(x,k)=>String(x==null?"":x).replace(/\s+/g," ").trim().slice(0,k);
   if(!Array.isArray(cur.CARDS)||!cur.CARDS.length)throw new Error("Home folders are not saved in the bank yet. Open Edit MCQs, publish once, then try again.");
   const SHORT={"civil engineering":"Civil","electrical engineering":"Electrical","mechanical engineering":"Mechanical","information technology":"IT","chartered accountancy (ca)":"CA"};
@@ -8936,6 +8960,7 @@ async function aiOrgCommit(items){
     cur.SUB.push({name,short:name.length>22?name.slice(0,22)+"\u2026":name,code:paper?"Paper":"Subject",spq:60,time:60,cat:card.k});
     return cur.SUB.length-1;
   };
+  if((window.__BANK_COUNT||0)>20000&&cur.Q0.length<(window.__BANK_COUNT||0)*0.9)throw new Error("Bank protection: this copy has only "+cur.Q0.length+" of about "+window.__BANK_COUNT+" MCQs, so nothing was saved. Reload so the full bank loads.");
   const moved=fieldSetup(cur);
   const seen=new Set(cur.Q0.map(q=>q.text.trim().toLowerCase())),secOf=new Map(),done=new Map();let n=0,d=0;
   for(const it of items){
@@ -9055,7 +9080,9 @@ async function writerCycle(){
   const rep={saved:0,note:"",subject:""};
   try{
     if(!BANK_JSON){rep.note="No question bank yet.";return rep}
+    if(window.__bankPartial){rep.note="Bank still loading - writer skipped this round.";return rep}
     const bank=JSON.parse(BANK_JSON);
+    if((window.__BANK_COUNT||0)>20000&&bank.Q0.length<(window.__BANK_COUNT||0)*0.9){rep.note="Bank protection: copy incomplete ("+bank.Q0.length+" of about "+window.__BANK_COUNT+") - writer skipped, nothing published.";return rep}
     fieldSetup(bank);
     const cardBy={};(bank.CARDS||[]).forEach(c=>{if(c)cardBy[c.k]=c});
     const cnt=new Array(bank.SUB.length).fill(0);
@@ -9831,7 +9858,7 @@ function buildBank(host){
       const obj=JSON.parse(await r.text());
       if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==35354||!Array.isArray(obj.SUB)||obj.SUB.length!==274)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
       auSt.textContent="Publishing the backup bank ("+obj.Q0.length+" MCQs)... keep the app open.";
-      await publishBank(obj,{force:true});
+      await publishBank(obj,{force:true,restoreCount:obj.Q0.length});
       try{hubSync(obj)}catch(_){}
       auSt.textContent="\u2705 Backup bank restored: "+obj.Q0.length+" MCQs in "+obj.SUB.length+" subjects. Close and reopen the app once to see everything in its place.";
       try{auDone("Backup bank restored")}catch(_){}
@@ -11480,7 +11507,8 @@ var HIST=[
  {at:D(2026,11,20,1,5),t:"fix",title:"All MCQs now show for every user",body:"The dashboard total always shows the full live MCQ count from the server, and the full question bank keeps retrying in the background until every MCQ is on your phone - no more old or partial copies."},
  {at:D(2026,11,20,1,15),t:"fix",title:"Every MCQ answer checked and fixed",body:"All 30,298 unique MCQs were checked one by one. Wrong answers were corrected, broken questions rewritten, and a few unusable questions removed - Civil and every other subject."},
  {at:D(2026,11,20,17,45),t:"new",title:"New Teal Professional theme",body:"The website now wears a clean, light Teal Professional theme - easier on the eyes, same MCQs, same Paper Mode, same everything else."},
- {at:D(2026,11,20,17,50),t:"new",title:"Classic Exam style, rename folders and fields, premium MCQs stay premium",body:"Classic mode now has a clean professional Classic Exam look with numbered subjects. Admins can rename any folder or field and publish it for everyone, the preview is now called Student Mode, premium MCQs no longer appear in AI Practice for non-premium users, Record with MCQs (PDF) is a Premium feature, and Paper Mode now opens with a full exam slip and instructions before the timer starts, App/Website/PC display modes are in the Menu, the half-screen glitch is fixed, and refresh now brings you back to the same page."}
+ {at:D(2026,11,20,17,50),t:"new",title:"Classic Exam style, rename folders and fields, premium MCQs stay premium",body:"Classic mode now has a clean professional Classic Exam look with numbered subjects. Admins can rename any folder or field and publish it for everyone, the preview is now called Student Mode, premium MCQs no longer appear in AI Practice for non-premium users, Record with MCQs (PDF) is a Premium feature, and Paper Mode now opens with a full exam slip and instructions before the timer starts, App/Website/PC display modes are in the Menu, the half-screen glitch is fixed, and refresh now brings you back to the same page."},
+ {at:D(2026,11,20,18,45),t:"fix",title:"Your MCQs are protected",body:"A permanent safety lock now guards the question bank: no old, partial or incomplete copy can ever replace the full bank, so the MCQ count can never suddenly drop. Your MCQs stay safe."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17185,7 +17213,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=172;window.__EG_BUILD=BUILD;
+  var BUILD=173;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
