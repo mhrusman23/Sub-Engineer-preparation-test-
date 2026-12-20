@@ -3044,6 +3044,36 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     wrongLog=[];order.forEach(function(id,p){var a=ans[id];if(a)a.w.forEach(function(x){wrongLog.push({n:p+1,id:id,used:x.used,sel:x.sel})})});
     wrongLog.sort(function(x,y){return x.used-y.used});
   }
+  /* BUILD 177 \u00b7 EDIT EVERYWHERE (Usman: "Jo mcqs manager,admin edit kre hr
+     tarf se ho jae"): aik hi MCQ kai jagah hota hai (Civil years, Most
+     Important folders, Past Papers, New Civil, AI Verified). Admin/manager
+     jahan se bhi edit kare, purane text se milti hui HAR copy waisi hi edit
+     ho jati hai, phir aik hi publish hota hai (publishBank guard ke andar).
+     Jawab option ke text se milaya jata hai, taake jis copy me options ka
+     order alag ho wahan bhi sahi jawab wahi rahe. Delete ka scope nahi badla. */
+  function __normMcq(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()}
+  window.__editEverywhere=function(oldText,newText,opts,na,skipId){
+    var key=__normMcq(oldText);if(!key||!opts||na<0||na>=opts.length)return 0;
+    var correctKey=__normMcq(opts[na]),n=0,i,j;
+    for(i=0;i<Q.length;i++){
+      if(i===skipId)continue;
+      var c=Q[i];if(!c||__normMcq(c.text)!==key)continue;
+      var oldOpts=((typeof QO!=="undefined"&&QO[i])||c.opts||[]).slice();
+      var mapped=oldOpts.map(function(o){
+        for(var k=0;k<opts.length;k++)if(__normMcq(opts[k])===__normMcq(o))return opts[k];
+        return null;});
+      var sameSet=oldOpts.length===opts.length&&mapped.every(function(x){return x!=null});
+      var newOpts=sameSet?mapped:opts.slice(),newAns=-1;
+      for(j=0;j<newOpts.length;j++)if(__normMcq(newOpts[j])===correctKey){newAns=j;break}
+      if(newAns<0){newOpts=opts.slice();newAns=na}
+      c.text=newText;c.opts=newOpts.slice();c.ans=newAns;
+      if(typeof QO!=="undefined")QO[i]=newOpts.slice();
+      if(typeof QA!=="undefined")QA[i]=newAns;
+      if(typeof perm!=="undefined")delete perm[i];
+      n++;
+    }
+    return n;
+  };
   function quickEdit(id,after){
     if(!ADM||!Q[id])return;
     if(!qeEl){
@@ -3096,7 +3126,9 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       if(!bad&&opts.length<2)bad="Add at least 2 options.";
       if(!bad&&na<0)bad="Select the correct answer.";
       if(bad){qeEl.st.textContent=bad;qeEl.st.className="label st err";return}
+      var __oldText=q.text;
       QO[id]=opts.slice();QA[id]=na;q.text=text;
+      var __updN=1+window.__editEverywhere(__oldText,text,opts,na,id);
       var p=perm[id];
       if(p&&p.length===opts.length){q.opts=p.map(function(i){return opts[i]});q.ans=p.indexOf(na)}
       else{delete perm[id];q.opts=opts.slice();q.ans=na}
@@ -3104,8 +3136,10 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       try{updateStats();paintMap();renderLog()}catch(e){}
       qeEl.sv.disabled=true;qeEl.st.className="label st";qeEl.st.textContent="Publishing...";
       publishNow().then(function(){
-        qeEl.st.className="label st good";qeEl.st.textContent="Saved \u00b7 published to all users.";
-        setTimeout(function(){qeEl.hidden=true;qeOpen=false},900);
+        return (window.__editPoolEverywhere?window.__editPoolEverywhere(__oldText,text,opts,na):Promise.resolve(0)).then(function(pn){
+          qeEl.st.className="label st good";qeEl.st.textContent="Saved \u00b7 updated in "+(__updN+pn)+" place"+((__updN+pn)===1?"":"s")+" \u00b7 published to all users.";
+          setTimeout(function(){qeEl.hidden=true;qeOpen=false},1400);
+        });
       }).catch(function(e){qeEl.st.className="label st err";qeEl.st.textContent="Publish fail: "+((e&&(e.code||e.message))||e);qeEl.sv.disabled=false});
       if(after)try{after()}catch(e){}
     };
@@ -3870,7 +3904,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       if(opts.length<2){err.textContent="Add at least 2 options.";return}
       if(ans<0){err.textContent="Select the correct option.";return}
       var q={text:text,opts:opts,ans:ans,sec:+$("#efSec").value,test:$("#efTest").value.trim()||"Custom"};
-      if(ed.edit>=0){Q[ed.edit]=q;msg("Question updated.","good")}
+      if(ed.edit>=0){var __oldQ=Q[ed.edit];if(__oldQ&&( __oldQ.src==="ai"||__oldQ.src==="search")){q.src=__oldQ.src;if(__oldQ.via)q.via=__oldQ.via}Q[ed.edit]=q;var __n=1+(window.__editEverywhere?window.__editEverywhere(__oldQ?__oldQ.text:"",text,opts,ans,ed.edit):0);if(window.__editPoolEverywhere&&__oldQ)window.__editPoolEverywhere(__oldQ.text,text,opts,ans);msg("Question updated in "+__n+" place"+(__n===1?"":"s")+". Press Publish to everyone.","good")}
       else{Q.push(q);msg("Question added to "+secName(q.sec)+".","good")}
       closeForm();persist();render();
     }
@@ -7685,7 +7719,7 @@ function startApp(bank){
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(_){}   /* phone ko kaho ke app ki saved copy (offline data) delete na kare - app hamesha phone se khulegi, hang nahi hogi */
   $("gate").remove();userbar();
   document.body.appendChild($("app-tpl").content.cloneNode(true));
-  if(!IS_OWNER||PV){const e=$("btnEdit");if(e)e.style.display="none"}
+  if(!IS_ADMIN||PV){const e=$("btnEdit");if(e)e.style.display="none"} /* BUILD 177: manager bhi MCQ edit + publish kar sakta hai (owner-only settings waisi hi) */
   else window.__publishBank=publishBank;
   try{if(SITE)applySite(SITE)}catch(_){}
   try{
@@ -7866,6 +7900,24 @@ function auReplaceDrop(bk,dropNames){
   return{bank:Object.assign({},bk,{S:nS,SUB:nSUB,CARDS:nCARDS,Q0:nQ0}),list,total};
 }
 window.__auReplaceDrop=auReplaceDrop;
+/* BUILD 177 \u00b7 edit everywhere, ai_pool side: Searched (GS:) topics aur AI
+   pool ki copies bhi waisi hi edit ho jati hain. Exact question text se
+   query, phir normalized text se tasdeeq. Fail ho to khamoshi se 0 \u2014 bank
+   wala edit is par nahi rukta. */
+window.__editPoolEverywhere=async function(oldText,newText,opts,na){
+  let n=0;
+  try{
+    const norm=function(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim()};
+    const key=norm(oldText);if(!key)return 0;
+    const snap=await getDocs(query(collection(db,"ai_pool"),where("question","==",oldText)));
+    const jobs=[];
+    snap.forEach(function(d){const x=d.data()||{};if(norm(x.question)!==key)return;
+      jobs.push(updateDoc(doc(db,"ai_pool",d.id),{question:newText,options:opts.slice(),correct:na}).then(function(){n++}).catch(function(){}));});
+    await Promise.all(jobs);
+    if(n){try{__gsSnapP=null}catch(_){}}
+  }catch(_){}
+  return n;
+};
 async function publishBank(bank,opts){
   /* BUILD 173 · PERMANENT BANK PROTECTION (Usman: "mcqs kam na ho"): koi bhi
      publish - writer, AUTO, rename, add/delete, organize - server bank ko
@@ -11580,7 +11632,8 @@ var HIST=[
  {at:D(2026,11,20,17,50),t:"new",title:"Classic Exam style, rename folders and fields, premium MCQs stay premium",body:"Classic mode now has a clean professional Classic Exam look with numbered subjects. Admins can rename any folder or field and publish it for everyone, the preview is now called Student Mode, premium MCQs no longer appear in AI Practice for non-premium users, Record with MCQs (PDF) is a Premium feature, and Paper Mode now opens with a full exam slip and instructions before the timer starts, App/Website/PC display modes are in the Menu, the half-screen glitch is fixed, and refresh now brings you back to the same page."},
  {at:D(2026,11,20,18,45),t:"fix",title:"Your MCQs are protected",body:"A permanent safety lock now guards the question bank: no old, partial or incomplete copy can ever replace the full bank, so the MCQ count can never suddenly drop. Your MCQs stay safe."},
  {at:D(2026,11,20,19,25),t:"new",title:"Paper Mode: select how many MCQs",body:"Paper Mode now lets you choose your paper size before you start - 10, 100, 150, 200, 500 or All MCQs. You can also choose the time per MCQ - 30 seconds, 1, 2 or 3 minutes - and the total time updates on the slip (for example 100 MCQs at 1 minute each = 100 minutes). Marks adjust automatically (1 mark per MCQ), negative marking stays -0.25. Paper Mode also opens correctly for the Important MCQs mock tests."},
- {at:D(2026,11,20,19,35),t:"fix",title:"Paper Mode slip is simpler",body:"The Paper Mode start slip no longer asks for your name or photo - your account name and photo already appear on the exam slip. You can also choose the MCQs Range now: pick how many MCQs, then choose which block to attempt - for example 1-100 first time and 101-200 next time. The ranges adjust automatically to the number of MCQs you select, and you can also write your own From and To numbers - for example MCQs 35 to 80. After the result, tap Paper of Wrong MCQs to attempt only the questions you got wrong again, with the same time per MCQ and negative marking."}
+ {at:D(2026,11,20,19,35),t:"fix",title:"Paper Mode slip is simpler",body:"The Paper Mode start slip no longer asks for your name or photo - your account name and photo already appear on the exam slip. You can also choose the MCQs Range now: pick how many MCQs, then choose which block to attempt - for example 1-100 first time and 101-200 next time. The ranges adjust automatically to the number of MCQs you select, and you can also write your own From and To numbers - for example MCQs 35 to 80. After the result, tap Paper of Wrong MCQs to attempt only the questions you got wrong again, with the same time per MCQ and negative marking."},
+ {at:D(2026,11,20,19,45),t:"fix",title:"One edit updates the MCQ everywhere",body:"When an admin or manager corrects an MCQ - its statement, options or correct answer - every copy of that same question across the whole website is updated at once: Civil years, Most Important folders, Past Papers and every other place it appears. No old copy is left behind."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17285,7 +17338,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=176;window.__EG_BUILD=BUILD;
+  var BUILD=177;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

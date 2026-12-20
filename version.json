@@ -1,6 +1,6 @@
 {
- "web": 176,
+ "web": 177,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 176: Paper Mode slip cleanup (name/photo removed) + MCQs Range with custom From-To + Paper of Wrong MCQs retake."
+ "note": "BUILD 177: admin/manager MCQ edit updates every copy everywhere (bank + Searched/AI pool), manager can edit+publish MCQs."
 }
