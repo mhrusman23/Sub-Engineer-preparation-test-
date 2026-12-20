@@ -1314,6 +1314,24 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 #aiqCard .aiqchip[disabled]{opacity:.65}
 #aiqCard .aiqic{width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;line-height:1;flex:none;box-shadow:inset 0 -2px 3px rgba(0,0,0,.15)}
   </style>
+  <style id="classicExamCss">
+/* BUILD 172 · Classic Exam style (owner pick): numbered rows, clean light cards, teal left bar */
+#yearView .yhead{background:linear-gradient(135deg,#073B3A,#0A4A48);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+#yearView .ytitle{color:#fff!important;font-weight:800}
+#yearView .hcard.cexam{background:#fff!important;color:#073B3A!important;border:1px solid #E0F0EF!important;border-left:6px solid #0E7C7B!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(7,59,58,.07)!important;margin-bottom:10px;padding:2px 6px}
+#yearView .hcard.cexam .hname{color:#073B3A!important;font-weight:800}
+#yearView .hcard.cexam .hname small{color:#5F7373!important;font-weight:600}
+#yearView .hcard.cexam .mt{background:#E0F0EF!important;color:#073B3A!important;border:none!important;border-radius:999px;padding:3px 10px;font-weight:800}
+#yearView .cexamNo{font-weight:800;color:#0E7C7B;min-width:30px;text-align:right}
+#egPaper.egpWait .egpQ,#egPaper.egpWait .egpFoot{display:none}
+#egPaper .egpStartCard{background:#fff;border:1.5px solid #BFE6E4;border-left:6px solid #0E7C7B;border-radius:14px;padding:16px;margin:14px 0;color:#073B3A}
+#egPaper .egpStartCard h3{margin:0 0 8px;font-size:18px}
+#egPaper .egpStartCard ul{margin:8px 0 12px;padding-left:20px;line-height:1.65;font-size:14px}
+#egPaper .egpStartCard label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
+#egPaper .egpStartCard input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1.5px solid #BFE6E4;border-radius:10px;font-size:15px}
+#egPaper .egpStartBtn{width:100%;background:linear-gradient(135deg,#0E7C7B,#073B3A);color:#fff;border:0;border-radius:12px;padding:14px;font:800 16px system-ui,sans-serif;cursor:pointer;margin-top:14px}
+#egPaper .egpRev{font-size:13px;margin-top:8px;color:#073B3A;background:#EAF6F5;border-radius:9px;padding:8px 10px}
+</style>
   <style id="aiFocusCss">
 #aiFocusTop{margin:0 0 12px}
 .aif-head{display:flex;align-items:center;gap:8px;background:linear-gradient(135deg,#0A1730,#13294B);color:#fff;border-radius:14px;padding:11px 14px}
@@ -1672,14 +1690,15 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var ab=el("button","btn primary","Start all");ab.type="button";ab.addEventListener("click",function(){start(ids.filter(function(i){return subCount(i)}))});
       ah.appendChild(ab);ac.appendChild(ah);list.appendChild(ac);
     }
-    ids.forEach(function(i){
-      var s=SUB[i],n=subCount(i),ai=(s.code==="Subject"||(!pp&&(window.__AIQ_MODE||"all")==="all"))/* har subject AI flow: 2026-11-22 user ki khwahish - sab folders/templates, sirf Past Papers view classic rahega, aur AI mode off/premium ho to khud classic par wapas */,card=el("div","hcard"),hd=el("div","hhead");
+    ids.forEach(function(i,ix){
+      var s=SUB[i],n=subCount(i),ai=(s.code==="Subject"||(!pp&&(window.__AIQ_MODE||"all")==="all"))/* har subject AI flow: 2026-11-22 user ki khwahish - sab folders/templates, sirf Past Papers view classic rahega, aur AI mode off/premium ho to khud classic par wapas */,card=el("div","hcard cexam"),hd=el("div","hhead");
       var cb=document.createElement("input");cb.type="checkbox";cb.className="pk";cb.value=String(i);cb.setAttribute("aria-label","Select "+s.name);
       cb.checked=keep?keep.indexOf(i)>=0:false;cb.disabled=!n;cb.addEventListener("change",refreshPick);
       hd.appendChild(cb);
+      hd.appendChild(el("span","cexamNo",(ix+1)+"."));
       var chs=[];S.forEach(function(c,ci){if(c.sub===i&&secN[ci])chs.push(ci)});
       var nm=el("div","hname",s.name);
-      nm.appendChild(el("small","",(ai&&!chs.length)?"Subject \u00b7 AI practice":s.code+(pp?"":" \u00b7 "+chs.length+(chs.length===1?" chapter":" chapters"))));
+      nm.appendChild(el("small","",((ai&&!chs.length)?"Subject \u00b7 AI practice":s.code+(pp?"":" \u00b7 "+chs.length+(chs.length===1?" chapter":" chapters")))+" \u00b7 Timed test available"));
       hd.appendChild(nm);hd.appendChild(el("span","mt",Math.max(n,ai?10:0)+" Q"));
       var pn=null,multi=(!pp&&chs.length>1);
       if(multi){
@@ -1728,7 +1747,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
           var km=el("div","kmenu");km.setAttribute("role","menu");
           function item(ic,tx,cls,fn){var b=el("button",cls||"",""),a=el("span","ic",ic),t=el("span","",tx);b.type="button";b.setAttribute("role","menuitem");b.appendChild(a);b.appendChild(t);b.addEventListener("click",function(e2){e2.stopPropagation();km.remove();fn()});km.appendChild(b)}
           item("\uFF0B","Add chapter","",function(){addChapter(i)});
-          item("\u270E","Rename subject","",function(){renameSub(i)});
+          item("\u270E","Rename field / subject","",function(){renameSub(i)});
           km.appendChild(document.createElement("hr"));
           item("\u{1F5D1}","Delete chapter","dg",function(){delChapterPanel(i,card)});
           item("\u{1F5D1}","Delete whole subject","dg",function(){delSubject(i)});
@@ -1970,6 +1989,9 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         if(sp===plain){idx=i;break}
       }
       if(idx<0)return [];
+      /* BUILD 172: premium field ke MCQs AI Practice (ya kisi pool) me ghair-premium user ko nahi milenge;
+         VIP master OFF ho ya user premium/admin ho to vipLocked false hai, pool waisa hi rehta hai */
+      try{if(typeof vipLocked==="function"&&vipLocked(courseOf(cardOf(SUB[idx].cat)),SUB[idx].name))return[]}catch(e){}
       var out=[];
       Q.forEach(function(q,qi){
         if(S[q.sec]&&S[q.sec].sub===idx){
@@ -2228,7 +2250,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function ppFmt(s){s=Math.max(0,s);var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
     function ppCount(){var c=0;for(var k in PP.ans)c++;return c}
     function ppPaint(qi){var box=document.querySelector('#egPaper .egpQ[data-i="'+qi+'"]');if(!box)return;box.querySelectorAll(".egpOpt").forEach(function(o,j){o.classList.toggle("sel",PP.ans[qi]===j)})}
-    function ppBar(){var c=document.getElementById("egpCnt");if(c)c.textContent="Answered "+ppCount()+" / "+PP.qs.length;var f=document.getElementById("egpFootC");if(f)f.textContent="Answered "+ppCount()+" / "+PP.qs.length}
+    function ppBar(){var _a=ppCount(),_t="Answered "+_a+" / "+PP.qs.length+" \u00b7 Remaining "+(PP.qs.length-_a);var c=document.getElementById("egpCnt");if(c)c.textContent=_t;var f=document.getElementById("egpFootC");if(f)f.textContent=_t}
     function ppPrint(){
       try{
         var ov=document.getElementById("egPaper");if(!ov||(ov.classList.contains("egpLock")&&!PP._recOnly)){window.print();return}
@@ -2249,10 +2271,13 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var cor=0,wr=0;PP.qs.forEach(function(q,qi){if(PP.ans[qi]==null)return;if(PP.ans[qi]===q.ans)cor++;else wr++});
       PP.res={cor:cor,wr:wr};
       var net=cor-wr*0.25,total=PP.qs.length,pct=total?Math.round(cor/total*100):0,used=Math.round((Date.now()-PP.t0)/1000);
-      document.querySelectorAll("#egPaper .egpQ").forEach(function(box,qi){var q=PP.qs[qi];box.querySelectorAll(".egpOpt").forEach(function(o,j){o.classList.remove("sel");if(j===q.ans)o.classList.add("good");else if(PP.ans[qi]===j)o.classList.add("bad")})});
+      document.querySelectorAll("#egPaper .egpQ").forEach(function(box,qi){var q=PP.qs[qi];box.querySelectorAll(".egpOpt").forEach(function(o,j){o.classList.remove("sel");if(j===q.ans)o.classList.add("good");else if(PP.ans[qi]===j)o.classList.add("bad")});
+        var rv=document.createElement("div");rv.className="egpRev";
+        rv.textContent="Your answer: "+(PP.ans[qi]==null?"Skipped":((L4[PP.ans[qi]]||(PP.ans[qi]+1))+". "+(q.opts[PP.ans[qi]]||"")))+" \u00b7 Correct answer: "+((L4[q.ans]||(q.ans+1))+". "+(q.opts[q.ans]||""));
+        box.appendChild(rv)});
       var ov=document.getElementById("egPaper");if(ov)ov.classList.add("done");
       var res=document.getElementById("egpRes");if(!res)return;res.style.display="block";
-      res.innerHTML='<div class="sc">'+(net%1?net.toFixed(2):net)+" / "+total+" \u00B7 "+pct+'%</div><div class="ln">'+(auto?"\u23F0 Time is up \u2014 the paper was submitted automatically.<br>":"")+"Sahi: <b>"+cor+"</b> \u00B7 Ghalat: <b>"+wr+"</b> (\u22120.25 each) \u00B7 Khaali: <b>"+(total-cor-wr)+"</b> \u00B7 Waqt: <b>"+ppFmt(used)+"</b><br>Neeche poora paper sahi jawabon ke sath check kar lein.</div>"
+      res.innerHTML='<div class="sc">'+(net%1?net.toFixed(2):net)+" / "+total+" \u00B7 "+pct+'%</div><div class="ln">'+(auto?"\u23F0 Time is up \u2014 the paper was submitted automatically.<br>":"")+"Sahi: <b>"+cor+"</b> \u00B7 Ghalat: <b>"+wr+"</b> (\u22120.25 each) \u00B7 Khaali: <b>"+(total-cor-wr)+"</b> \u00B7 Waqt: <b>"+ppFmt(used)+"</b><br>Total: <b>"+total+"</b> \u00b7 Correct: <b>"+cor+"</b> \u00b7 Wrong: <b>"+wr+"</b> \u00b7 Skipped: <b>"+(total-cor-wr)+"</b> \u00b7 Negative marks deducted: <b>"+(wr*0.25)+"</b> \u00b7 Final score: <b>"+(net%1?net.toFixed(2):net)+" / "+total+"</b> \u00b7 Percentage: <b>"+pct+"%</b><br>Neeche poora paper sahi jawabon ke sath check kar lein.</div>"
       +'<div class="row2"><button type="button" class="pr" id="egpPrintRec">\u{1F4C4} Print Record</button><button type="button" class="pr" id="egpPrint">\u{1F4C4} Print with MCQs</button><button type="button" class="cl" id="egpClose2">Close</button></div>';
       var pLock=!!(window.__vipLocked&&window.__vipLocked("paperPdf")),pRev=!pLock;
       if(pLock){
@@ -2284,7 +2309,12 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var info={name:"Student",id:"",phone:"",photo:"",verified:false};try{if(window.__studentInfo)info=window.__studentInfo()}catch(e){}
       var nm=info.name||"Student",ini=nm.split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase()||"S";
       var photo=info.photo?'<img src="'+escH(info.photo)+'" alt="" onerror="this.remove()">':"";
-      var rows=[["Name",escH(nm)],["Student ID",escH(info.id||"\u2014")],["Phone",escH(info.phone||"\u2014")],["Field",escH(fieldOf(i))],["Subject",escH(sb.name)],["Total MCQs",qs.length+" \u00B7 Time "+qs.length+" min \u00B7 Marks "+qs.length]];
+      var _tier="Free Student";try{var _tn=window.__snapTier?window.__snapTier().name:"";if(_tn&&_tn!=="Free")_tier=_tn==="Admin"?"Student Premium (Admin)":"Student Premium"}catch(e){}
+      var _savedNm="";try{_savedNm=localStorage.getItem("eg23paperName")||""}catch(e){}
+      if((!info.name||info.name==="Student")&&_savedNm)nm=_savedNm;
+      var _savedPh="";try{_savedPh=localStorage.getItem("eg23paperPhoto")||""}catch(e){}
+      if(!info.photo&&_savedPh)photo='<img src="'+escH(_savedPh)+'" alt="" onerror="this.remove()">';
+      var rows=[["Name",escH(nm)],["Roll Number",escH(info.id||"\u2014")],["Student Premium",escH(_tier)],["Phone",escH(info.phone||"\u2014")],["Field",escH(fieldOf(i))],["Subject",escH(sb.name)],["Total MCQs",qs.length+" \u00B7 Time "+qs.length+" min \u00B7 Marks "+qs.length]];
       var cand=rows.map(function(r){return '<div class="row"><span class="lb">'+r[0]+'</span><span class="vl">'+r[1]+"</span></div>"}).join("");
       var stampHtml=info.verified?stampSvg("egpSt1"):((window.__vipLocked&&window.__vipLocked("paperMode"))?trialSvg():"");
       var qh=qs.map(function(q,qi){var os=q.opts.map(function(o,j){return '<span class="egpOpt" data-j="'+j+'"><span class="bb">'+(L4[j]||(j+1))+"</span>"+escH(o)+"</span>"}).join("");var ii=impInfo(q.text);return '<div class="egpQ" data-i="'+qi+'">'+(ii.imp?impStrip(ii.n):"")+'<div class="t"><b>Q.'+(qi+1)+"</b>"+escH(q.text)+'</div><div class="egpOs">'+os+"</div></div>"}).join("");
@@ -2293,14 +2323,39 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       +'<div class="egpSheet">'+wmTiles()+'<div class="egpPHd">'+logoSvg("egpPHdLg")+'<div class="egpPHdTx"><b>Engrgroup<i>23</i></b><span>FREE & PAID PAST PAPERS</span></div><div class="egpPHdLink">ppscengr.com</div></div><div class="egpPFt">\u{1F310} <b>ppscengr.com</b> \u2014 Engrgroup23 \u00B7 Free & Paid Past Papers & Solved MCQs</div>'+'<div class="egpBrand"><div class="lg">Engrgroup<i>23</i></div><p>FREE &amp; PAID PAST PAPERS</p></div><div class="egpKick">\u{1F4C4} PAPER MODE \u00B7 NEGATIVE MARKING \u22120.25</div>'
       +'<div class="egpCand"><div class="egpLeft"><div class="egpPh"><div class="av">'+escH(ini)+'</div><span>PHOTO</span>'+photo+'</div>'+stampHtml+'</div><div class="egpDet">'+cand+"</div></div>"
       +'<div class="egpRes" id="egpRes"></div>'
+      +'<div class="egpStartCard" id="egpStartCard"><h3>\u{1F4C4} Full Exam \u00b7 '+escH(sb.name)+'</h3>'
+      +'<div><b>'+qs.length+' MCQs</b> \u00b7 <b>'+qs.length+' marks</b> \u00b7 <b>'+qs.length+' minutes</b> \u00b7 Negative marking <b>\u22120.25</b> per wrong answer</div>'
+      +'<ul><li>Answer all questions. Skipped questions get no marks.</li><li>The timer starts when you tap Start Paper and the paper submits itself when time ends.</li><li>No AI help during the paper \u2014 full exam style.</li><li>Tap Submit Paper at the end to see your detailed result.</li></ul>'
+      +'<label for="egpNameIn">Student name</label><input type="text" id="egpNameIn" maxlength="60" value="'+escH(nm)+'">'
+      +'<label for="egpPhotoIn">Photo (optional, stays on this device only)</label><input type="file" id="egpPhotoIn" accept="image/*">'
+      +'<button type="button" class="egpStartBtn" id="egpStartBtn">Start Paper \u279C</button></div>'
       +qh
       +'<div class="egpFoot"><span id="egpFootC">Answered 0 / '+qs.length+'</span><button type="button" class="sb2" id="egpSub2">Submit Paper \u279C</button></div></div>';
-      document.body.appendChild(ov);document.body.style.overflow="hidden";window.__egModesOpen=true;
+      ov.classList.add("egpWait");document.body.appendChild(ov);document.body.style.overflow="hidden";window.__egModesOpen=true;
       document.getElementById("egpX").addEventListener("click",function(){closeModes()});
       document.getElementById("egpSub").addEventListener("click",function(){ppSubmit(false)});
       document.getElementById("egpSub2").addEventListener("click",function(){ppSubmit(false)});
       ov.querySelector(".egpSheet").addEventListener("click",function(ev){var o=ev.target&&ev.target.closest?ev.target.closest(".egpOpt"):null;if(!o||PP.sub)return;var qbox=o.parentNode&&o.parentNode.parentNode;if(!qbox)return;var qi=+qbox.getAttribute("data-i"),j=+o.getAttribute("data-j");if(PP.ans[qi]===j)delete PP.ans[qi];else PP.ans[qi]=j;ppPaint(qi);ppBar()});
-      window.__egPaperT=setInterval(function(){PP.left--;var t=document.getElementById("egpTm");if(t)t.textContent="\u23F1 "+ppFmt(PP.left);if(PP.left<=0)ppSubmit(true)},1000);
+      document.getElementById("egpStartBtn").addEventListener("click",function(){
+        var ni=document.getElementById("egpNameIn"),newNm=ni?ni.value.trim().slice(0,60):"";
+        if(newNm){try{localStorage.setItem("eg23paperName",newNm)}catch(e){}
+          var vl=ov.querySelector(".egpDet .row .vl");if(vl)vl.textContent=newNm;
+          var av=ov.querySelector(".egpPh .av");if(av)av.textContent=newNm.split(/\s+/).map(function(w){return w.charAt(0)}).join("").slice(0,2).toUpperCase()||"S";}
+        function beginPaper(){
+          var sc=document.getElementById("egpStartCard");if(sc)sc.remove();
+          ov.classList.remove("egpWait");PP.t0=Date.now();
+          window.__egPaperT=setInterval(function(){PP.left--;var t=document.getElementById("egpTm");if(t)t.textContent="\u23F1 "+ppFmt(PP.left);if(PP.left<=0)ppSubmit(true)},1000);
+          ov.scrollTo(0,0);
+        }
+        var pf=document.getElementById("egpPhotoIn");
+        if(pf&&pf.files&&pf.files[0]){
+          if(pf.files[0].size>700000){alert("Photo is too large. Please choose a smaller photo.");return}
+          var rd=new FileReader();rd.onload=function(){try{localStorage.setItem("eg23paperPhoto",String(rd.result||""))}catch(e){}
+            var ph=ov.querySelector(".egpPh");if(ph){var old=ph.querySelector("img");if(old)old.remove();var im=document.createElement("img");im.src=String(rd.result||"");im.alt="";ph.appendChild(im)}
+            beginPaper()};rd.onerror=function(){beginPaper()};rd.readAsDataURL(pf.files[0]);return;
+        }
+        beginPaper();
+      });
     };
     window.__studyGoName=function(nm){var i=findIdxByName(nm);if(i>=0)window.__studyGo(i);else alert("Subject nahi mila.")};
     window.__paperGoName=function(nm){var i=findIdxByName(nm);if(i>=0)window.__paperGo(i);else alert("Subject nahi mila.")};
@@ -2425,10 +2480,18 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
   }
   function renameCard(k){
     var y=cardOf(k);if(!y)return;
-    var t=prompt("Option name:",y.t);if(t===null||!t.trim())return;
+    var t=prompt("Folder name:",y.t);if(t===null)return;
+    t=t.trim().slice(0,40);
+    if(!t){alert("Folder name cannot be empty.");return}
+    if(/^GS:\s/i.test(t)){alert("This name is reserved for searched topics. Please choose another folder name.");return}
     var d=prompt("Description:",y.d||"");if(d===null)d=y.d||"";
-    y.t=t.trim().slice(0,40);y.d=d.trim().slice(0,100);
-    afterStruct("Option updated");
+    d=d.trim().slice(0,100);
+    if(t===y.t&&d===(y.d||""))return;
+    if(!confirm("Rename folder '"+y.t+"' to '"+t+"' and publish for all users?\n\nIts subjects and MCQs stay exactly where they are."))return;
+    var oldT=y.t,oldD=y.d;y.t=t;y.d=d;   /* k and course stay unchanged: subjects/MCQs remain attached */
+    recalcT();buildPick(pickedSubs());astat("Saving...");
+    publishNow().then(function(){astat("Folder renamed \u00b7 published to all users.")})
+      .catch(function(e){y.t=oldT;y.d=oldD;buildPick(pickedSubs());astat("Rename publish fail: "+((e&&(e.code||e.message))||e))});
   }
   function deleteCard(k){
     if(DEF_KEYS.indexOf(k)>=0)return;
@@ -2530,16 +2593,26 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     });
   };
   function renameSub(si){
-    var nm=prompt("Name:",SUB[si].name);if(nm===null||!nm.trim())return;
-    SUB[si].name=nm.trim().slice(0,80);SUB[si].short=SUB[si].name.length>22?SUB[si].name.slice(0,22)+"\u2026":SUB[si].name;
-    afterStruct("Name updated");
+    var sb=SUB[si];if(!sb)return;
+    if(/^GS:\s/i.test(String(sb.name||""))){alert("Searched-topic fields cannot be renamed here. Their saved MCQs stay safe in the Searched folder.");return}
+    var nm=prompt("Field / subject name:",sb.name);if(nm===null)return;
+    nm=nm.trim().slice(0,80);
+    if(!nm){alert("Field name cannot be empty.");return}
+    if(/^GS:\s/i.test(nm)){alert("This name is reserved for searched topics. Please choose another field name.");return}
+    if(nm===sb.name)return;
+    if(!confirm("Rename field '"+sb.name+"' to '"+nm+"' and publish for all users?\n\nIts chapters and MCQs stay exactly where they are."))return;
+    var oldName=sb.name,oldShort=sb.short;
+    sb.name=nm;sb.short=nm.length>22?nm.slice(0,22)+"\u2026":nm;   /* cat and code stay unchanged: chapters/MCQs remain attached */
+    recalcT();buildPick(pickedSubs());astat("Saving...");
+    publishNow().then(function(){astat("Field renamed \u00b7 published to all users.")})
+      .catch(function(e){sb.name=oldName;sb.short=oldShort;buildPick(pickedSubs());astat("Rename publish fail: "+((e&&(e.code||e.message))||e))});
   }
   function buildYearAdmin(k){
     var ya=$("#yAdm");if(!ya)return;ya.textContent="";ya.hidden=!ADM;if(!ADM)return;
     ya.appendChild(el("div","label","Admin / Manager \u00b7 manage this option"));
     var r1=el("div","yrow");
     var a=el("button","btn primary",k==="pp"?"+ Add past paper":"+ Add subject / book");a.type="button";a.addEventListener("click",function(){addSubject(k)});
-    var r=el("button","btn","\u270e Rename option");r.type="button";r.addEventListener("click",function(){renameCard(k)});
+    var r=el("button","btn","\u270e Rename folder");r.type="button";r.addEventListener("click",function(){renameCard(k)});
     r1.appendChild(a);r1.appendChild(r);
     if(DEF_KEYS.indexOf(k)<0){var d=el("button","btn danger","Delete option");d.type="button";d.addEventListener("click",function(){deleteCard(k)});r1.appendChild(d)}
     ya.appendChild(r1);
@@ -4916,7 +4989,9 @@ function vipShow(what){
 function vipGuard(course,subject){if(vipLocked(course,subject)){vipShow(subject||course);return false}return true}
 window.__vipGuard=vipGuard;
 window.__pdfMcqGuard=function(){
-  if(VIP.on&&VIP.pdfMcq&&!vipMember()){vipShow("Record with MCQs (PDF)");return false}
+  /* BUILD 172 (owner order): Record with MCQs sirf premium users ke liye jab VIP master ON ho;
+     master OFF (site free) ho to pehle ki tarah sab ke liye khula */
+  if(VIP.on&&!vipMember()){vipShow("Record with MCQs (PDF)");return false}
   return true;
 };
 window.__pdfRecordGuard=function(){
@@ -6846,7 +6921,7 @@ function openModeChooser(){
   const opts=[];
   if(REAL_OWNER)opts.push(["admin","\u{1F6E0}\uFE0F","Admin mode","Sab kuch: Website settings, Managers, Bin, Jokes"]);
   opts.push(["manager","\u{1F9D1}\u200D\u{1F4BC}","Manager mode","What the manager can see (not owner settings)"]);
-  opts.push(["user","\u{1F441}\uFE0F","User mode","Bilkul student ki tarah"]);
+  opts.push(["user","\u{1F441}\uFE0F","Student Mode","Bilkul student ki tarah"]);
   opts.forEach(o=>{
     const b=el("button",""),ic=el("span","ic",o[1]),tx=el("span","");
     const t1=el("b","",o[2]+(o[0]===cur?"  \u2714":"")),t2=el("small","",o[3]);t2.style.cssText="display:block;font-weight:500;opacity:.7;font-size:12px";
@@ -9743,18 +9818,18 @@ function buildBank(host){
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
   const rsBtn=el("button","btn");rsBtn.type="button";rsBtn.style.cssText="margin-top:10px";
-  rsBtn.textContent="\u267B Restore exact backup bank (35,109 MCQs \u00B7 every subject back in its own course)";
+  rsBtn.textContent="\u267B Restore exact backup bank (35,354 MCQs \u00B7 every subject back in its own course)";
   rsBtn.onclick=async()=>{
     if(window.__auBusy){auSt.textContent="An upload is already running \u2014 please wait for it to finish first.";return}
-    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (35,109 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (35,109 MCQs \u00B7 every subject back in its own course)"},15000);return}
-    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (35,109 MCQs \u00B7 every subject back in its own course)";
+    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (35,354 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (35,354 MCQs \u00B7 every subject back in its own course)"},15000);return}
+    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (35,354 MCQs \u00B7 every subject back in its own course)";
     window.__auBusy=true;rsBtn.disabled=true;
     try{
       auSt.textContent="Downloading the backup bank...";
       const r=await fetch("restore-bank.json",{cache:"no-store"});
       if(!r.ok)throw new Error("Backup file not found on the server.");
       const obj=JSON.parse(await r.text());
-      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==35109||!Array.isArray(obj.SUB)||obj.SUB.length!==274)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
+      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==35354||!Array.isArray(obj.SUB)||obj.SUB.length!==274)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
       auSt.textContent="Publishing the backup bank ("+obj.Q0.length+" MCQs)... keep the app open.";
       await publishBank(obj,{force:true});
       try{hubSync(obj)}catch(_){}
@@ -10054,8 +10129,8 @@ function buildSettings(host){
   const lb4=el("label","",null);lb4.style.cssText="display:flex;gap:8px;align-items:center;margin-top:12px";lb4.append(cb4,el("span","","AI Helper (Gemini) ON for all users"));
   const cb6=el("input");cb6.type="checkbox";cb6.id="cfgAiFree";
   const lb6=el("label","",null);lb6.style.cssText="display:flex;gap:8px;align-items:center;margin-top:8px";lb6.append(cb6,el("span","","AI backup (free, no key) if main AI is busy/quota over - question text goes to a 3rd-party service"));
-  const gm=el("select");gm.id="cfgGuestMode";gm.setAttribute("aria-label","User mode");gm.style.cssText="width:100%;margin-top:8px";
-  [["auto","User mode: Normal \u2014 guest starts instantly, other users are added by admin"],["approve","User mode: Admin approval \u2014 every new guest / user waits for admin or manager to approve"]].forEach(o=>{const op=el("option","",o[1]);op.value=o[0];gm.appendChild(op)});
+  const gm=el("select");gm.id="cfgGuestMode";gm.setAttribute("aria-label","Student Mode");gm.style.cssText="width:100%;margin-top:8px";
+  [["auto","Student Mode: Normal \u2014 guest starts instantly, other students are added by admin"],["approve","Student Mode: Admin approval \u2014 every new guest / student waits for admin or manager to approve"]].forEach(o=>{const op=el("option","",o[1]);op.value=o[0];gm.appendChild(op)});
   const am=el("select");am.id="cfgAiMcq";am.setAttribute("aria-label","AI MCQs");am.style.cssText="width:100%;margin-top:8px";
   [["all","AI MCQs (home page): ON for everyone"],["premium","AI MCQs: ON only for premium users (Google / Email / Phone login, not Guest or Visitor)"],["off","AI MCQs: OFF for users (admin/manager still see it)"]].forEach(o=>{const op=el("option","",o[1]);op.value=o[0];am.appendChild(op)});
   const cbO=el("input");cbO.type="checkbox";cbO.id="cfgOpen";
@@ -11404,7 +11479,8 @@ var HIST=[
  {at:D(2026,11,20,0,55),t:"fix",title:"AI Writer speed doubled",body:"The AI Writer now writes 12 MCQs per round instead of 6, with a daily limit of 1,000. New verified MCQs will be added to subjects much faster."},
  {at:D(2026,11,20,1,5),t:"fix",title:"All MCQs now show for every user",body:"The dashboard total always shows the full live MCQ count from the server, and the full question bank keeps retrying in the background until every MCQ is on your phone - no more old or partial copies."},
  {at:D(2026,11,20,1,15),t:"fix",title:"Every MCQ answer checked and fixed",body:"All 30,298 unique MCQs were checked one by one. Wrong answers were corrected, broken questions rewritten, and a few unusable questions removed - Civil and every other subject."},
- {at:D(2026,11,20,17,45),t:"new",title:"New Teal Professional theme",body:"The website now wears a clean, light Teal Professional theme - easier on the eyes, same MCQs, same Paper Mode, same everything else."}
+ {at:D(2026,11,20,17,45),t:"new",title:"New Teal Professional theme",body:"The website now wears a clean, light Teal Professional theme - easier on the eyes, same MCQs, same Paper Mode, same everything else."},
+ {at:D(2026,11,20,17,50),t:"new",title:"Classic Exam style, rename folders and fields, premium MCQs stay premium",body:"Classic mode now has a clean professional Classic Exam look with numbered subjects. Admins can rename any folder or field and publish it for everyone, the preview is now called Student Mode, premium MCQs no longer appear in AI Practice for non-premium users, Record with MCQs (PDF) is a Premium feature, and Paper Mode now opens with a full exam slip and instructions before the timer starts, App/Website/PC display modes are in the Menu, the half-screen glitch is fixed, and refresh now brings you back to the same page."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -14915,7 +14991,7 @@ function exam(items,title,opt,onDone){
      +'<div style="margin-top:12px">'+qbCard('<div style="font:800 15px system-ui,sans-serif;color:#052E2D;margin-bottom:4px">Review \u2014 Correct Answers</div>'+rh)+'</div>';
     var cfg={title:title,course:"",ts:Date.now(),secs:secs,pct:pct,right:right,total:items.length,items:review};
     var pdfHost=body.querySelector("#qbPdf");
-    if(window.__egPdf&&pdfHost){pdfHost.innerHTML=qbBtn("\u{1F4C4} Record (PDF)");pdfHost.querySelector(".qbBtn").addEventListener("click",function(){window.__egPdf(cfg,true)})}
+    if(window.__egPdf&&pdfHost){pdfHost.innerHTML=qbBtn("\u{1F4C4} Record (PDF)");pdfHost.querySelector(".qbBtn").addEventListener("click",function(){if(window.__pdfMcqGuard&&!window.__pdfMcqGuard())return;window.__egPdf(cfg,true)})}
     if(window.__explainBox)body.querySelectorAll(".expSlot").forEach(function(sp){var r=review[+sp.getAttribute("data-i")];if(r)sp.appendChild(window.__explainBox(r.q,r.opts,r.ans,(r.mine>=0&&r.mine!==r.ans)?r.opts[r.mine]:null))});
     body.querySelector("#qbClose2 .qbBtn").addEventListener("click",function(){qbClose()});
     if(onDone)onDone({pct:pct,right:right,wrong:wrong,total:items.length,secs:secs,cfg:cfg,items:items,answers:answers});
@@ -17109,7 +17185,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=171;window.__EG_BUILD=BUILD;
+  var BUILD=172;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
@@ -18415,6 +18491,123 @@ new MutationObserver(function(){
 }).observe(cntW,{childList:true,characterData:true,subtree:true});
 }
 init();var gt=0;var giv=setInterval(function(){gt++;var c=document.getElementById("gsrch");if(!(c&&c.querySelector(".gsModeBar")))init();if(gt>75)clearInterval(giv)},800);
+})();
+</script>
+
+<style id="egDispCss">
+/* BUILD 172 · half-screen glitch guards + App/Website/PC display modes (owner order).
+   Sirf CSS guards hain, maujooda layout/behaviour waisa hi; mode body class se lagta hai. */
+html,body{max-width:100%;overflow-x:clip}
+body{width:100%;min-height:100vh;min-height:100dvh}
+*,*::before,*::after{box-sizing:border-box}
+img,table,iframe,video{max-width:100%}
+.wrap{width:100%}
+.qtext,.hname,.yt,.yd{overflow-wrap:anywhere}
+body.egDispApp .wrap{max-width:560px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+body.egDispWeb .wrap{max-width:1240px}
+body.egDispPc .wrap{max-width:1600px}
+body.egDispPc .ycards{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))!important}
+#appmenu .egDispOpt{display:flex;justify-content:space-between;align-items:center;width:100%;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.08);color:#fff;padding:13px 6px;font:700 14.5px system-ui,sans-serif;cursor:pointer;text-align:left;box-sizing:border-box}
+#appmenu .egDispOpt .egTick{color:#2BFF62;font-weight:900;font-size:16px;visibility:hidden}
+#appmenu .egDispOpt.on .egTick{visibility:visible}
+</style>
+<script>
+/* BUILD 172 · Display modes: App / Website / PC. Choice localStorage me yaad rehti hai;
+   kabhi choose na kiya ho to screen width se default. Koi reload nahi, sirf body class. */
+(function(){
+  "use strict";
+  function saved(){try{var v=localStorage.getItem("eg23disp");return (v==="app"||v==="web"||v==="pc")?v:""}catch(e){return ""}}
+  function autoMode(){var w=window.innerWidth||0;return w>=1200?"pc":(w>0&&w<768?"app":"web")}
+  function apply(m){
+    document.body.classList.remove("egDispApp","egDispWeb","egDispPc");
+    document.body.classList.add(m==="app"?"egDispApp":m==="pc"?"egDispPc":"egDispWeb");
+    document.querySelectorAll("#appmenu .egDispOpt").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-dm")===m)});
+  }
+  window.__egDispMode=function(){return saved()||autoMode()};
+  apply(window.__egDispMode());
+  function ensureMenu(){
+    var box=document.querySelector("#appmenu .mnbox");
+    if(!box||box.querySelector("#egDispBox"))return;
+    var wrap=document.createElement("div");wrap.id="egDispBox";
+    var lb=document.createElement("div");lb.className="mnlbl";lb.textContent="Display Mode";wrap.appendChild(lb);
+    [["app","\u{1F4F1} App Mode"],["web","\u{1F310} Website Mode"],["pc","\u{1F5A5}\uFE0F PC Mode"]].forEach(function(pr){
+      var b=document.createElement("button");b.type="button";b.className="egDispOpt";b.setAttribute("data-dm",pr[0]);
+      var t=document.createElement("span");t.textContent=pr[1];
+      var tick=document.createElement("span");tick.className="egTick";tick.textContent="\u2714";
+      b.appendChild(t);b.appendChild(tick);
+      b.addEventListener("click",function(){
+        try{localStorage.setItem("eg23disp",pr[0])}catch(e){}
+        apply(pr[0]);
+      });
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+    apply(window.__egDispMode());
+  }
+  document.addEventListener("click",function(){setTimeout(ensureMenu,60)},true);
+})();
+</script>
+
+<script>
+/* BUILD 172 · Refresh par wahi page (owner order): current course/folder sessionStorage
+   me yaad rakho, refresh ke baad wahi screen dobara kholo. Back ka maujooda manager
+   waisa hi hai. Hash route (/#t=slug) aur Update & Fix (?upd=) par restore nahi hota. */
+(function(){
+  "use strict";
+  function vis(el){return !!el&&!el.hidden&&el.getClientRects().length>0}
+  function folderCourse(){
+    var yd=document.querySelector("#homeCards .ycard.add .yd");
+    if(!yd)return "";
+    var m=/All courses \u00B7 (.+?)\s*$/.exec(yd.textContent||"");
+    return m?m[1].trim():"";
+  }
+  function capture(){
+    try{
+      var yv=document.getElementById("yearView"),course=folderCourse(),cat="";
+      if(vis(yv)){var yt=document.getElementById("yTitle");cat=yt?(yt.textContent||"").trim():""}
+      if(course||cat)sessionStorage.setItem("eg23route",JSON.stringify({course:course,cat:cat,ts:Date.now()}));
+      else if(vis(document.getElementById("start")))sessionStorage.removeItem("eg23route");
+    }catch(e){}
+  }
+  document.addEventListener("click",function(){setTimeout(capture,400)},true);
+  window.addEventListener("pagehide",capture);
+  document.addEventListener("visibilitychange",function(){if(document.hidden)capture()});
+  function clickText(sel,text){
+    var els=document.querySelectorAll(sel);
+    for(var i=0;i<els.length;i++){
+      var yt=els[i].querySelector?els[i].querySelector(".yt"):null;
+      var t=((yt?yt.textContent:els[i].textContent)||"").trim();
+      if(t===text&&els[i].getClientRects().length){els[i].click();return true}
+    }
+    return false;
+  }
+  function restore(){
+    try{
+      if(/(^|[#&])t=/.test(location.hash||""))return;
+      if(/[?&]upd=/.test(location.search||"")){sessionStorage.removeItem("eg23route");return}
+      var r=JSON.parse(sessionStorage.getItem("eg23route")||"null");
+      if(!r||(!r.course&&!r.cat))return;
+      var tries=0;
+      var iv=setInterval(function(){
+        tries++;
+        var st=document.getElementById("start"),yv=document.getElementById("yearView");
+        if(vis(yv)){clearInterval(iv);return}
+        if(!vis(st)){if(tries>15)clearInterval(iv);return}
+        if(r.course&&!folderCourse()){
+          if(!clickText("#homeCards .ycard",r.course)&&tries>15)clearInterval(iv);
+          return;
+        }
+        if(r.cat){
+          if(clickText("#homeCards .ycard",r.cat)){clearInterval(iv);return}
+          if(tries>15)clearInterval(iv);
+          return;
+        }
+        clearInterval(iv);
+      },400);
+    }catch(e){}
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(restore,900)});
+  else setTimeout(restore,900);
 })();
 </script>
 </body></html>
