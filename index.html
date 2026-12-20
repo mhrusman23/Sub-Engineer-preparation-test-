@@ -9845,18 +9845,18 @@ function buildBank(host){
   const impLine=(()=>{let auto=0;try{const seen={};Q.forEach(q=>{const k=String(q&&q.text||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(k)seen[k]=(seen[k]||0)+1});Object.values(seen).forEach(v=>{if(v>=2)auto+=v})}catch(_){}
     return el("div","label","⭐ Important MCQs: "+auto+" auto-marked (asked 2+ times in past papers) · "+((window.__impMarks&&window.__impMarks.size)||0)+" marked by you. Mark or unmark any question from its test: ✎ Edit MCQ / answer → ⭐ Mark as Important.")})();
   const rsBtn=el("button","btn");rsBtn.type="button";rsBtn.style.cssText="margin-top:10px";
-  rsBtn.textContent="\u267B Restore exact backup bank (35,354 MCQs \u00B7 every subject back in its own course)";
+  rsBtn.textContent="\u267B Restore exact backup bank (35,377 MCQs \u00B7 every subject back in its own course)";
   rsBtn.onclick=async()=>{
     if(window.__auBusy){auSt.textContent="An upload is already running \u2014 please wait for it to finish first.";return}
-    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (35,354 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (35,354 MCQs \u00B7 every subject back in its own course)"},15000);return}
-    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (35,354 MCQs \u00B7 every subject back in its own course)";
+    if(!rsBtn.dataset.armed){rsBtn.dataset.armed="1";rsBtn.textContent="\u26A0 Click again to CONFIRM restore (35,377 MCQs)";auSt.textContent="Press the Restore button once more to confirm \u2014 the current bank will be replaced by the exact backup.";setTimeout(()=>{delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (35,377 MCQs \u00B7 every subject back in its own course)"},15000);return}
+    delete rsBtn.dataset.armed;rsBtn.textContent="\u267B Restore exact backup bank (35,377 MCQs \u00B7 every subject back in its own course)";
     window.__auBusy=true;rsBtn.disabled=true;
     try{
       auSt.textContent="Downloading the backup bank...";
       const r=await fetch("restore-bank.json",{cache:"no-store"});
       if(!r.ok)throw new Error("Backup file not found on the server.");
       const obj=JSON.parse(await r.text());
-      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==35354||!Array.isArray(obj.SUB)||obj.SUB.length!==274)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
+      if(!obj||!Array.isArray(obj.Q0)||obj.Q0.length!==35377||!Array.isArray(obj.SUB)||obj.SUB.length!==274)throw new Error("Backup file looks incomplete \u2014 restore stopped, nothing was changed.");
       auSt.textContent="Publishing the backup bank ("+obj.Q0.length+" MCQs)... keep the app open.";
       await publishBank(obj,{force:true,restoreCount:obj.Q0.length});
       try{hubSync(obj)}catch(_){}
@@ -17213,7 +17213,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=173;window.__EG_BUILD=BUILD;
+  var BUILD=174;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
