@@ -1,6 +1,6 @@
 {
- "web": 175,
+ "web": 176,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 175: Paper Mode MCQ count + time-per-MCQ selector; mock-test Paper Mode fix."
+ "note": "BUILD 176: Paper Mode slip cleanup (name/photo removed) + MCQs Range with custom From-To + Paper of Wrong MCQs retake."
 }
