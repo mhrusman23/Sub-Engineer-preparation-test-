@@ -1,6 +1,6 @@
 {
- "web": 180,
+ "web": 181,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 180: Every Premium option gives students 3 free uses first (AI Urdu/Hint/Ask/Search keep 10 free), free uses left shown, Paper Mode counts on Start. Friendly Chat: admin/manager Clear all chat + delete any single message, with confirm."
+ "note": "BUILD 181: Subject 3-dot Transfer to other folder (chapters+MCQs move, GS protected, publish rollback). Folder card 3-dot Rename/Delete; delete never deletes MCQs - subjects move to same-course folder with counts in confirm."
 }

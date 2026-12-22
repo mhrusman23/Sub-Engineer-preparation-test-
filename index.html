@@ -432,6 +432,18 @@ input.pk,input.cpk{width:22px;height:22px;flex:none}
 .kmenu .ic,.mdch .ic{width:30px;height:30px;border-radius:9px;background:linear-gradient(180deg,#F4ECD0,#E8D9A2);color:#084F4E;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
 .kmenu .dg{color:#B3261E}.kmenu .dg .ic{background:#FBE3E1;color:#B3261E}
 .kmenu hr{border:0;border-top:1px solid #E3E8EE;margin:4px 8px}
+.ywrap{position:relative;display:flex}
+.ywrap>.ycard{flex:1;min-width:0}
+.ywrap .ygo{display:none}
+.ykebab{position:absolute;right:10px;top:10px;z-index:6}
+.ywrap>.kmenu{top:54px;right:10px}
+.trpanel{margin:8px 12px 12px;padding:10px;border:1px solid rgba(201,162,39,.55);border-radius:14px;background:rgba(255,255,255,.97);color:#13222D}
+.trpanel .trh{font:800 14px sans-serif;margin:2px 2px 8px}
+.trpanel .trc{font:800 11px sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#0A5F5E;margin:10px 2px 4px}
+.trpanel .trlist{max-height:300px;overflow:auto}
+.trpanel button.trf{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:10px;background:transparent;font:700 14px sans-serif;color:#13222D;text-align:left;cursor:pointer}
+.trpanel button.trf:active{background:#EEF2FA}
+.trpanel button.trf small{color:#5B6B7A;font-weight:600;white-space:nowrap}
 .hadm{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;border-top:1px dashed var(--line);background:color-mix(in srgb,var(--accent) 4%,transparent)}
 .hadm .btn{min-height:34px;padding:4px 12px;font-size:13px}
 .qedit{min-height:34px;padding:4px 12px;font-size:13px}
@@ -1661,7 +1673,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
   (function(){
     var mv=[];
     SUB.forEach(function(s){
-      if(!s||s.tmp||s.code!=="Subject"||s.cat==="__tmp"||s.cat==="newcivil")return;
+      if(!s||s.tmp||s.moved||s.code!=="Subject"||s.cat==="__tmp"||s.cat==="newcivil")return;
       var y=YEARS.filter(function(x){return x.k===s.cat})[0];
       if(!y||y.k==="pp"||y.t==="Past Papers"||(y.course||"Civil")!=="Civil")return;
       mv.push(s);
@@ -1765,6 +1777,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
           function item(ic,tx,cls,fn){var b=el("button",cls||"",""),a=el("span","ic",ic),t=el("span","",tx);b.type="button";b.setAttribute("role","menuitem");b.appendChild(a);b.appendChild(t);b.addEventListener("click",function(e2){e2.stopPropagation();km.remove();fn()});km.appendChild(b)}
           item("\uFF0B","Add chapter","",function(){addChapter(i)});
           item("\u270E","Rename field / subject","",function(){renameSub(i)});
+          item("\u21C4","Transfer to other folder","",function(){transferPanel(i,card)});
           km.appendChild(document.createElement("hr"));
           item("\u{1F5D1}","Delete chapter","dg",function(){delChapterPanel(i,card)});
           item("\u{1F5D1}","Delete whole subject","dg",function(){delSubject(i)});
@@ -1794,7 +1807,21 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       b.appendChild(el("span","yt",y.t));b.appendChild(el("span","yd",y.d));
       b.appendChild(el("span","ym",ids.length+(y.k==="pp"?" papers":" subjects")+" \u00b7 "+q+" Q"));
       b.disabled=!ids.length&&!ADM;b.addEventListener("click",function(){openYear(y.k)});
-      hc.appendChild(b);
+      if(ADM){
+        var yw=el("div","ywrap");yw.appendChild(b);
+        var yk=el("button","kebab ykebab","\u22EE");yk.type="button";yk.setAttribute("aria-label","Folder options: "+y.t);yk.setAttribute("aria-haspopup","menu");
+        yk.addEventListener("click",function(ev){
+          ev.stopPropagation();
+          var ex=yw.querySelector(".kmenu");if(ex){ex.remove();return}
+          document.querySelectorAll(".kmenu").forEach(function(m){m.remove()});
+          var km=el("div","kmenu");km.setAttribute("role","menu");
+          function fitem(ic,tx,cls,fn){var fb=el("button",cls||"",""),a=el("span","ic",ic),t=el("span","",tx);fb.type="button";fb.setAttribute("role","menuitem");fb.appendChild(a);fb.appendChild(t);fb.addEventListener("click",function(e2){e2.stopPropagation();km.remove();fn()});km.appendChild(fb)}
+          fitem("\u270E","Rename folder","",function(){renameCard(y.k)});
+          if(DEF_KEYS.indexOf(y.k)<0){km.appendChild(document.createElement("hr"));fitem("\u{1F5D1}","Delete folder","dg",function(){deleteCard(y.k)})}
+          yw.appendChild(km);
+        });
+        yw.appendChild(yk);hc.appendChild(yw);
+      }else hc.appendChild(b);
     });
     if(ADM){
       var ad=el("button","ycard add");ad.type="button";
@@ -2603,13 +2630,61 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       .catch(function(e){y.t=oldT;y.d=oldD;buildPick(pickedSubs());astat("Rename publish fail: "+((e&&(e.code||e.message))||e))});
   }
   function deleteCard(k){
-    if(DEF_KEYS.indexOf(k)>=0)return;
+    if(DEF_KEYS.indexOf(k)>=0){alert("This is a main folder and cannot be deleted. You can rename it from the 3-dot menu.");return}
     var y=cardOf(k);if(!y)return;
-    var n=idsOf(k,true).length;
-    if(!confirm("'"+y.t+"'? Delete this option?"+(n?"\n\nIts "+n+" subject(s) will move to 2nd Year (no questions are deleted).":"")))return;
-    SUB.forEach(function(s){if(s.cat===k)s.cat="y2"});
+    var ids=idsOf(k,true),n=ids.length,q=0;ids.forEach(function(i){q+=subCount(i)});
+    /* subjects are never deleted with a folder: they move to another folder of the same course */
+    var dest=YEARS.filter(function(x){return x.k!==k&&courseOf(x)===courseOf(y)})[0]||cardOf("y2");
+    if(!dest){alert("No other folder is available to move the subjects to. Create another folder first.");return}
+    var msg="Delete folder '"+y.t+"'?";
+    if(n)msg+="\n\nThis folder has "+n+" subject(s) with "+q+" MCQ(s). Nothing will be deleted: every subject (with all its chapters and MCQs) will move to '"+dest.t+"' ("+courseOf(dest)+").\n\nTip: to place subjects yourself, cancel and use Transfer to other folder from each subject's 3-dot menu first.";
+    else msg+="\n\nThis folder is empty - no subjects or MCQs will be affected.";
+    if(!confirm(msg))return;
+    var oldYears=YEARS.slice(),moved=[];
+    SUB.forEach(function(s){if(s.cat===k){moved.push(s);s.cat=dest.k;s.moved=1}});
     YEARS=YEARS.filter(function(x){return x.k!==k});
-    closeYear();afterStruct("Option deleted");
+    if(curYear===k)closeYear();
+    recalcT();buildPick(pickedSubs());astat("Saving...");
+    publishNow().then(function(){astat("Folder deleted \u00b7 subjects moved to '"+dest.t+"' \u00b7 published to all users.")})
+      .catch(function(e){YEARS=oldYears;moved.forEach(function(s){s.cat=k});buildPick(pickedSubs());astat("Delete publish fail: "+((e&&(e.code||e.message))||e))});
+  }
+  /* ===== BUILD 181: transfer a subject to another folder (admin/manager 3-dot) ===== */
+  function doTransfer(si,targetK){
+    var sb=SUB[si],dest=cardOf(targetK);if(!sb||!dest)return;
+    if(/^GS:\s/i.test(String(sb.name||""))){alert("Searched topics cannot be transferred. Their saved MCQs stay safe in the Searched folder.");return}
+    var fromK=yearOf(si),from=cardOf(fromK);
+    if(fromK===targetK)return;
+    var ch=0;S.forEach(function(c){if(c.sub===si)ch++});
+    if(!confirm("Transfer '"+sb.name+"' ("+ch+" chapter(s), "+subCount(si)+" MCQs) from '"+(from?from.t:fromK)+"' to '"+dest.t+"' ("+courseOf(dest)+") and publish for all users?\n\nAll its chapters and MCQs move with it. Nothing is deleted."))return;
+    var oldCat=sb.cat,oldMoved=sb.moved;
+    sb.cat=targetK;sb.moved=1;   /* moved: the New Civil auto-move never pulls it back */
+    recalcT();buildPick(pickedSubs());astat("Saving...");
+    publishNow().then(function(){astat("'"+sb.name+"' transferred to '"+dest.t+"' \u00b7 published to all users.")})
+      .catch(function(e){sb.cat=oldCat;if(oldMoved==null)delete sb.moved;else sb.moved=oldMoved;buildPick(pickedSubs());astat("Transfer publish fail: "+((e&&(e.code||e.message))||e))});
+  }
+  function transferPanel(si,card){
+    var old=card.querySelector(".trpanel");if(old){old.remove();return}
+    var sb=SUB[si];if(!sb)return;
+    if(/^GS:\s/i.test(String(sb.name||""))){alert("Searched topics cannot be transferred. Their saved MCQs stay safe in the Searched folder.");return}
+    var curK=yearOf(si),box=el("div","trpanel");
+    box.appendChild(el("div","trh","Transfer '"+sb.name+"' to folder:"));
+    var list=el("div","trlist"),lastCourse=null;
+    YEARS.forEach(function(y){
+      if(y.k===curK)return;
+      var c=courseOf(y);
+      if(c!==lastCourse){lastCourse=c;list.appendChild(el("div","trc",c))}
+      var ids=idsOf(y.k,true),q=0;ids.forEach(function(i){q+=subCount(i)});
+      var b=el("button","trf","");b.type="button";
+      b.appendChild(el("span","",y.t));b.appendChild(el("small","",ids.length+" subjects \u00b7 "+q+" Q"));
+      b.addEventListener("click",function(){box.remove();doTransfer(si,y.k)});
+      list.appendChild(b);
+    });
+    if(!list.children.length)list.appendChild(el("div","label","No other folder yet. Add a folder first."));
+    box.appendChild(list);
+    var cx=el("button","btn","Cancel");cx.type="button";cx.style.marginTop="8px";
+    cx.addEventListener("click",function(){box.remove()});box.appendChild(cx);
+    card.appendChild(box);
+    try{box.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}
   }
   function addSubject(k){
     var pp=(k==="pp");
@@ -2731,7 +2806,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var o0=document.createElement("option");o0.value="";o0.textContent="Bring a subject here from another option...";sl.appendChild(o0);
       others.forEach(function(i){var o=document.createElement("option");o.value=String(i);var c=cardOf(yearOf(i));o.textContent=SUB[i].name+" ("+(c?c.t:"?")+", "+subCount(i)+" Q)";sl.appendChild(o)});
       var mv=el("button","btn","Move here");mv.type="button";
-      mv.addEventListener("click",function(){if(sl.value==="")return;SUB[+sl.value].cat=k;afterStruct("Subject moved")});
+      mv.addEventListener("click",function(){if(sl.value==="")return;doTransfer(+sl.value,k)});
       r2.appendChild(sl);r2.appendChild(mv);ya.appendChild(r2);
     }
     var st=el("div","label st");st.id="yAdmSt";ya.appendChild(st);
@@ -11753,7 +11828,8 @@ var HIST=[
  {at:D(2026,11,20,19,45),t:"fix",title:"One edit updates the MCQ everywhere",body:"When an admin or manager corrects an MCQ - its statement, options or correct answer - every copy of that same question across the whole website is updated at once: Civil years, Most Important folders, Past Papers and every other place it appears. No old copy is left behind."},
  {at:D(2026,11,22,19,10),t:"fix",title:"Classic opens smoothly, Paper options shuffle, PDF fits the page",body:"Classic mode now opens once, smoothly, without flickering or reopening. In Paper Mode the options of every MCQ are shuffled in every paper, so the correct answer is not always in the same place - marking and the Wrong MCQs paper stay exact. Record with MCQs (PDF) now fits the page properly: questions and options stay inside the page, long text wraps, and nothing is cut off."},
  {at:D(2026,11,20,19,55),t:"fix",title:"Paper Mode range check fixed",body:"If you write an invalid MCQs range in Paper Mode - for example From 80 and To 35 - the paper will no longer start with a wrong count. The slip clearly shows the range error and takes you back to the From and To boxes so you can fix the numbers first."},
- {at:D(2026,11,22,19,15),t:"new",title:"Every Premium option: 3 free uses for students",body:"Every Premium option now gives students 3 free uses first - Paper Mode, Study Mode, New Template, Listen Mode, Challenge a Friend, Snap & Solve, Record with MCQs (PDF), Only Record (PDF), Share Record, Full MCQs (PDF), the Searched + Solved folders, premium folders and subjects, and Web.Assist (AI Tutor). AI Urdu, AI Hint, Ask AI and E23 AI Search keep their 10 free MCQs. The website shows your free uses left each time, a use counts only when you actually use the option (for Paper Mode, when the paper starts), and after the free uses the Premium VIP sheet appears as before. While the Premium lock is OFF, everything stays free for everyone as it is now. Admins and managers also get a Clear all chat button and a delete button on every message inside Friendly Chat, each after confirming."}
+ {at:D(2026,11,22,19,15),t:"new",title:"Every Premium option: 3 free uses for students",body:"Every Premium option now gives students 3 free uses first - Paper Mode, Study Mode, New Template, Listen Mode, Challenge a Friend, Snap & Solve, Record with MCQs (PDF), Only Record (PDF), Share Record, Full MCQs (PDF), the Searched + Solved folders, premium folders and subjects, and Web.Assist (AI Tutor). AI Urdu, AI Hint, Ask AI and E23 AI Search keep their 10 free MCQs. The website shows your free uses left each time, a use counts only when you actually use the option (for Paper Mode, when the paper starts), and after the free uses the Premium VIP sheet appears as before. While the Premium lock is OFF, everything stays free for everyone as it is now. Admins and managers also get a Clear all chat button and a delete button on every message inside Friendly Chat, each after confirming."},
+ {at:D(2026,11,22,19,20),t:"new",title:"Transfer subjects and manage folders from the 3-dot menu",body:"Admins and managers can now transfer any subject - with all its chapters and MCQs - to another folder from the subject's 3-dot menu, and rename or delete a folder from the folder's own 3-dot menu. Deleting a folder never deletes MCQs: its subjects move safely to another folder of the same course, with the subject and MCQ count shown before you confirm. Searched topics stay protected in the Searched folder."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17466,7 +17542,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=180;window.__EG_BUILD=BUILD;
+  var BUILD=181;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
