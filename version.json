@@ -1,6 +1,6 @@
 {
- "web": 178,
+ "web": 179,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 178: Paper Mode invalid custom range fully blocks Start Paper, summary shows invalid instead of clamped count."
+ "note": "BUILD 179: Classic opens once smoothly, Paper Mode options shuffle every paper, Record with MCQs PDF fits the page."
 }
