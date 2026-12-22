@@ -1335,7 +1335,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 #yearView .hcard.cexam .hname small{color:#5F7373!important;font-weight:600}
 #yearView .hcard.cexam .mt{background:#E0F0EF!important;color:#073B3A!important;border:none!important;border-radius:999px;padding:3px 10px;font-weight:800}
 #yearView .cexamNo{font-weight:800;color:#0E7C7B;min-width:30px;text-align:right}
-#egPaper.egpWait .egpFoot{display:none}/* BUILD 183: Paper Mode me saray selected MCQs show hon - start se pehle bhi list nazar aye */
+#egPaper.egpWait .egpFoot,#egPaper.egpWait .egpQ{display:none!important}/* BUILD 185: Start se pehle MCQs chhupe rahen (sirf slip/settings), Start ke baad saray selected MCQs ek page par scroll me */
 #egPaper .egpStartCard{background:#fff;border:1.5px solid #BFE6E4;border-left:6px solid #0E7C7B;border-radius:14px;padding:16px;margin:14px 0;color:#073B3A}
 #egPaper .egpStartCard h3{margin:0 0 8px;font-size:18px}
 #egPaper .egpStartCard ul{margin:8px 0 12px;padding-left:20px;line-height:1.65;font-size:14px}
@@ -2398,7 +2398,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       +'<label>Or write your own range</label><div class="egpRangeCustom"><span>From</span><input type="number" id="egpFromIn" min="1" max="'+qs.length+'" value="1"><span>To</span><input type="number" id="egpToIn" min="1" max="'+qs.length+'" value="'+qs.length+'"></div><div class="egpRangeErr" id="egpRangeErr"></div>'
       +'<label>Time per MCQ</label><div class="egpSel" id="egpSelT">'+tchips+'</div>'
       +'<label>Shuffle MCQs</label><div class="egpSel" id="egpShuf"><button type="button" class="egpChip on" data-sh="1">ON \u2014 questions shuffled</button><button type="button" class="egpChip" data-sh="0">OFF \u2014 in order</button></div>'
-      +'<ul><li>Answer all questions. Skipped questions get no marks.</li><li>The timer starts when you tap Start Paper and the paper submits itself when time ends.</li><li>Options are shuffled in every paper. Shuffle MCQs ON shuffles the questions too, inside your selected range.</li><li>All selected MCQs are shown below on this page - scroll to see the full paper.</li><li>No AI help during the paper \u2014 full exam style.</li><li>Tap Submit Paper at the end to see your detailed result.</li></ul>'
+      +'<ul><li>Answer all questions. Skipped questions get no marks.</li><li>The timer starts when you tap Start Paper and the paper submits itself when time ends.</li><li>Options are shuffled in every paper. Shuffle MCQs ON shuffles the questions too, inside your selected range.</li><li>Questions appear after you tap Start Paper - then all selected MCQs are on one page, scroll to see the full paper.</li><li>No AI help during the paper \u2014 full exam style.</li><li>Tap Submit Paper at the end to see your detailed result.</li></ul>'
       +'<button type="button" class="egpStartBtn" id="egpStartBtn">Start Paper \u279C</button></div>'
       +qh
       +'<div class="egpFoot"><span id="egpFootC">Answered 0 / '+qs.length+'</span><button type="button" class="sb2" id="egpSub2">Submit Paper \u279C</button></div></div>';
@@ -2498,14 +2498,20 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
           /* BUILD 184: Shuffle MCQs ON ho to sawalon ki tarteeb selected range ke
              andar shuffle - marking data-i se judi hai, is liye DOM boxes bhi usi
              tarteeb me lagte hain aur Q. number nayi tarteeb se banta hai. */
-          var _ord=PP.qs.map(function(q,qi){return qi});
-          if(shuffleOn){for(var _a=_ord.length-1;_a>0;_a--){var _b=Math.floor(Math.random()*(_a+1));var _t=_ord[_a];_ord[_a]=_ord[_b];_ord[_b]=_t}
-            PP.qs=_ord.map(function(qi){return PP.qs[qi]})}
-          var _boxes={};ov.querySelectorAll(".egpQ").forEach(function(box){var di=+box.getAttribute("data-i");if(di<selFrom-1||di>=selTo)box.remove();else _boxes[di-(selFrom-1)]=box});
+          /* BUILD 185: shuffle Start par asal me apply hota hai - selected MCQs
+             Fisher-Yates se shuffle (wahi tarteeb aa jaye to dobara), options bhi
+             dobara shuffle, phir paper dobara render - screen par tarteeb waqai
+             badli nazar ati hai, har paper alag. */
+          if(shuffleOn&&PP.qs.length>1){var _orig=PP.qs.slice(),_try=0;
+            do{PP.qs=_orig.slice();for(var _a=PP.qs.length-1;_a>0;_a--){var _b=Math.floor(Math.random()*(_a+1));var _t=PP.qs[_a];PP.qs[_a]=PP.qs[_b];PP.qs[_b]=_t}_try++}
+            while(_try<10&&PP.qs.every(function(q,qi){return q===_orig[qi]}));}
+          PP.qs=PP.qs.map(function(q){var pairs=(q.opts||[]).map(function(o,j){return{o:o,ok:j===q.ans}});
+            for(var a2=pairs.length-1;a2>0;a2--){var b2=Math.floor(Math.random()*(a2+1));var t2=pairs[a2];pairs[a2]=pairs[b2];pairs[b2]=t2}
+            var nq={};for(var kk in q)nq[kk]=q[kk];nq.opts=pairs.map(function(x){return x.o});nq.ans=pairs.findIndex(function(x){return x.ok});if(nq.ans<0)nq.ans=0;return nq});
+          ov.querySelectorAll(".egpQ").forEach(function(box){box.remove()});
           var _sheet=ov.querySelector(".egpSheet"),_foot=ov.querySelector(".egpFoot");
-          _ord.forEach(function(origIdx,newIdx){var box=_boxes[origIdx];if(!box)return;box.setAttribute("data-i",newIdx);box.style.display="";
-            var _qb=box.querySelector(".t b");if(_qb)_qb.textContent="Q."+(newIdx+1);
-            if(_sheet&&_foot)_sheet.insertBefore(box,_foot)});
+          var _qh=PP.qs.map(function(q,qi){var os=q.opts.map(function(o,j){return '<span class="egpOpt" data-j="'+j+'"><span class="bb">'+(L4[j]||(j+1))+"</span>"+escH(o)+"</span>"}).join("");var ii=impInfo(q.text);return '<div class="egpQ" data-i="'+qi+'">'+(ii.imp?impStrip(ii.n):"")+'<div class="t"><b>Q.'+(qi+1)+"</b>"+escH(q.text)+'</div><div class="egpOs">'+os+"</div></div>"}).join("");
+          if(_sheet&&_foot)_foot.insertAdjacentHTML("beforebegin",_qh);
           var sc=document.getElementById("egpStartCard");if(sc)sc.remove();
           ov.classList.remove("egpWait");PP.t0=Date.now();
           window.__egPaperT=setInterval(function(){PP.left--;var t=document.getElementById("egpTm");if(t)t.textContent="\u23F1 "+ppFmt(PP.left);if(PP.left<=0)ppSubmit(true)},1000);
@@ -11854,7 +11860,8 @@ var HIST=[
  {at:D(2026,11,22,19,15),t:"new",title:"Every Premium option: 3 free uses for students",body:"Every Premium option now gives students 3 free uses first - Paper Mode, Study Mode, New Template, Listen Mode, Challenge a Friend, Snap & Solve, Record with MCQs (PDF), Only Record (PDF), Share Record, Full MCQs (PDF), the Searched + Solved folders, premium folders and subjects, and Web.Assist (AI Tutor). AI Urdu, AI Hint, Ask AI and E23 AI Search keep their 10 free MCQs. The website shows your free uses left each time, a use counts only when you actually use the option (for Paper Mode, when the paper starts), and after the free uses the Premium VIP sheet appears as before. While the Premium lock is OFF, everything stays free for everyone as it is now. Admins and managers also get a Clear all chat button and a delete button on every message inside Friendly Chat, each after confirming."},
  {at:D(2026,11,22,19,20),t:"fix",title:"Paper Mode MCQs stay fixed",body:"In Paper Mode, tapping an option now only selects your answer - no new MCQs are added during the paper and the total stays exactly as you selected it on the slip. Live bank updates also wait until you close the paper, so your paper never changes in the middle."},
  {at:D(2026,11,22,19,20),t:"new",title:"Transfer subjects and manage folders from the 3-dot menu",body:"Admins and managers can now transfer any subject - with all its chapters and MCQs - to another folder from the subject's 3-dot menu, and rename or delete a folder from the folder's own 3-dot menu. Deleting a folder never deletes MCQs: its subjects move safely to another folder of the same course, with the subject and MCQ count shown before you confirm. Searched topics stay protected in the Searched folder."},
- {at:D(2026,11,22,19,25),t:"fix",title:"Paper Mode shows all MCQs",body:"Paper Mode now shows all your selected MCQs on one page - scroll through the full paper with every question and its options, before and after you start. Choose All to see every MCQ of the subject, or pick a count and range and exactly those MCQs stay on the page. Timer, Answered count, shuffled options and negative marking work as before."}
+ {at:D(2026,11,22,19,25),t:"fix",title:"Paper Mode shows all MCQs",body:"Paper Mode now shows all your selected MCQs on one page - scroll through the full paper with every question and its options, before and after you start. Choose All to see every MCQ of the subject, or pick a count and range and exactly those MCQs stay on the page. Timer, Answered count, shuffled options and negative marking work as before."},
+ {at:D(2026,11,22,21,30),t:"fix",title:"Paper Mode: questions appear after Start, shuffle fixed",body:"In Paper Mode the questions no longer show below the Start button - you see only the exam slip and settings first, and all your selected MCQs appear on one page after you tap Start Paper. The Shuffle MCQs option now truly shuffles the question order when the paper starts (inside your selected range), along with the shuffled options, so every paper is different. Turn Shuffle OFF to attempt the questions in order."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17559,7 +17566,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=184;window.__EG_BUILD=BUILD;
+  var BUILD=185;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
