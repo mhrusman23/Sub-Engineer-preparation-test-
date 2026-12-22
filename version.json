@@ -1,6 +1,6 @@
 {
- "web": 183,
+ "web": 184,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 183: Paper Mode shows all selected MCQs on one page."
+ "note": "BUILD 184: PDF classic layout restored with MCQs set on the page; Paper Mode Shuffle MCQs option."
 }

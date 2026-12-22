@@ -2195,7 +2195,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +".egpLockCard .t2{font-size:13.5px;color:#C7D2EA;line-height:1.55;margin-top:6px}"
 +".egpLockCard .lkb{margin-top:12px;background:linear-gradient(180deg,#F5C542,#E9B93C);border:2px solid #0B6B6A;color:#4A3503;font:900 14.5px system-ui,sans-serif;border-radius:999px;padding:11px 20px;cursor:pointer}"
 +".egpPHd,.egpPFt{display:none}"
-+"@media print{.egpSheet{width:100%;box-sizing:border-box;padding:0 2mm 4mm}.egpQ{break-inside:avoid;page-break-inside:avoid;overflow-wrap:anywhere;word-break:break-word}.egpOs{display:block;margin-left:0}.egpOpt{display:flex;align-items:flex-start;max-width:100%;overflow-wrap:anywhere;word-break:break-word;line-height:1.45}.egpOpt .bb{margin-top:1px}.egpCand,.egpRes,.egpBrand{break-inside:avoid;page-break-inside:avoid;max-width:100%}.egpPHd{display:flex;position:fixed;top:0;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:2.5mm;background:#fff;z-index:5}.egpPHd svg{width:30px;height:30px;flex:none}.egpPHdTx{line-height:1.15}.egpPHdTx b{font:900 14.5px Georgia,serif;color:#17264C}.egpPHdTx b i{color:#0E7C7B;font-style:normal}.egpPHdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8;font-family:system-ui,sans-serif}.egpPHdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}.egpPFt{display:block;position:fixed;bottom:0;left:0;right:0;text-align:center;border-top:1.5px solid #E3E9F4;padding-top:2mm;font-size:10.5px;color:#66738C;background:#fff;z-index:5}.egpPFt b{color:#1B5FBF}.egpWmT{top:56mm}.egpLockCard .lkb{display:none!important}@page{size:A4;margin:17mm 11mm 15mm}}";
++"@media print{.egpPHd{display:flex;position:fixed;top:2mm;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:3mm;background:#fff;z-index:5}.egpPHd svg{width:30px;height:30px;flex:none}.egpPHdTx{line-height:1.15}.egpPHdTx b{font:900 14.5px Georgia,serif;color:#17264C}.egpPHdTx b i{color:#0E7C7B;font-style:normal}.egpPHdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8;font-family:system-ui,sans-serif}.egpPHdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}.egpPFt{display:block;position:fixed;bottom:2mm;left:0;right:0;text-align:center;border-top:1.5px solid #E3E9F4;padding-top:2.5mm;font-size:10.5px;color:#66738C;background:#fff;z-index:5}.egpPFt b{color:#1B5FBF}.egpWmT{top:56mm}.egpLockCard .lkb{display:none!important}@page{margin:16mm 11mm 15mm}}";
     document.head.appendChild(_st)}
     function wmTiles(){var s="";for(var i=0;i<12;i++)s+='<span class="egpWmTi">'+logoSvg("egpWmI")+"</span>";return '<div class="egpWmT">'+s+"</div>"}
     function logoSvg(cls){
@@ -2382,7 +2382,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       var cand=rows.map(function(r){return '<div class="row"><span class="lb">'+r[0]+'</span><span class="vl">'+r[1]+"</span></div>"}).join("");
       var stampHtml=info.verified?stampSvg("egpSt1"):((window.__vipLocked&&window.__vipLocked("paperMode"))?trialSvg():"");
       var qh=qs.map(function(q,qi){var os=q.opts.map(function(o,j){return '<span class="egpOpt" data-j="'+j+'"><span class="bb">'+(L4[j]||(j+1))+"</span>"+escH(o)+"</span>"}).join("");var ii=impInfo(q.text);return '<div class="egpQ" data-i="'+qi+'">'+(ii.imp?impStrip(ii.n):"")+'<div class="t"><b>Q.'+(qi+1)+"</b>"+escH(q.text)+'</div><div class="egpOs">'+os+"</div></div>"}).join("");
-      var blockN=qs.length,spanN=qs.length,selT=customT||60,selFrom=1,rangeBad=false;
+      var blockN=qs.length,spanN=qs.length,selT=customT||60,selFrom=1,rangeBad=false,shuffleOn=true;
       var tchips=[[30,"30 sec"],[60,"1 min"],[120,"2 min"],[180,"3 min"]].map(function(p){return '<button type="button" class="egpChip'+(p[0]===selT?" on":"")+'" data-t="'+p[0]+'">'+p[1]+"</button>"}).join("");
       var chips=[10,100,150,200,500,0].map(function(n){var dis=n&&n>qs.length;return '<button type="button" class="egpChip'+(n===0?" on":"")+'" data-n="'+n+'"'+(dis?" disabled":"")+'>'+(n===0?"All ("+qs.length+")":n)+"</button>"}).join("");
       var ov=document.createElement("div");ov.id="egPaper";
@@ -2397,7 +2397,8 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       +'<label>MCQs Range</label><div class="egpSel" id="egpRange"></div>'
       +'<label>Or write your own range</label><div class="egpRangeCustom"><span>From</span><input type="number" id="egpFromIn" min="1" max="'+qs.length+'" value="1"><span>To</span><input type="number" id="egpToIn" min="1" max="'+qs.length+'" value="'+qs.length+'"></div><div class="egpRangeErr" id="egpRangeErr"></div>'
       +'<label>Time per MCQ</label><div class="egpSel" id="egpSelT">'+tchips+'</div>'
-      +'<ul><li>Answer all questions. Skipped questions get no marks.</li><li>The timer starts when you tap Start Paper and the paper submits itself when time ends.</li><li>Options are shuffled in every paper.</li><li>All selected MCQs are shown below on this page - scroll to see the full paper.</li><li>No AI help during the paper \u2014 full exam style.</li><li>Tap Submit Paper at the end to see your detailed result.</li></ul>'
+      +'<label>Shuffle MCQs</label><div class="egpSel" id="egpShuf"><button type="button" class="egpChip on" data-sh="1">ON \u2014 questions shuffled</button><button type="button" class="egpChip" data-sh="0">OFF \u2014 in order</button></div>'
+      +'<ul><li>Answer all questions. Skipped questions get no marks.</li><li>The timer starts when you tap Start Paper and the paper submits itself when time ends.</li><li>Options are shuffled in every paper. Shuffle MCQs ON shuffles the questions too, inside your selected range.</li><li>All selected MCQs are shown below on this page - scroll to see the full paper.</li><li>No AI help during the paper \u2014 full exam style.</li><li>Tap Submit Paper at the end to see your detailed result.</li></ul>'
       +'<button type="button" class="egpStartBtn" id="egpStartBtn">Start Paper \u279C</button></div>'
       +qh
       +'<div class="egpFoot"><span id="egpFootC">Answered 0 / '+qs.length+'</span><button type="button" class="sb2" id="egpSub2">Submit Paper \u279C</button></div></div>';
@@ -2477,6 +2478,10 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         ov.querySelectorAll("#egpSelT .egpChip").forEach(function(c2){c2.classList.toggle("on",c2===ch)});
         ppUpd();
       })});
+      ov.querySelectorAll("#egpShuf .egpChip").forEach(function(ch){ch.addEventListener("click",function(){
+        shuffleOn=ch.getAttribute("data-sh")==="1";
+        ov.querySelectorAll("#egpShuf .egpChip").forEach(function(c2){c2.classList.toggle("on",c2===ch)});
+      })});
       document.getElementById("egpStartBtn").addEventListener("click",function(){
         function beginPaper(){
           if(PP.started)return;
@@ -2490,7 +2495,17 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
           if(!(customQs&&customQs.length)&&window.__useGate&&!window.__useGate("paperMode","Paper Mode"))return;
           var selTo=Math.min(qs.length,selFrom+spanN-1),aN=selTo-selFrom+1;
           PP.qs=PP.qs.slice(selFrom-1,selTo);PP.total=PP.qs.length;PP.started=true;PP.left=aN*selT;PP.selT=selT;
-          var _keep=0;ov.querySelectorAll(".egpQ").forEach(function(box){var di=+box.getAttribute("data-i");if(di<selFrom-1||di>=selTo)box.remove();else{box.setAttribute("data-i",_keep++);box.style.display=""}});
+          /* BUILD 184: Shuffle MCQs ON ho to sawalon ki tarteeb selected range ke
+             andar shuffle - marking data-i se judi hai, is liye DOM boxes bhi usi
+             tarteeb me lagte hain aur Q. number nayi tarteeb se banta hai. */
+          var _ord=PP.qs.map(function(q,qi){return qi});
+          if(shuffleOn){for(var _a=_ord.length-1;_a>0;_a--){var _b=Math.floor(Math.random()*(_a+1));var _t=_ord[_a];_ord[_a]=_ord[_b];_ord[_b]=_t}
+            PP.qs=_ord.map(function(qi){return PP.qs[qi]})}
+          var _boxes={};ov.querySelectorAll(".egpQ").forEach(function(box){var di=+box.getAttribute("data-i");if(di<selFrom-1||di>=selTo)box.remove();else _boxes[di-(selFrom-1)]=box});
+          var _sheet=ov.querySelector(".egpSheet"),_foot=ov.querySelector(".egpFoot");
+          _ord.forEach(function(origIdx,newIdx){var box=_boxes[origIdx];if(!box)return;box.setAttribute("data-i",newIdx);box.style.display="";
+            var _qb=box.querySelector(".t b");if(_qb)_qb.textContent="Q."+(newIdx+1);
+            if(_sheet&&_foot)_sheet.insertBefore(box,_foot)});
           var sc=document.getElementById("egpStartCard");if(sc)sc.remove();
           ov.classList.remove("egpWait");PP.t0=Date.now();
           window.__egPaperT=setInterval(function(){PP.left--;var t=document.getElementById("egpTm");if(t)t.textContent="\u23F1 "+ppFmt(PP.left);if(PP.left<=0)ppSubmit(true)},1000);
@@ -11834,6 +11849,7 @@ var HIST=[
  {at:D(2026,11,20,19,35),t:"fix",title:"Paper Mode slip is simpler",body:"The Paper Mode start slip no longer asks for your name or photo - your account name and photo already appear on the exam slip. You can also choose the MCQs Range now: pick how many MCQs, then choose which block to attempt - for example 1-100 first time and 101-200 next time. The ranges adjust automatically to the number of MCQs you select, and you can also write your own From and To numbers - for example MCQs 35 to 80. After the result, tap Paper of Wrong MCQs to attempt only the questions you got wrong again, with the same time per MCQ and negative marking."},
  {at:D(2026,11,20,19,45),t:"fix",title:"One edit updates the MCQ everywhere",body:"When an admin or manager corrects an MCQ - its statement, options or correct answer - every copy of that same question across the whole website is updated at once: Civil years, Most Important folders, Past Papers and every other place it appears. No old copy is left behind."},
  {at:D(2026,11,22,19,10),t:"fix",title:"Classic opens smoothly, Paper options shuffle, PDF fits the page",body:"Classic mode now opens once, smoothly, without flickering or reopening. In Paper Mode the options of every MCQ are shuffled in every paper, so the correct answer is not always in the same place - marking and the Wrong MCQs paper stay exact. Record with MCQs (PDF) now fits the page properly: questions and options stay inside the page, long text wraps, and nothing is cut off."},
+ {at:D(2026,11,22,19,25),t:"fix",title:"PDF back to the classic layout, Paper MCQs shuffle",body:"Record with MCQs (PDF), Full MCQs (PDF) and Paper print are back to the classic layout students know - the Engrgroup23 header and every MCQ appear in the PDF again, nothing missing. In Paper Mode there is a new Shuffle MCQs option on the slip (ON by default): the questions are shuffled inside your selected range, along with the shuffled options, so every paper is different. Turn it OFF to attempt the questions in order. The Wrong MCQs paper shuffles too."},
  {at:D(2026,11,20,19,55),t:"fix",title:"Paper Mode range check fixed",body:"If you write an invalid MCQs range in Paper Mode - for example From 80 and To 35 - the paper will no longer start with a wrong count. The slip clearly shows the range error and takes you back to the From and To boxes so you can fix the numbers first."},
  {at:D(2026,11,22,19,15),t:"new",title:"Every Premium option: 3 free uses for students",body:"Every Premium option now gives students 3 free uses first - Paper Mode, Study Mode, New Template, Listen Mode, Challenge a Friend, Snap & Solve, Record with MCQs (PDF), Only Record (PDF), Share Record, Full MCQs (PDF), the Searched + Solved folders, premium folders and subjects, and Web.Assist (AI Tutor). AI Urdu, AI Hint, Ask AI and E23 AI Search keep their 10 free MCQs. The website shows your free uses left each time, a use counts only when you actually use the option (for Paper Mode, when the paper starts), and after the free uses the Premium VIP sheet appears as before. While the Premium lock is OFF, everything stays free for everyone as it is now. Admins and managers also get a Clear all chat button and a delete button on every message inside Friendly Chat, each after confirming."},
  {at:D(2026,11,22,19,20),t:"fix",title:"Paper Mode MCQs stay fixed",body:"In Paper Mode, tapping an option now only selects your answer - no new MCQs are added during the paper and the total stays exactly as you selected it on the slip. Live bank updates also wait until you close the paper, so your paper never changes in the middle."},
@@ -14821,7 +14837,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 #egPrint .egwmTi:nth-child(6n+5){filter:hue-rotate(260deg) brightness(1.25) saturate(.65)}
 #egPrint .egwmTi:nth-child(6n){filter:hue-rotate(320deg) brightness(1.25) saturate(.7)}
 #egPrint .egwmTx{width:200px;font:800 32px Georgia,serif;white-space:nowrap;display:flex;align-items:center;justify-content:center}
-#egPrint .egpfoot{position:fixed;bottom:0;left:0;right:0;text-align:center;font:600 10.5px system-ui,sans-serif;color:rgba(90,107,130,.9);z-index:0}
+#egPrint .egpfoot{position:fixed;bottom:2mm;left:0;right:0;text-align:center;font:600 10.5px system-ui,sans-serif;color:rgba(90,107,130,.9);z-index:0}
 #egPrint .egphd{display:none}
 #egPrint .egphd img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
 #egPrint .egphdTx{line-height:1.15}
@@ -14832,18 +14848,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 #egPrint .egqr svg{width:100%;height:100%;display:block}
 @media print{
   body>*{display:none!important}
-  body>#egPrint{display:block!important;width:100%}
-  /* BUILD 179: PDF page-fit - 760px fixed width A4 printable width se bari thi,
-     MCQs right side se kat jate thay. Ab har cheez page ke andar, lamba text wrap,
-     MCQ card page ke beech me nahi tutta, header/footer content par nahi chadhte. */
-  #egPrint *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box;max-width:100%}
-  #egPrint .egcontent{width:100%;overflow-wrap:anywhere;word-break:break-word}
-  #egPrint .egPdfQ{break-inside:avoid;page-break-inside:avoid;overflow-wrap:anywhere;word-break:break-word}
-  #egPrint .egPdfOpt{break-inside:avoid;page-break-inside:avoid;overflow-wrap:anywhere;word-break:break-word;line-height:1.45}
-  #egPrint .egPdfHead{break-after:avoid;page-break-after:avoid}
-  #egPrint .egphd{display:flex;position:fixed;top:0;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:2.5mm;background:#fff;z-index:5}
-  #egPrint .egpfoot{background:#fff;padding-top:2mm;z-index:5}
-  @page{size:A4;margin:17mm 11mm 15mm}
+  body>#egPrint{display:block!important}
+  #egPrint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #egPrint .egphd{display:flex;position:fixed;top:2mm;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:3mm;background:#fff;z-index:5}
+  @page{margin:15mm 9mm 13mm}
 }
 </style>
 <script type="text/plain" data-lz="1">
@@ -14889,7 +14897,7 @@ function build(cfg,withMcqs,hist){
   var pass=cfg.pct>=50,L=logoSrc();
   var site=(window.__siteName?window.__siteName():"Engrgroup23");
   var credit=(window.__creditBy?window.__creditBy():"By Engr Usman Amjad & Engr Umar Sajjid");
-  var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>FREE & PAID PAST PAPERS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free & Paid Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;width:100%;max-width:100%;margin:0 auto">';
+  var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>FREE & PAID PAST PAPERS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free & Paid Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:100%;margin:0 auto">';
   h+='<div style="background:linear-gradient(135deg,#0A1730,#052E2D 60%,#081226);border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;border:1.5px solid #0E7C7B">'
     +(L?'<img src="'+L+'" style="width:84px;height:84px;border-radius:50%;border:2.5px solid #5FB5B3;object-fit:cover" alt="">':"")
     +'<div><div style="font-family:Georgia,serif;font-size:30px;font-weight:700;color:#5FB5B3;line-height:1.1">'+esc(site)+'</div>'
@@ -14927,14 +14935,14 @@ function build(cfg,withMcqs,hist){
     h+='<div style="font-family:Georgia,serif;font-size:20px;color:#0A5F5E;font-weight:700;margin:18px 0 4px;border-bottom:2px solid #5FB5B3;padding-bottom:6px">MCQ REVIEW</div>';
     (cfg.items||[]).forEach(function(it,i){
       var ok=it.mine!=null&&it.mine===it.ans;
-      h+='<div class="egPdfQ" style="border:1.5px solid #D9C58A;border-radius:12px;padding:12px 14px;margin-top:12px;background:#fff">'
-        +'<div class="egPdfHead" style="display:flex;gap:10px;align-items:flex-start"><span style="background:linear-gradient(135deg,#5FB5B3,#0E7C7B);color:#052E2D;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;white-space:nowrap;flex:none">QUESTION '+(i+1<10?"0":"")+(i+1)+'</span><b style="font-size:14.5px;line-height:1.45;flex:1;min-width:0;overflow-wrap:anywhere">'+esc(it.q)+'</b></div>';
+      h+='<div style="border:1.5px solid #D9C58A;border-radius:12px;padding:12px 14px;margin-top:12px;background:#fff;page-break-inside:avoid">'
+        +'<div style="display:flex;gap:10px;align-items:flex-start"><span style="background:linear-gradient(135deg,#5FB5B3,#0E7C7B);color:#052E2D;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;white-space:nowrap">QUESTION '+(i+1<10?"0":"")+(i+1)+'</span><b style="font-size:14.5px;line-height:1.45">'+esc(it.q)+'</b></div>';
       it.opts.forEach(function(o,oi){
         var isC=oi===it.ans,isM=oi===it.mine;
-        var st='padding:6px 10px;border-radius:8px;margin-top:6px;font-size:13.5px;overflow-wrap:anywhere;';
+        var st='padding:6px 10px;border-radius:8px;margin-top:6px;font-size:13.5px;';
         if(isC)st+='background:#DFF5E3;font-weight:700';
         else if(isM)st+='background:#FBE3DF;font-weight:700';
-        h+='<div class="egPdfOpt" style="'+st+'"><b>'+String.fromCharCode(65+oi)+'.</b> '+esc(o)+(isC?' <span style="color:#12994F">\u2713</span>':"")+(isM&&!isC?' <span style="color:#D33A2C">\u2717 your answer</span>':"")+'</div>';
+        h+='<div style="'+st+'"><b>'+String.fromCharCode(65+oi)+'.</b> '+esc(o)+(isC?' <span style="color:#12994F">\u2713</span>':"")+(isM&&!isC?' <span style="color:#D33A2C">\u2717 your answer</span>':"")+'</div>';
       });
       h+='<div style="margin-top:8px;font-size:12.5px">Your answer: <b>'+(it.mine==null?"(No answer)":String.fromCharCode(65+it.mine))+'</b> \u00b7 Correct answer: <b style="color:#12994F">'+String.fromCharCode(65+it.ans)+'</b>'+(ok?' <span style="color:#12994F;font-weight:800">\u2713 Correct</span>':' <span style="color:#D33A2C;font-weight:800">\u2717 Incorrect</span>')+'</div></div>';
     });
@@ -14965,7 +14973,7 @@ function buildFull(name,course,qs){
   var site=(window.__siteName?window.__siteName():"Engrgroup23");
   var credit=(window.__creditBy?window.__creditBy():"By Engr Usman Amjad & Engr Umar Sajjid");
   var link="https://ppscengr.com/#t="+slugify(name),svg=qrSvg(link);
-  var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>FREE & PAID PAST PAPERS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free & Paid Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;width:100%;max-width:100%;margin:0 auto">';
+  var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>FREE & PAID PAST PAPERS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free & Paid Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:100%;margin:0 auto">';
   h+='<div style="background:linear-gradient(135deg,#0A1730,#052E2D 60%,#081226);border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;border:1.5px solid #0E7C7B">'
     +(L?'<img src="'+L+'" style="width:84px;height:84px;border-radius:50%;border:2.5px solid #5FB5B3;object-fit:cover" alt="">':"")
     +'<div><div style="font-family:Georgia,serif;font-size:30px;font-weight:700;color:#5FB5B3;line-height:1.1">'+esc(site)+'</div>'
@@ -14976,11 +14984,11 @@ function buildFull(name,course,qs){
   h+='<div style="font-family:Georgia,serif;font-size:20px;color:#0A5F5E;font-weight:700;margin:18px 0 4px;border-bottom:2px solid #5FB5B3;padding-bottom:6px">ALL MCQs WITH ANSWERS</div>';
   qs.forEach(function(q,i){
     var ai=q.opts.indexOf(q.correct);if(ai<0)ai=0;
-    h+='<div class="egPdfQ" style="border:1.5px solid #D9C58A;border-radius:12px;padding:12px 14px;margin-top:12px;background:#fff">'
-      +'<div class="egPdfHead" style="display:flex;gap:10px;align-items:flex-start"><span style="background:linear-gradient(135deg,#5FB5B3,#0E7C7B);color:#052E2D;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;white-space:nowrap;flex:none">QUESTION '+(i+1<10?"0":"")+(i+1)+'</span><b style="font-size:14.5px;line-height:1.45;flex:1;min-width:0;overflow-wrap:anywhere">'+esc(q.q)+'</b></div>';
+    h+='<div style="border:1.5px solid #D9C58A;border-radius:12px;padding:12px 14px;margin-top:12px;background:#fff;page-break-inside:avoid">'
+      +'<div style="display:flex;gap:10px;align-items:flex-start"><span style="background:linear-gradient(135deg,#5FB5B3,#0E7C7B);color:#052E2D;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;white-space:nowrap">QUESTION '+(i+1<10?"0":"")+(i+1)+'</span><b style="font-size:14.5px;line-height:1.45">'+esc(q.q)+'</b></div>';
     q.opts.forEach(function(op,oi){
       var isC=oi===ai;
-      h+='<div class="egPdfOpt" style="padding:6px 10px;border-radius:8px;margin-top:6px;font-size:13.5px;overflow-wrap:anywhere;'+(isC?'background:#DFF5E3;font-weight:700':'')+'"><b>'+String.fromCharCode(65+oi)+'.</b> '+esc(op)+(isC?' <span style="color:#12994F">\u2713</span>':"")+'</div>';
+      h+='<div style="padding:6px 10px;border-radius:8px;margin-top:6px;font-size:13.5px;'+(isC?'background:#DFF5E3;font-weight:700':'')+'"><b>'+String.fromCharCode(65+oi)+'.</b> '+esc(op)+(isC?' <span style="color:#12994F">\u2713</span>':"")+'</div>';
     });
     h+='<div style="margin-top:8px;font-size:12.5px;color:#12994F;font-weight:700">Answer: '+String.fromCharCode(65+ai)+'. '+esc(q.correct)+'</div></div>';
   });
@@ -17551,7 +17559,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=183;window.__EG_BUILD=BUILD;
+  var BUILD=184;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
