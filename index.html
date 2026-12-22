@@ -2051,6 +2051,99 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     }catch(e){return []}
   };
 
+
+  /* ===== BUILD 187: Print themes + manual print settings (Admin/Manager only) =====
+     Students always get the default Two Columns / 14 per page print and never
+     see this picker. Admin/manager choose a theme, 1/2/3 columns, MCQs per
+     page, or write manual values (font, per page, columns, margin, spacing,
+     line spacing). Choice is remembered on this device. */
+  window.__egPrintSet=(function(){
+    var DEF={theme:"two14",cols:2,per:14,font:12,line:1.42,gap:5,margin:9,style:"compact"};
+    var THEMES=[
+      {id:"two14",name:"Two Columns \u2014 14 per page",desc:"Default exam-paper page, 2 MCQs in one row",cols:2,per:14,line:1.42,gap:5,margin:9,style:"compact"},
+      {id:"single",name:"1 Column \u2014 Large Font",desc:"One MCQ in one row, big easy reading, about 7 per page",cols:1,per:7,line:1.45,gap:7,margin:11,style:"card"},
+      {id:"clean",name:"Clean Exam Sheet",desc:"No boxes, only number + question + options, about 8 per page",cols:1,per:8,line:1.4,gap:4,margin:11,style:"clean"},
+      {id:"compact",name:"Compact Two Columns",desc:"Small font, about 20 MCQs per page, pages saved",cols:2,per:20,line:1.35,gap:3,margin:8,style:"compact"},
+      {id:"large",name:"Large Print",desc:"Biggest font, about 6 MCQs per page",cols:1,per:6,line:1.5,gap:8,margin:12,style:"card"}
+    ];
+    function clamp(v,a,b,d){v=parseFloat(v);if(!isFinite(v))return d;return Math.min(b,Math.max(a,v))}
+    function norm(s){s=s||{};var o={theme:String(s.theme||DEF.theme),cols:Math.round(clamp(s.cols,1,3,DEF.cols)),per:Math.round(clamp(s.per,4,30,DEF.per)),font:clamp(s.font,8.5,20,DEF.font),line:clamp(s.line,1.1,1.8,DEF.line),gap:clamp(s.gap,0,16,DEF.gap),margin:clamp(s.margin,5,20,DEF.margin),style:["compact","card","clean"].indexOf(s.style)>=0?s.style:"compact"};return o}
+    function fitFont(s){var rows=Math.max(1,Math.ceil(s.per/s.cols));var lines=s.cols===1?6:(s.cols===2?7:8.5);var f=(920/rows-s.gap*2)/(lines*s.line);f=Math.min(17,Math.max(8.5,f));return Math.round(f*2)/2}
+    function saved(){try{var s=JSON.parse(localStorage.getItem("eg23print")||"null");if(s)return norm(s)}catch(e){}return norm(DEF)}
+    function save(s){try{localStorage.setItem("eg23print",JSON.stringify(norm(s)))}catch(e){}}
+    function isAdmin(){try{if(localStorage.getItem("eg23pv")==="1")return false;var p=window.__PROFILE;return !!(p&&(p.role==="Admin"||p.role==="Manager"))}catch(e){return false}}
+    function applyStyle(s){
+      s=norm(s);
+      var old=document.getElementById("egPrintSetCss");if(old)old.remove();
+      var st=document.createElement("style");st.id="egPrintSetCss";
+      var q=s.font,o=Math.max(8.5,s.font-0.5),a=Math.max(8,s.font-1.5),g=s.gap,lh=s.line;
+      var cell=s.style==="clean"?"border-bottom:none;border-left:none!important":(s.style==="card"?"border:1px solid #D9C58A":"");
+      st.textContent=
+        "#egPrint .eg2q{font-size:"+q+"px;line-height:"+lh+"}"
+        +"#egPrint .eg2o{font-size:"+o+"px;line-height:"+lh+"}"
+        +"#egPrint .eg2a{font-size:"+a+"px}"
+        +"#egPrint .eg2c td{padding:"+g+"px 10px "+g+"px 0;"+cell+"}"
+        +"#egPrint .eg2c td+td{padding:"+g+"px 0 "+g+"px 10px}"
+        +"#egPaperPrint .egpQ .t{font-size:"+q+"px;line-height:"+lh+"}"
+        +"#egPaperPrint .egpOpt{font-size:"+o+"px;line-height:"+lh+"}"
+        +"#egPaperPrint .egpRev{font-size:"+a+"px}"
+        +"#egPaperPrint .egp2c td{padding:"+g+"px 10px "+g+"px 0;"+cell+"}"
+        +"#egPaperPrint .egp2c td+td{padding:"+g+"px 0 "+g+"px 10px}"
+        +"@media print{@page{margin:15mm "+s.margin+"mm 13mm;@bottom-right{content:\"Page \" counter(page);font:600 10px system-ui,sans-serif;color:#66738C}}}";
+      document.head.appendChild(st);
+      window.addEventListener("afterprint",function(){setTimeout(function(){var n=document.getElementById("egPrintSetCss");if(n)n.remove()},80)},{once:true});
+      return s;
+    }
+    function pick(cb){
+      if(!isAdmin()){cb(applyStyle(DEF));return}
+      var cur=saved();
+      var old=document.getElementById("egPrintPick");if(old)old.remove();
+      var ov=document.createElement("div");ov.id="egPrintPick";
+      ov.style.cssText="position:fixed;inset:0;z-index:3200;background:rgba(4,20,30,.62);overflow-y:auto;padding:14px 10px 30px;font-family:system-ui,Arial,sans-serif";
+      var th=THEMES.map(function(t){return '<button type="button" class="egppTheme" data-id="'+t.id+'" style="display:block;width:100%;text-align:left;margin:0 0 8px;padding:11px 13px;border-radius:12px;border:2px solid #D7E3E0;background:#fff;cursor:pointer"><b style="font-size:14.5px;color:#0A2E2D">'+t.name+'</b><span style="display:block;font-size:12px;color:#5F7373;margin-top:2px">'+t.desc+'</span></button>'}).join("");
+      var colChips=[1,2,3].map(function(c){return '<button type="button" class="egppCol" data-c="'+c+'" style="flex:1;padding:10px 4px;border-radius:11px;border:2px solid #D7E3E0;background:#fff;font-weight:800;font-size:13.5px;cursor:pointer">'+c+(c===1?" Column":" Columns")+'</button>'}).join("");
+      var perChips=[6,8,10,12,14,16,18,20].map(function(n){return '<button type="button" class="egppPer" data-n="'+n+'" style="padding:9px 13px;border-radius:99px;border:2px solid #D7E3E0;background:#fff;font-weight:800;font-size:13px;cursor:pointer">'+n+'</button>'}).join("");
+      function num(id,label,val,step){return '<label style="flex:1 1 30%;min-width:92px;font-size:12px;font-weight:700;color:#41527A">'+label+'<input id="'+id+'" type="number" step="'+step+'" value="'+val+'" style="display:block;width:100%;margin-top:4px;padding:9px;border:1.5px solid #C9D6E2;border-radius:10px;font-size:15px;font-weight:700;box-sizing:border-box"></label>'}
+      ov.innerHTML='<div style="max-width:560px;margin:0 auto;background:#FFFDF6;border-radius:16px;padding:16px 15px 14px;box-shadow:0 18px 44px rgba(0,0,0,.35);color:#14202E">'
+        +'<div style="font-size:17px;font-weight:900;color:#0A2E2D">\u{1F5A8} Print Settings</div>'
+        +'<div style="font-size:12.5px;color:#5F7373;margin:3px 0 12px">Admin / Manager only. Students always get the default Two Columns print. Your choice is remembered on this device.</div>'
+        +'<div style="font-size:12px;font-weight:900;letter-spacing:.06em;color:#0B6B6A;margin-bottom:7px">PRINT THEME</div>'+th
+        +'<div style="font-size:12px;font-weight:900;letter-spacing:.06em;color:#0B6B6A;margin:12px 0 7px">COLUMNS (MCQs in one row)</div><div style="display:flex;gap:8px">'+colChips+'</div>'
+        +'<div style="font-size:12px;font-weight:900;letter-spacing:.06em;color:#0B6B6A;margin:14px 0 7px">MCQs PER PAGE</div><div style="display:flex;gap:7px;flex-wrap:wrap">'+perChips+'</div>'
+        +'<div style="font-size:12px;font-weight:900;letter-spacing:.06em;color:#0B6B6A;margin:16px 0 7px">MANUAL SETTING (write your own values)</div>'
+        +'<div style="display:flex;gap:9px;flex-wrap:wrap">'
+        +num("egppFont","Font size (px)",cur.font,"0.5")+num("egppPerM","MCQs per page",cur.per,"1")+num("egppColsM","Columns (1-3)",cur.cols,"1")
+        +num("egppMargin","Page margin (mm)",cur.margin,"1")+num("egppGap","MCQ spacing (px)",cur.gap,"1")+num("egppLine","Line spacing",cur.line,"0.05")
+        +'</div>'
+        +'<div id="egppSum" style="margin-top:13px;background:#EFF8F7;border:1.5px solid #BFE0DD;border-radius:11px;padding:10px 12px;font-size:13.5px;font-weight:800;color:#0A4A48;text-align:center"></div>'
+        +'<div style="display:flex;gap:8px;margin-top:13px"><button type="button" id="egppReset" style="padding:12px 14px;border-radius:12px;border:2px solid #D7E3E0;background:#fff;font-weight:800;cursor:pointer">Reset</button>'
+        +'<button type="button" id="egppCancel" style="padding:12px 14px;border-radius:12px;border:2px solid #D7E3E0;background:#fff;font-weight:800;cursor:pointer">Cancel</button>'
+        +'<button type="button" id="egppGo" style="flex:1;padding:12px;border-radius:12px;border:0;background:linear-gradient(135deg,#5FB5B3,#0E7C7B);color:#fff;font-weight:900;font-size:15px;cursor:pointer">Print / PDF</button></div></div>';
+      document.body.appendChild(ov);
+      function paint(){
+        ov.querySelectorAll(".egppTheme").forEach(function(b){var on=b.getAttribute("data-id")===cur.theme;b.style.borderColor=on?"#0E7C7B":"#D7E3E0";b.style.background=on?"#EFF8F7":"#fff"});
+        ov.querySelectorAll(".egppCol").forEach(function(b){var on=+b.getAttribute("data-c")===cur.cols;b.style.borderColor=on?"#0E7C7B":"#D7E3E0";b.style.background=on?"#0E7C7B":"#fff";b.style.color=on?"#fff":"#14202E"});
+        ov.querySelectorAll(".egppPer").forEach(function(b){var on=+b.getAttribute("data-n")===cur.per;b.style.borderColor=on?"#0E7C7B":"#D7E3E0";b.style.background=on?"#0E7C7B":"#fff";b.style.color=on?"#fff":"#14202E"});
+        var set=function(id,v){var n=document.getElementById(id);if(n&&document.activeElement!==n)n.value=v};
+        set("egppFont",cur.font);set("egppPerM",cur.per);set("egppColsM",cur.cols);set("egppMargin",cur.margin);set("egppGap",cur.gap);set("egppLine",cur.line);
+        var sm=document.getElementById("egppSum");if(sm)sm.textContent=cur.cols+(cur.cols===1?" Column":" Columns")+" \u00B7 "+cur.per+" MCQs per page \u00B7 Font "+cur.font+"px";
+      }
+      function upd(auto){cur=norm(cur);if(auto)cur.font=fitFont(cur);save(cur);paint()}
+      ov.querySelectorAll(".egppTheme").forEach(function(b){b.addEventListener("click",function(){var t=THEMES.filter(function(x){return x.id===b.getAttribute("data-id")})[0];if(!t)return;cur={theme:t.id,cols:t.cols,per:t.per,font:0,line:t.line,gap:t.gap,margin:t.margin,style:t.style};upd(true)})});
+      ov.querySelectorAll(".egppCol").forEach(function(b){b.addEventListener("click",function(){cur.cols=+b.getAttribute("data-c");cur.theme="manual";upd(true)})});
+      ov.querySelectorAll(".egppPer").forEach(function(b){b.addEventListener("click",function(){cur.per=+b.getAttribute("data-n");cur.theme="manual";upd(true)})});
+      [["egppFont","font"],["egppPerM","per"],["egppColsM","cols"],["egppMargin","margin"],["egppGap","gap"],["egppLine","line"]].forEach(function(pr){
+        var n=document.getElementById(pr[0]);if(!n)return;
+        n.addEventListener("input",function(){cur[pr[1]]=parseFloat(n.value);cur.theme="manual";cur=norm(cur);save(cur);paint()});
+      });
+      document.getElementById("egppReset").addEventListener("click",function(){cur=norm(DEF);save(cur);paint()});
+      document.getElementById("egppCancel").addEventListener("click",function(){ov.remove()});
+      document.getElementById("egppGo").addEventListener("click",function(){cur=norm(cur);save(cur);ov.remove();cb(applyStyle(cur))});
+      paint();
+    }
+    return {pick:pick,def:function(){return norm(DEF)},isAdmin:isAdmin,applyStyle:applyStyle};
+  })();
+
   /* ===== BUILD 63: Study Mode (Design 3) + Paper Mode (Design 1) =====
      Study: subject ke sare MCQs aik scroll page par (PDF ki tarah), jawab pehle se
      lage hue, detail/example ke sath; student apni marzi se answers/details
@@ -2195,7 +2288,19 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +".egpLockCard .t2{font-size:13.5px;color:#C7D2EA;line-height:1.55;margin-top:6px}"
 +".egpLockCard .lkb{margin-top:12px;background:linear-gradient(180deg,#F5C542,#E9B93C);border:2px solid #0B6B6A;color:#4A3503;font:900 14.5px system-ui,sans-serif;border-radius:999px;padding:11px 20px;cursor:pointer}"
 +".egpPHd,.egpPFt{display:none}"
-+"@media print{.egpPHd{display:flex;position:fixed;top:2mm;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:3mm;background:#fff;z-index:5}.egpPHd svg{width:30px;height:30px;flex:none}.egpPHdTx{line-height:1.15}.egpPHdTx b{font:900 14.5px Georgia,serif;color:#17264C}.egpPHdTx b i{color:#0E7C7B;font-style:normal}.egpPHdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8;font-family:system-ui,sans-serif}.egpPHdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}.egpPFt{display:block;position:fixed;bottom:2mm;left:0;right:0;text-align:center;border-top:1.5px solid #E3E9F4;padding-top:2.5mm;font-size:10.5px;color:#66738C;background:#fff;z-index:5}.egpPFt b{color:#1B5FBF}.egpWmT{top:56mm}.egpLockCard .lkb{display:none!important}@page{margin:16mm 11mm 15mm}}";
++".egp2c{width:100%;border-collapse:collapse;table-layout:fixed;position:relative;z-index:1}"
++".egp2c td{width:50%;vertical-align:top;padding:5px 10px 5px 0;border-bottom:1px solid #E7DFC8}"
++".egp2c td+td{padding:5px 0 5px 10px;border-left:1px solid #D7E3E0}"
++".egp2c tr{page-break-inside:avoid;break-inside:avoid}"
++".egp2col .egpQ{margin-bottom:2px}"
++".egp2col .egpQ .t{font-size:12.5px;line-height:1.38;font-weight:700;overflow-wrap:break-word}"
++".egp2col .egpOs{display:block;margin:2px 0 0 14px}"
++".egp2col .egpOpt{display:block;font-size:12px;line-height:1.42;padding:0;overflow-wrap:break-word}"
++".egp2col .egpOpt .bb{display:none}"
++".egp2col .egpRev{font-size:11px;color:#5F7373;margin:2px 0 0 14px}"
++".egpBrandRow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap}"
++".egpBrandRow p{margin-top:0}"
++"@media print{#egPaperPrint .egpSheet{padding:6px 2px!important}#egPaperPrint .egpCand,#egPaperPrint .egpRes{page-break-inside:avoid;break-inside:avoid}.egpPHd{display:flex;position:fixed;top:2mm;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:3mm;background:#fff;z-index:5}.egpPHd svg{width:30px;height:30px;flex:none}.egpPHdTx{line-height:1.15}.egpPHdTx b{font:900 14.5px Georgia,serif;color:#17264C}.egpPHdTx b i{color:#0E7C7B;font-style:normal}.egpPHdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8;font-family:system-ui,sans-serif}.egpPHdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}.egpPFt{display:block;position:fixed;bottom:2mm;left:0;right:0;text-align:center;border-top:1.5px solid #E3E9F4;padding-top:2.5mm;font-size:10.5px;color:#66738C;background:#fff;z-index:5}.egpPFt b{color:#1B5FBF}.egpWmT{top:56mm}.egpLockCard .lkb{display:none!important}@page{margin:16mm 11mm 15mm;@bottom-right{content:\"Page \" counter(page);font:600 10px system-ui,sans-serif;color:#66738C}}}";
     document.head.appendChild(_st)}
     function wmTiles(){var s="";for(var i=0;i<12;i++)s+='<span class="egpWmTi">'+logoSvg("egpWmI")+"</span>";return '<div class="egpWmT">'+s+"</div>"}
     function logoSvg(cls){
@@ -2300,6 +2405,10 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function ppPaint(qi){var box=document.querySelector('#egPaper .egpQ[data-i="'+qi+'"]');if(!box)return;box.querySelectorAll(".egpOpt").forEach(function(o,j){o.classList.toggle("sel",PP.ans[qi]===j)})}
     function ppBar(){var _a=ppCount(),_tot=PP.total||PP.qs.length,_t="Answered "+_a+" / "+_tot+" \u00b7 Remaining "+Math.max(0,_tot-_a);var c=document.getElementById("egpCnt");if(c)c.textContent=_t;var f=document.getElementById("egpFootC");if(f)f.textContent=_t}
     function ppPrint(){
+      if(PP._recOnly||!window.__egPrintSet){ppPrintGo(null);return}
+      window.__egPrintSet.pick(function(s){ppPrintGo(s)});
+    }
+    function ppPrintGo(PS){
       try{
         var ov=document.getElementById("egPaper");if(!ov||(ov.classList.contains("egpLock")&&!PP._recOnly)){window.print();return}
         var sheet=ov.querySelector(".egpSheet");if(!sheet){window.print();return}
@@ -2307,6 +2416,18 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         var cl=sheet.cloneNode(true);cl.id="egPaperPrint";
         cl.querySelectorAll(".row2,.egpFoot,#egpLockCard,.lkb").forEach(function(x){x.remove()});
         if(PP._recOnly)cl.querySelectorAll(".egpQ").forEach(function(x){x.remove()});
+        else{/* BUILD 187: Paper Print theme columns + MCQs-per-page chunks (table, print-safe) */
+          var _qs=Array.prototype.slice.call(cl.querySelectorAll(".egpQ"));
+          if(_qs.length>1){var _cols=(PS&&PS.cols)||2,_per=(PS&&PS.per)||14;
+            for(var _c0=0;_c0<_qs.length;_c0+=_per){var _tb=document.createElement("table");_tb.className="egp2c";
+              if(_c0+_per<_qs.length)_tb.style.pageBreakAfter="always";
+              for(var _i=_c0;_i<Math.min(_c0+_per,_qs.length);_i+=_cols){var _tr=document.createElement("tr");
+                for(var _j=0;_j<_cols;_j++){var _td=document.createElement("td");_td.style.width=(100/_cols)+"%";if(_qs[_i+_j])_td.appendChild(_qs[_i+_j]);_tr.appendChild(_td)}
+                _tb.appendChild(_tr)}
+              cl.appendChild(_tb)}
+            cl.classList.add("egp2col")}}
+        /* BUILD 186: header logo beside name, one line */
+        var _br=cl.querySelector(".egpBrand");if(_br)_br.classList.add("egpBrandRow");
         document.body.appendChild(cl);
         ov.classList.add("egpOff");
         var done=false;function clean(){if(done)return;done=true;if(cl.parentNode)cl.remove();ov.classList.remove("egpOff")}
@@ -11861,7 +11982,9 @@ var HIST=[
  {at:D(2026,11,22,19,20),t:"fix",title:"Paper Mode MCQs stay fixed",body:"In Paper Mode, tapping an option now only selects your answer - no new MCQs are added during the paper and the total stays exactly as you selected it on the slip. Live bank updates also wait until you close the paper, so your paper never changes in the middle."},
  {at:D(2026,11,22,19,20),t:"new",title:"Transfer subjects and manage folders from the 3-dot menu",body:"Admins and managers can now transfer any subject - with all its chapters and MCQs - to another folder from the subject's 3-dot menu, and rename or delete a folder from the folder's own 3-dot menu. Deleting a folder never deletes MCQs: its subjects move safely to another folder of the same course, with the subject and MCQ count shown before you confirm. Searched topics stay protected in the Searched folder."},
  {at:D(2026,11,22,19,25),t:"fix",title:"Paper Mode shows all MCQs",body:"Paper Mode now shows all your selected MCQs on one page - scroll through the full paper with every question and its options, before and after you start. Choose All to see every MCQ of the subject, or pick a count and range and exactly those MCQs stay on the page. Timer, Answered count, shuffled options and negative marking work as before."},
- {at:D(2026,11,22,21,30),t:"fix",title:"Paper Mode: questions appear after Start, shuffle fixed",body:"In Paper Mode the questions no longer show below the Start button - you see only the exam slip and settings first, and all your selected MCQs appear on one page after you tap Start Paper. The Shuffle MCQs option now truly shuffles the question order when the paper starts (inside your selected range), along with the shuffled options, so every paper is different. Turn Shuffle OFF to attempt the questions in order."}
+ {at:D(2026,11,22,21,30),t:"fix",title:"Paper Mode: questions appear after Start, shuffle fixed",body:"In Paper Mode the questions no longer show below the Start button - you see only the exam slip and settings first, and all your selected MCQs appear on one page after you tap Start Paper. The Shuffle MCQs option now truly shuffles the question order when the paper starts (inside your selected range), along with the shuffled options, so every paper is different. Turn Shuffle OFF to attempt the questions in order."},
+ {at:D(2026,11,22,21,35),t:"fix",title:"PDFs now print in two neat columns",body:"Record with MCQs (PDF), Full MCQs (PDF) and Paper Print now use the new two-column compact page: MCQs fill the full page in two columns like a proper exam paper, the logo sits beside the Engrgroup23 name in one line, and nothing is cut off at the top or bottom - every MCQ, header and footer prints complete, with page numbers."},
+ {at:D(2026,11,22,21,45),t:"new",title:"Print themes and manual print settings for Admin and Manager",body:"Before printing Record with MCQs (PDF), Full MCQs (PDF) or Paper Print, admins and managers now get Print Settings: 5 print themes (Two Columns 14 per page, 1 Column Large Font, Clean Exam Sheet, Compact Two Columns about 20 per page, and Large Print), 1, 2 or 3 Columns (how many MCQs sit in one row), MCQs per page chips, and a Manual Setting where they can write their own font size, MCQs per page, columns, page margin, MCQ spacing and line spacing, with a Reset button. The choice is remembered on that device and the page adjusts to fit, with the header, footer and page number complete and nothing cut off. Students do not see these settings - they always get the default two-column print."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -14852,13 +14975,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 #egPrint .egphdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8}
 #egPrint .egphdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}
 #egPrint .egcontent{position:relative;z-index:1}
+#egPrint .eg2c{width:100%;border-collapse:collapse;table-layout:fixed}
+#egPrint .eg2c td{width:50%;vertical-align:top;padding:5px 10px 5px 0;border-bottom:1px solid #E7DFC8}
+#egPrint .eg2c td+td{padding:5px 0 5px 10px;border-left:1px solid #D7E3E0}
+#egPrint .eg2c tr{page-break-inside:avoid;break-inside:avoid}
+#egPrint .eg2q{font-size:12.5px;font-weight:700;line-height:1.38;color:#14202E;overflow-wrap:break-word}
+#egPrint .eg2q b{color:#0E7C7B}
+#egPrint .eg2o{font-size:12px;line-height:1.42;margin:1px 0 0 14px;color:#26313D;overflow-wrap:break-word}
+#egPrint .eg2o b{color:#8A6D00}
+#egPrint .eg2o .ok{background:#DFF5E3;font-weight:700;border-radius:4px;padding:0 3px}
+#egPrint .eg2o .bad{background:#FBE3DF;font-weight:700;border-radius:4px;padding:0 3px}
+#egPrint .eg2a{font-size:11px;margin:2px 0 0 14px;color:#5F7373}
 #egPrint .egqr svg{width:100%;height:100%;display:block}
 @media print{
   body>*{display:none!important}
   body>#egPrint{display:block!important}
   #egPrint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   #egPrint .egphd{display:flex;position:fixed;top:2mm;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:3mm;background:#fff;z-index:5}
-  @page{margin:15mm 9mm 13mm}
+  @page{margin:15mm 9mm 13mm;@bottom-right{content:"Page " counter(page);font:600 10px system-ui,sans-serif;color:#66738C}}
 }
 </style>
 <script type="text/plain" data-lz="1">
@@ -14900,15 +15034,17 @@ function qrBlock(title){
   return '<div style="display:flex;gap:14px;align-items:center;border:1.5px dashed #0E7C7B;border-radius:12px;padding:10px 14px;margin-top:12px;background:#FFFDF4"><div class="egqr" style="width:86px;height:86px;flex:none">'+svg+'</div><div><div style="font-weight:800;font-size:14.5px">Scan to open this test</div><div style="font-size:12px;color:#5F7373;margin-top:2px">Point your camera at the code \u2014 this same test opens on the website.</div><div style="font-size:12px;color:#0A5F5E;font-weight:700;margin-top:3px">'+esc(link)+'</div></div></div>';
 }
 function row(k,v){return '<div style="display:flex;gap:8px;margin-top:9px;font-size:13.5px"><span style="color:#5F7373;min-width:118px">'+k+':</span><b>'+esc(v)+'</b></div>'}
-function build(cfg,withMcqs,hist){
+/* BUILD 186: Two Column Compact PDF (Usman pick option 2) — table pairs, mobile-print safe */
+function mcqTable(cards,PS){var cols=(PS&&PS.cols)||2,per=(PS&&PS.per)||14,h="";for(var c0=0;c0<cards.length;c0+=per){h+='<table class="eg2c"'+(c0+per<cards.length?' style="page-break-after:always"':"")+">";for(var i=c0;i<Math.min(c0+per,cards.length);i+=cols){h+="<tr>";for(var j=0;j<cols;j++)h+='<td style="width:'+(100/cols)+'%">'+(cards[i+j]||"")+"</td>";h+="</tr>"}h+="</table>"}return h}
+function build(cfg,withMcqs,hist,PS){
   var pass=cfg.pct>=50,L=logoSrc();
   var site=(window.__siteName?window.__siteName():"Engrgroup23");
   var credit=(window.__creditBy?window.__creditBy():"By Engr Usman Amjad & Engr Umar Sajjid");
   var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>FREE & PAID PAST PAPERS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free & Paid Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:100%;margin:0 auto">';
-  h+='<div style="background:linear-gradient(135deg,#0A1730,#052E2D 60%,#081226);border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;border:1.5px solid #0E7C7B">'
-    +(L?'<img src="'+L+'" style="width:84px;height:84px;border-radius:50%;border:2.5px solid #5FB5B3;object-fit:cover" alt="">':"")
-    +'<div><div style="font-family:Georgia,serif;font-size:30px;font-weight:700;color:#5FB5B3;line-height:1.1">'+esc(site)+'</div>'
-    +'<div style="font-family:Georgia,serif;font-size:19px;color:#F3E5C0;margin-top:3px">'+(withMcqs?"Test Record with MCQs":"Student Test Record")+'</div>'
+  h+='<div style="background:linear-gradient(135deg,#0A1730,#052E2D 60%,#081226);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:12px;border:1.5px solid #0E7C7B">'
+    +(L?'<img src="'+L+'" style="width:52px;height:52px;flex:none;border-radius:50%;border:2.5px solid #5FB5B3;object-fit:cover" alt="">':"")
+    +'<div style="min-width:0"><div style="font-family:Georgia,serif;font-size:24px;font-weight:700;color:#5FB5B3;line-height:1.1;white-space:nowrap">'+esc(site)+'</div>'
+    +'<div style="font-family:Georgia,serif;font-size:15.5px;color:#F3E5C0;margin-top:2px">'+(withMcqs?"Test Record with MCQs":"Student Test Record")+'</div>'
     +'<div style="font-size:11.5px;color:#9FB2CC;margin-top:5px;letter-spacing:1.5px">&#10022; VIP STUDENT RECORD &#10022;</div></div></div>';
     h+=studentBlock();
     h+=qrBlock(cfg.title);
@@ -14939,20 +15075,18 @@ function build(cfg,withMcqs,hist){
     }
   }else{
     h+='<div style="background:linear-gradient(90deg,#0E7C7B,#5FB5B3);border-radius:10px;padding:10px 16px;margin-top:12px;font-weight:700;font-size:14px;color:#052E2D;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center"><span>'+esc(cfg.title)+(cfg.course?" \u2014 "+esc(cfg.course):"")+'</span><span>\u00b7 '+fdate(cfg.ts)+'</span><span>\u00b7 Time '+fmts(cfg.secs)+'</span><span>\u00b7 Score '+cfg.pct+'%</span><span style="background:'+(pass?"#12994F":"#D33A2C")+';color:#fff;padding:2px 12px;border-radius:999px;font-size:12px">'+(pass?"\u2713 PASS":"\u2717 FAIL")+'</span></div>';
-    h+='<div style="font-family:Georgia,serif;font-size:20px;color:#0A5F5E;font-weight:700;margin:18px 0 4px;border-bottom:2px solid #5FB5B3;padding-bottom:6px">MCQ REVIEW</div>';
-    (cfg.items||[]).forEach(function(it,i){
+    h+='<div style="font-family:Georgia,serif;font-size:17px;color:#0A5F5E;font-weight:700;margin:14px 0 2px;border-bottom:2px solid #5FB5B3;padding-bottom:5px">MCQ REVIEW</div>';
+    var _cards=(cfg.items||[]).map(function(it,i){
       var ok=it.mine!=null&&it.mine===it.ans;
-      h+='<div style="border:1.5px solid #D9C58A;border-radius:12px;padding:12px 14px;margin-top:12px;background:#fff;page-break-inside:avoid">'
-        +'<div style="display:flex;gap:10px;align-items:flex-start"><span style="background:linear-gradient(135deg,#5FB5B3,#0E7C7B);color:#052E2D;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;white-space:nowrap">QUESTION '+(i+1<10?"0":"")+(i+1)+'</span><b style="font-size:14.5px;line-height:1.45">'+esc(it.q)+'</b></div>';
+      var c='<div class="eg2q"><b>Q.'+(i+1)+'</b> '+esc(it.q)+'</div><div class="eg2o">';
       it.opts.forEach(function(o,oi){
         var isC=oi===it.ans,isM=oi===it.mine;
-        var st='padding:6px 10px;border-radius:8px;margin-top:6px;font-size:13.5px;';
-        if(isC)st+='background:#DFF5E3;font-weight:700';
-        else if(isM)st+='background:#FBE3DF;font-weight:700';
-        h+='<div style="'+st+'"><b>'+String.fromCharCode(65+oi)+'.</b> '+esc(o)+(isC?' <span style="color:#12994F">\u2713</span>':"")+(isM&&!isC?' <span style="color:#D33A2C">\u2717 your answer</span>':"")+'</div>';
+        c+='<div'+(isC?' class="ok"':isM?' class="bad"':'')+'><b>'+String.fromCharCode(65+oi)+')</b> '+esc(o)+(isC?' <span style="color:#12994F">\u2713</span>':"")+(isM&&!isC?' <span style="color:#D33A2C">\u2717 your answer</span>':"")+'</div>';
       });
-      h+='<div style="margin-top:8px;font-size:12.5px">Your answer: <b>'+(it.mine==null?"(No answer)":String.fromCharCode(65+it.mine))+'</b> \u00b7 Correct answer: <b style="color:#12994F">'+String.fromCharCode(65+it.ans)+'</b>'+(ok?' <span style="color:#12994F;font-weight:800">\u2713 Correct</span>':' <span style="color:#D33A2C;font-weight:800">\u2717 Incorrect</span>')+'</div></div>';
+      c+='</div><div class="eg2a">Your answer: <b>'+(it.mine==null?"(No answer)":String.fromCharCode(65+it.mine))+'</b> \u00b7 Correct: <b style="color:#12994F">'+String.fromCharCode(65+it.ans)+'</b>'+(ok?' <span style="color:#12994F;font-weight:800">\u2713</span>':' <span style="color:#D33A2C;font-weight:800">\u2717</span>')+'</div>';
+      return c;
     });
+    h+=mcqTable(_cards,PS);
   }
   h+='<div style="margin-top:18px;border-top:1.5px solid #D9C58A;padding-top:9px;font-size:11.5px;color:#5F7373;text-align:center">'+esc(credit)+' \u00b7 '+esc(site)+' \u00b7 ppscengr.com<br>Document generated '+fdate(Date.now())+' \u00b7 Official VIP student record</div>';
   h+='</div></div>';
@@ -14960,14 +15094,17 @@ function build(cfg,withMcqs,hist){
 }
 window.__egPdf=function(cfg,withMcqs){
   cfg=cfg||{};
-  var go=function(hist){
+  var go=function(hist,PS){
     var host=document.getElementById("egPrint");
     if(!host){host=document.createElement("div");host.id="egPrint";document.body.appendChild(host)}
-    host.innerHTML=build(cfg,!!withMcqs,hist||[]);
+    host.innerHTML=build(cfg,!!withMcqs,hist||[],PS);
     setTimeout(function(){window.print()},60);
   };
-  if(window.__hxGetHist){window.__hxGetHist().then(function(l){go(Array.isArray(l)?l:[])}).catch(function(){go([])})}
-  else go([]);
+  var start=function(PS){
+    if(window.__hxGetHist){window.__hxGetHist().then(function(l){go(Array.isArray(l)?l:[],PS)}).catch(function(){go([],PS)})}
+    else go([],PS);
+  };
+  if(withMcqs&&window.__egPrintSet)window.__egPrintSet.pick(start);else start(null);
 };
 function printHtml(htmlStr){
   var host=document.getElementById("egPrint");
@@ -14975,30 +15112,31 @@ function printHtml(htmlStr){
   host.innerHTML=htmlStr;
   setTimeout(function(){window.print()},60);
 }
-function buildFull(name,course,qs){
+function buildFull(name,course,qs,PS){
   var L=logoSrc();
   var site=(window.__siteName?window.__siteName():"Engrgroup23");
   var credit=(window.__creditBy?window.__creditBy():"By Engr Usman Amjad & Engr Umar Sajjid");
   var link="https://ppscengr.com/#t="+slugify(name),svg=qrSvg(link);
   var h=wmHtml(L,site)+'<div class="egphd">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>FREE & PAID PAST PAPERS</span></div><div class="egphdLink">ppscengr.com</div></div><div class="egpfoot">\u{1F310} <b>ppscengr.com</b> \u2014 '+esc(site)+' \u00b7 Free & Paid Past Papers & Solved MCQs</div><div class="egcontent"><div style="font-family:system-ui,Arial,sans-serif;color:#14202E;max-width:100%;margin:0 auto">';
-  h+='<div style="background:linear-gradient(135deg,#0A1730,#052E2D 60%,#081226);border-radius:14px;padding:20px 22px;display:flex;align-items:center;gap:16px;border:1.5px solid #0E7C7B">'
-    +(L?'<img src="'+L+'" style="width:84px;height:84px;border-radius:50%;border:2.5px solid #5FB5B3;object-fit:cover" alt="">':"")
-    +'<div><div style="font-family:Georgia,serif;font-size:30px;font-weight:700;color:#5FB5B3;line-height:1.1">'+esc(site)+'</div>'
-    +'<div style="font-family:Georgia,serif;font-size:19px;color:#F3E5C0;margin-top:3px">Full MCQs \u2014 '+esc(name)+'</div>'
+  h+='<div style="background:linear-gradient(135deg,#0A1730,#052E2D 60%,#081226);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:12px;border:1.5px solid #0E7C7B">'
+    +(L?'<img src="'+L+'" style="width:52px;height:52px;flex:none;border-radius:50%;border:2.5px solid #5FB5B3;object-fit:cover" alt="">':"")
+    +'<div style="min-width:0"><div style="font-family:Georgia,serif;font-size:24px;font-weight:700;color:#5FB5B3;line-height:1.1;white-space:nowrap">'+esc(site)+'</div>'
+    +'<div style="font-family:Georgia,serif;font-size:15.5px;color:#F3E5C0;margin-top:2px">Full MCQs \u2014 '+esc(name)+'</div>'
     +'<div style="font-size:11.5px;color:#9FB2CC;margin-top:5px;letter-spacing:1.5px">&#10022; PREMIUM DOWNLOAD &#10022;</div></div></div>';
   h+='<div style="background:linear-gradient(90deg,#0E7C7B,#5FB5B3);border-radius:10px;padding:10px 16px;margin-top:12px;font-weight:700;font-size:14px;color:#052E2D;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center"><span>'+esc(name)+(course?" \u2014 "+esc(course):"")+'</span><span>\u00b7 Total '+qs.length+' MCQs</span><span>\u00b7 '+fdate(Date.now())+'</span></div>';
   if(svg)h+='<div style="display:flex;gap:14px;align-items:center;border:1.5px dashed #0E7C7B;border-radius:12px;padding:10px 14px;margin-top:12px;background:#FFFDF4"><div class="egqr" style="width:86px;height:86px;flex:none">'+svg+'</div><div><div style="font-weight:800;font-size:14.5px">Scan to open this test</div><div style="font-size:12px;color:#5F7373;margin-top:2px">Point your camera at the code \u2014 this same test opens on the website.</div><div style="font-size:12px;color:#0A5F5E;font-weight:700;margin-top:3px">'+esc(link)+'</div></div></div>';
-  h+='<div style="font-family:Georgia,serif;font-size:20px;color:#0A5F5E;font-weight:700;margin:18px 0 4px;border-bottom:2px solid #5FB5B3;padding-bottom:6px">ALL MCQs WITH ANSWERS</div>';
-  qs.forEach(function(q,i){
+  h+='<div style="font-family:Georgia,serif;font-size:17px;color:#0A5F5E;font-weight:700;margin:14px 0 2px;border-bottom:2px solid #5FB5B3;padding-bottom:5px">ALL MCQs WITH ANSWERS</div>';
+  var _fcards=qs.map(function(q,i){
     var ai=q.opts.indexOf(q.correct);if(ai<0)ai=0;
-    h+='<div style="border:1.5px solid #D9C58A;border-radius:12px;padding:12px 14px;margin-top:12px;background:#fff;page-break-inside:avoid">'
-      +'<div style="display:flex;gap:10px;align-items:flex-start"><span style="background:linear-gradient(135deg,#5FB5B3,#0E7C7B);color:#052E2D;font-size:11px;font-weight:800;padding:3px 9px;border-radius:6px;white-space:nowrap">QUESTION '+(i+1<10?"0":"")+(i+1)+'</span><b style="font-size:14.5px;line-height:1.45">'+esc(q.q)+'</b></div>';
+    var c='<div class="eg2q"><b>Q.'+(i+1)+'</b> '+esc(q.q)+'</div><div class="eg2o">';
     q.opts.forEach(function(op,oi){
       var isC=oi===ai;
-      h+='<div style="padding:6px 10px;border-radius:8px;margin-top:6px;font-size:13.5px;'+(isC?'background:#DFF5E3;font-weight:700':'')+'"><b>'+String.fromCharCode(65+oi)+'.</b> '+esc(op)+(isC?' <span style="color:#12994F">\u2713</span>':"")+'</div>';
+      c+='<div'+(isC?' class="ok"':'')+'><b>'+String.fromCharCode(65+oi)+')</b> '+esc(op)+(isC?' <span style="color:#12994F">\u2713</span>':"")+'</div>';
     });
-    h+='<div style="margin-top:8px;font-size:12.5px;color:#12994F;font-weight:700">Answer: '+String.fromCharCode(65+ai)+'. '+esc(q.correct)+'</div></div>';
+    c+='</div><div class="eg2a" style="color:#12994F;font-weight:700">Answer: '+String.fromCharCode(65+ai)+'. '+esc(q.correct)+'</div>';
+    return c;
   });
+  h+=mcqTable(_fcards,PS);
   h+='<div style="margin-top:18px;border-top:1.5px solid #D9C58A;padding-top:9px;font-size:11.5px;color:#5F7373;text-align:center">'+esc(credit)+' \u00b7 '+esc(site)+' \u00b7 ppscengr.com<br>Document generated '+fdate(Date.now())+' \u00b7 Full MCQs download</div>';
   h+='</div></div>';
   return h;
@@ -15030,7 +15168,8 @@ window.__egCert=function(cfg){
 window.__egFullPdf=function(name,course){
   var qs=[];try{qs=window.__bankQsByName?window.__bankQsByName(name):[]}catch(e){}
   if(!qs||!qs.length){alert("No MCQs found for this subject yet.");return}
-  printHtml(buildFull(name,course,qs));
+  if(window.__egPrintSet)window.__egPrintSet.pick(function(PS){printHtml(buildFull(name,course,qs,PS))});
+  else printHtml(buildFull(name,course,qs));
 };
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function wrapC(x,text,cx,y,maxW,lh,maxLines){
@@ -17566,7 +17705,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=185;window.__EG_BUILD=BUILD;
+  var BUILD=187;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){

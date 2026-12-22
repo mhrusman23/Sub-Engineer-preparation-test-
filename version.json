@@ -1,6 +1,6 @@
 {
- "web": 185,
+ "web": 187,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 185: Paper Mode questions appear after Start (hidden on slip); Shuffle MCQs truly shuffles at Start."
+ "note": "BUILD 187: Print themes + manual print settings for admin/manager (5 themes, 1/2/3 columns, MCQs per page, manual font/margin/spacing, reset); students keep default two-column print."
 }
