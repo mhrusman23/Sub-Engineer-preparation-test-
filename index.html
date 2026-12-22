@@ -2330,7 +2330,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     window.__paperGo=function(i,customQs,customTitle,customT){i=+i;var sb=SUB[i];if(!sb)return;var qs;
       if(customQs&&customQs.length){qs=customQs.slice()}
       else{if(!guardIdx(i)){if(window.__vipShow)window.__vipShow(sb.name);return}qs=qsOfIdx(i);if(!qs.length){var _tc=(window.__trueCounts&&window.__trueCounts.sub&&window.__trueCounts.sub[i])||0;if((window.__bankPartial||_tc>0)&&(window.__paperRetry=(window.__paperRetry||0)+1)<=40){setTimeout(function(){window.__paperGo(i)},700);return}window.__paperRetry=0;alert(_tc>0?"MCQs are still loading in the background - please wait a few seconds and try Paper Mode again.":"This subject has no MCQs yet \u2014 Paper Mode needs MCQs.");return}window.__paperRetry=0;
-      if(window.__useGate&&!window.__useGate("paperMode","Paper Mode"))return}
+      if(window.__useDeny&&!window.__useDeny("paperMode","Paper Mode"))return}
       closeModes();var pTitle=customTitle||sb.name;
       /* BUILD 179: har paper me har MCQ ke options shuffle - sahi jawab flag se
          track hota hai (duplicate option text par bhi marking sahi), sawalon ki
@@ -2362,6 +2362,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       +'<div class="egpCand"><div class="egpLeft"><div class="egpPh"><div class="av">'+escH(ini)+'</div><span>PHOTO</span>'+photo+'</div>'+stampHtml+'</div><div class="egpDet">'+cand+"</div></div>"
       +'<div class="egpRes" id="egpRes"></div>'
       +'<div class="egpStartCard" id="egpStartCard"><h3>\u{1F4C4} Full Exam \u00b7 '+escH(pTitle)+'</h3>'
+      +(window.__vipLocked&&window.__vipLocked("paperMode")?'<div id="egpFreeLeft" style="font-weight:800;color:#0A5F5E;margin:2px 0 6px">\u2726 Paper Mode \u2014 Free uses left: '+(window.__useLeft?window.__useLeft("paperMode"):3)+'</div>':"")
       +'<div id="egpSum"><b>'+qs.length+' MCQs</b> \u00b7 <b>'+qs.length+' marks</b> \u00b7 <b>'+qs.length+' minutes</b> \u00b7 Negative marking <b>\u22120.25</b> per wrong answer</div>'
       +'<label>Select MCQs</label><div class="egpSel" id="egpSel">'+chips+'</div>'
       +'<label>MCQs Range</label><div class="egpSel" id="egpRange"></div>'
@@ -2453,6 +2454,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
             if(badEl&&badEl.focus)setTimeout(function(){try{badEl.focus({preventScroll:true});badEl.select()}catch(e){}},350);
             return;
           }
+          if(!(customQs&&customQs.length)&&window.__useGate&&!window.__useGate("paperMode","Paper Mode"))return;
           var selTo=Math.min(qs.length,selFrom+spanN-1),aN=selTo-selFrom+1;
           PP.qs=PP.qs.slice(selFrom-1,selTo);PP.left=aN*selT;PP.selT=selT;
           var _keep=0;ov.querySelectorAll(".egpQ").forEach(function(box){var di=+box.getAttribute("data-i");if(di<selFrom-1||di>=selTo)box.remove();else box.setAttribute("data-i",_keep++)});
@@ -5129,65 +5131,84 @@ function vipShow(what){
   const cl=el("button","btn","Close");cl.type="button";cl.style.cssText="margin-top:14px;background:linear-gradient(135deg,#5FB5B3,#0E7C7B);color:#052E2D;font-weight:800;border:none;padding:10px 26px;border-radius:999px";cl.onclick=()=>dl.remove();bx.appendChild(cl);
   dl.appendChild(bx);document.body.appendChild(dl);
 }
-function vipGuard(course,subject){if(vipLocked(course,subject)){vipShow(subject||course);return false}return true}
-window.__vipGuard=vipGuard;
-window.__pdfMcqGuard=function(){
-  /* BUILD 172 (owner order): Record with MCQs sirf premium users ke liye jab VIP master ON ho;
-     master OFF (site free) ho to pehle ki tarah sab ke liye khula */
-  if(VIP.on&&!vipMember()){vipShow("Record with MCQs (PDF)");return false}
-  return true;
-};
-window.__pdfRecordGuard=function(){
-  if(VIP.on&&VIP.pdfRecord&&!vipMember()){vipShow("Print \u2014 Only Record (PDF)");return false}
-  return true;
-};
-window.__shareRecordGuard=function(){
-  if(VIP.on&&VIP.shareRecord&&!vipMember()){vipShow("Share Record");return false}
-  return true;
-};
-window.__fullMcqGuard=function(){
-  if(VIP.on&&VIP.fullMcq&&!vipMember()){vipShow("Full MCQs (PDF)");return false}
-  return true;
-};
+/* ===== BUILD 180 (owner order 2026-12-22): ALL premium options 3 times free
+   for students. Har premium option ka alag counter is device par
+   (localStorage eg23use_<option>) — guest/login badalne se reset nahi hota.
+   VIP master OFF (site free) ya option ka apna switch OFF ho, ya student
+   VIP member / admin / manager ho, to counter bilkul consume nahi hota.
+   AI Urdu/Hint/Ask/Search par pehle se 10 free thay — woh 10 hi rehte hain
+   (kam nahi kiye). Use asal istemal par count hota hai. ===== */
 window.__vipLocked=function(f){
   try{return !!(VIP.on&&VIP[f]&&!vipMember())}catch(_){return false}
 };
 window.__vipShow=function(label){try{vipShow(label)}catch(_){}};
-window.__folderGate=function(label){try{if(window.__vipLocked&&window.__vipLocked("dashFolders")){vipShow(label);return false}}catch(_){}return true};
-window.__vipAiGuard=function(f,label){
-  if(f==="aiAsk"||f==="aiUrdu"||f==="aiHint"||f==="aiSearch"){
-    if(!window.__vipLocked(f))return true;
-    if(window.__useCount(f,10))return true;
-    if(window.__VISITOR){try{alert("You have used your 10 free MCQs. Please log in to continue.")}catch(_){}try{if(typeof goLogin==="function")goLogin()}catch(_){}}
-    else vipShow(label);
-    return false;
-  }
-  if(window.__vipLocked(f)){vipShow(label);return false}
-  return true;
+var FREE_LABELS={paperMode:"Paper Mode",studyMode:"Study Mode",newTemplate:"New Template",listenMode:"Listen Mode",challenge:"Challenge a Friend",snapSolve:"Snap & Solve",paperPdf:"Paper Print / PDF",pdfMcq:"Record with MCQs (PDF)",pdfRecord:"Print \u2014 Only Record (PDF)",shareRecord:"Share Record",fullMcq:"Full MCQs (PDF)",dashFolders:"Searched + Solved folders",premiumContent:"Premium folder / subject",aiTutor:"Web.Assist (AI Tutor)",aiUrdu:"AI Urdu Translation",aiHint:"AI Hint",aiAsk:"Ask AI",aiSearch:"E23 AI Search"};
+window.__freeToast=function(label,left){
+  try{
+    var t=document.getElementById("egFreeToast");
+    if(!t){t=el("div");t.id="egFreeToast";t.style.cssText="position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(8px);z-index:100004;background:#042624;color:#fff;font:800 13.5px system-ui,sans-serif;padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(2,6,23,.35);opacity:0;pointer-events:none;transition:all .25s;max-width:92vw;text-align:center";document.body.appendChild(t)}
+    t.textContent="\u2726 "+label+" \u2014 Free uses left: "+left;
+    t.style.opacity="1";t.style.transform="translateX(-50%) translateY(0)";
+    clearTimeout(window.__freeToastT);window.__freeToastT=setTimeout(function(){t.style.opacity="0";t.style.transform="translateX(-50%) translateY(8px)"},2600);
+  }catch(_){}
 };
-window.__useCount=function(f,lim){
-  if(!window.__vipLocked(f))return true;
-  var LIM=(typeof lim==="number"&&lim>0)?lim:3;
-  var k="eg23use_"+f,c=0;try{c=+localStorage.getItem(k)||0}catch(_){}
-  if(c>=LIM)return false;
-  try{localStorage.setItem(k,String(c+1))}catch(_){}
-  return true;
-};
-window.__useLeft=function(f,lim){
-  if(!window.__vipLocked(f))return 99;
+/* lockedOverride: pdfMcq jaisi options jahan gate sirf VIP master par hai */
+function useLocked(f,lockedOverride){return lockedOverride!==undefined?!!lockedOverride:window.__vipLocked(f)}
+window.__useLeft=function(f,lim,lockedOverride){
+  if(!useLocked(f,lockedOverride))return 99;
   var LIM=(typeof lim==="number"&&lim>0)?lim:3;
   var c=0;try{c=+localStorage.getItem("eg23use_"+f)||0}catch(_){}
   return Math.max(0,LIM-c);
 };
-window.__useGate=function(f,label,lim){
-  if(!window.__vipLocked(f))return true;
-  if(window.__useCount(f,lim))return true;
+window.__useCount=function(f,lim,label,lockedOverride){
+  if(!useLocked(f,lockedOverride))return true;
+  var LIM=(typeof lim==="number"&&lim>0)?lim:3;
+  var k="eg23use_"+f,c=0;try{c=+localStorage.getItem(k)||0}catch(_){}
+  if(c>=LIM)return false;
+  try{localStorage.setItem(k,String(c+1))}catch(_){}
+  window.__freeToast(label||FREE_LABELS[f]||f,Math.max(0,LIM-c-1));
+  return true;
+};
+window.__useGate=function(f,label,lim,lockedOverride){
+  if(!useLocked(f,lockedOverride))return true;
+  if(window.__useCount(f,lim,label,lockedOverride))return true;
   vipShow(label);return false;
 };
-window.__useDeny=function(f,label){
-  if(!window.__vipLocked(f))return true;
-  if(window.__useLeft(f)>0)return true;
+window.__useDeny=function(f,label,lim,lockedOverride){
+  if(!useLocked(f,lockedOverride))return true;
+  if(window.__useLeft(f,lim,lockedOverride)>0)return true;
   vipShow(label);return false;
+};
+function vipGuard(course,subject){
+  if(!vipLocked(course,subject))return true;
+  /* Premium folder/subject: pehli 3 dafa free. Ek hi safar me guard kai
+     jagah chalta hai (folder open -> subject start -> study/paper), is liye
+     wahi course/subject 15 minute ke andar dobara count nahi hota. */
+  var c=String(course||"").toLowerCase(),sb=String(subject||"").toLowerCase();
+  var courseMarked=!!(c&&VIP.courses.some(function(x){return String(x).toLowerCase()===c}));
+  var key=courseMarked?("c:"+c):("s:"+sb);
+  var g=window.__premGrant;
+  if(g&&g.key===key&&Date.now()-g.at<15*60*1000)return true;
+  if(window.__useGate("premiumContent",subject||course,3,true)){window.__premGrant={key:key,at:Date.now()};return true}
+  return false;
+}
+window.__vipGuard=vipGuard;
+window.__pdfMcqGuard=function(){
+  /* BUILD 172: Record with MCQs premium jab VIP master ON; BUILD 180: pehli
+     3 dafa students ke liye free, master OFF ho to sab free (counter nahi) */
+  return window.__useGate("pdfMcq","Record with MCQs (PDF)",3,!!(VIP.on&&!vipMember()));
+};
+window.__pdfRecordGuard=function(){return window.__useGate("pdfRecord","Print \u2014 Only Record (PDF)")};
+window.__shareRecordGuard=function(){return window.__useGate("shareRecord","Share Record")};
+window.__fullMcqGuard=function(){return window.__useGate("fullMcq","Full MCQs (PDF)")};
+window.__folderGate=function(label){try{return window.__useGate("dashFolders",label)}catch(_){return true}};
+window.__vipAiGuard=function(f,label){
+  var LIM=(f==="aiTutor")?3:10;   /* AI Tutor ab 3 free; baqi AI pehle se 10 free */
+  if(!window.__vipLocked(f))return true;
+  if(window.__useCount(f,LIM,label))return true;
+  if(window.__VISITOR&&(f==="aiAsk"||f==="aiUrdu"||f==="aiHint"||f==="aiSearch")){try{alert("You have used your "+LIM+" free MCQs. Please log in to continue.")}catch(_){}try{if(typeof goLogin==="function")goLogin()}catch(_){}}
+  else vipShow(label);
+  return false;
 };
 window.__isPro=function(){try{var em=(typeof ME==="string"?ME:"").toLowerCase();return !!(em&&VIP.pro&&VIP.pro.indexOf(em)>=0)}catch(e){return false}};
 window.__snapTier=function(){try{if(IS_OWNER||IS_ADMIN)return{name:"Admin",cap:Infinity};if(window.__isPro())return{name:"Premium Pro",cap:200};if(vipMember())return{name:"Premium",cap:100}}catch(e){}return{name:"Free",cap:10}};
@@ -5592,22 +5613,22 @@ function openVip(){
   const onRow=el("label");onRow.style.cssText="display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,#FFF7DC,#FFE9A8);border:1px solid #2A9D9B;border-radius:12px;padding:12px 14px;margin:10px 0;cursor:pointer;color:#2A2118";
   const onCb=document.createElement("input");onCb.type="checkbox";onCb.id="vipOn";onCb.style.cssText="width:20px;height:20px;flex:none";
   onRow.appendChild(onCb);
-  const onTx=el("span","","");onTx.innerHTML="<b>Premium lock ON</b><br><small>Turning this ON locks the premium folders / subjects (they open only for VIP Gmail users).</small>";onRow.appendChild(onTx);
+  const onTx=el("span","","");onTx.innerHTML="<b>Premium lock ON</b><br><small>Turning this ON locks the premium folders / subjects. Every student gets 3 free opens of a premium folder / subject; after that only VIP Gmail users can open them.</small>";onRow.appendChild(onTx);
   box.appendChild(onRow);
   const pdfRow=el("label");pdfRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF6F5;border:1px solid #2A9D9B;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const pdfCb=document.createElement("input");pdfCb.type="checkbox";pdfCb.id="vipPdf";pdfCb.style.cssText="width:20px;height:20px;flex:none";
   pdfRow.appendChild(pdfCb);
-  const pdfTx=el("span","","");pdfTx.innerHTML="<b>\u{1F5A8} Print with MCQs (PDF) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can download this PDF; other students will see the VIP sheet. The 'Only Record' PDF stays free for everyone.</small>";pdfRow.appendChild(pdfTx);
+  const pdfTx=el("span","","");pdfTx.innerHTML="<b>\u{1F5A8} Print with MCQs (PDF) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 3 free downloads of this PDF; after that only VIP members can download it. The 'Only Record' PDF has its own switch below.</small>";pdfRow.appendChild(pdfTx);
   box.appendChild(pdfRow);
   const fullRow=el("label");fullRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF6F5;border:1px solid #2A9D9B;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const fullCb=document.createElement("input");fullCb.type="checkbox";fullCb.id="vipFullMcq";fullCb.style.cssText="width:20px;height:20px;flex:none";
   fullRow.appendChild(fullCb);
-  const fullTx=el("span","","");fullTx.innerHTML="<b>\u{1F4E5} 'Full MCQs' PDF \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can download the Full MCQs PDF of any subject; other students will see the VIP sheet.</small>";fullRow.appendChild(fullTx);
+  const fullTx=el("span","","");fullTx.innerHTML="<b>\u{1F4E5} 'Full MCQs' PDF \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 3 free Full MCQs PDF downloads; after that only VIP members can download it.</small>";fullRow.appendChild(fullTx);
   box.appendChild(fullRow);
   const tutorRow=el("label");tutorRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF6F5;border:1px solid #2A9D9B;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const tutorCb=document.createElement("input");tutorCb.type="checkbox";tutorCb.id="vipAiTutor";tutorCb.style.cssText="width:20px;height:20px;flex:none";
   tutorRow.appendChild(tutorCb);
-  const tutorTx=el("span","","");tutorTx.innerHTML="<b>\u{1F916} Web.Assist (AI Tutor) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can use Web.Assist; for other students the floating button stays hidden.</small>";tutorRow.appendChild(tutorTx);
+  const tutorTx=el("span","","");tutorTx.innerHTML="<b>\u{1F916} Web.Assist (AI Tutor) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 3 free uses of Web.Assist; after that only VIP members can use it.</small>";tutorRow.appendChild(tutorTx);
   box.appendChild(tutorRow);
   const urduRow=el("label");urduRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF6F5;border:1px solid #2A9D9B;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const urduCb=document.createElement("input");urduCb.type="checkbox";urduCb.id="vipAiUrdu";urduCb.style.cssText="width:20px;height:20px;flex:none";
@@ -5637,17 +5658,17 @@ function openVip(){
   const recRow=el("label");recRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF6F5;border:1px solid #2A9D9B;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const recCb=document.createElement("input");recCb.type="checkbox";recCb.id="vipPdfRecord";recCb.style.cssText="width:20px;height:20px;flex:none";
   recRow.appendChild(recCb);
-  const recTx=el("span","","");recTx.innerHTML="<b>\u{1F4C4} Print \u2014 Only Record (PDF) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can download the record-only PDF from a test result; other students will see the VIP sheet.</small>";recRow.appendChild(recTx);
+  const recTx=el("span","","");recTx.innerHTML="<b>\u{1F4C4} Print \u2014 Only Record (PDF) \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 3 free record-only PDF downloads; after that only VIP members can download it.</small>";recRow.appendChild(recTx);
   box.appendChild(recRow);
   const shrRow=el("label");shrRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF6F5;border:1px solid #2A9D9B;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const shrCb=document.createElement("input");shrCb.type="checkbox";shrCb.id="vipShareRecord";shrCb.style.cssText="width:20px;height:20px;flex:none";
   shrRow.appendChild(shrCb);
-  const shrTx=el("span","","");shrTx.innerHTML="<b>\u{1F4E4} Share Record \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), only VIP members can use the 'Share Result (Photo + Link)' button; other students will see the VIP sheet.</small>";shrRow.appendChild(shrTx);
+  const shrTx=el("span","","");shrTx.innerHTML="<b>\u{1F4E4} Share Record \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 3 free uses of the 'Share Result (Photo + Link)' button; after that only VIP members can use it.</small>";shrRow.appendChild(shrTx);
   box.appendChild(shrRow);
   const paperRow=el("label");paperRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF6F5;border:1px solid #2A9D9B;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const paperCb=document.createElement("input");paperCb.type="checkbox";paperCb.id="vipPaperMode";paperCb.style.cssText="width:20px;height:20px;flex:none";
   paperRow.appendChild(paperCb);
-  const paperTx=el("span","","");paperTx.innerHTML="<b>\u{1F4C4} Paper Mode \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 3 free uses of Paper Mode; after that only VIP members can open it.</small>";paperRow.appendChild(paperTx);
+  const paperTx=el("span","","");paperTx.innerHTML="<b>\u{1F4C4} Paper Mode \u2014 Premium only</b><br><small>When ON (and the Premium lock is also ON), every student gets 3 free uses of Paper Mode (counted when the paper starts, not when the slip opens); after that only VIP members can start it.</small>";paperRow.appendChild(paperTx);
   box.appendChild(paperRow);
   const studyRow=el("label");studyRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF6F5;border:1px solid #2A9D9B;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const studyCb=document.createElement("input");studyCb.type="checkbox";studyCb.id="vipStudyMode";studyCb.style.cssText="width:20px;height:20px;flex:none";
@@ -5680,7 +5701,7 @@ function openVip(){
   const foldRow=el("label");foldRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF6F5;border:1px solid #2A9D9B;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
   const foldCb=document.createElement("input");foldCb.type="checkbox";foldCb.id="vipDashFolders";foldCb.style.cssText="width:20px;height:20px;flex:none";
   foldRow.appendChild(foldCb);
-  const foldTx=el("span","","");foldTx.innerHTML="<b>\u{1F4C1} Searched + Solved folders \u2014 Premium to open</b><br><small>When ON (and the Premium lock is also ON), the two dashboard folders stay visible to everyone, but only VIP members can open them. Inside, every student sees only their OWN searched / solved MCQs.</small>";
+  const foldTx=el("span","","");foldTx.innerHTML="<b>\u{1F4C1} Searched + Solved folders \u2014 Premium to open</b><br><small>When ON (and the Premium lock is also ON), the two dashboard folders stay visible to everyone, every student gets 3 free opens, and after that only VIP members can open them. Inside, every student sees only their OWN searched / solved MCQs.</small>";
   foldRow.appendChild(foldTx);
   box.appendChild(foldRow);
   const netRow=el("label");netRow.style.cssText="display:flex;gap:10px;align-items:center;background:#EAF3FF;border:1px solid #7FA8DC;border-radius:12px;padding:12px 14px;margin:0 0 10px;cursor:pointer;color:#2A2118";
@@ -9687,7 +9708,7 @@ window.__aiPlaySubject=async function(subject,course){
   if(!aiqAllowed()){alert("These MCQs are not available for your account right now.");return}
   const pair0=(window.__aiqChips||[]).filter(p=>p[1]===subject)[0];
   const courseName0=course||(pair0?pair0[0]:"");
-  if(vipLocked(courseName0,subject)||vipLocked("",subject)){vipShow(subject);return}
+  if(!vipGuard(courseName0,subject))return;
   const toQ=m=>({text:m.question,opts:m.options,ans:m.correct,ur:m.question_urdu||"",exp:m.explanation||""});
   let q={fresh:[],old:[]};
   const buf=[],seenS=new Set();
@@ -9740,7 +9761,7 @@ window.__aiPlayBankSub=async function(label,course,own){
   if(!window.__playAi)return;
   window.__aiFocusNext=false;
   if(!aiqAllowed()){alert("These MCQs are not available for your account right now.");return}
-  if(vipLocked(course,label)){vipShow(label);return}
+  if(!vipGuard(course,label))return;
   const siri=window.__siri,wt=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),ms))]);
   const field=String(course||"Civil").trim()||"Civil";
   const lb0=String(label||"").trim();
@@ -10633,9 +10654,13 @@ async function chatCfgLoad(){
     const ck=document.getElementById("chatNoteCk");if(ck)ck.checked=window.__CHATNOTE}catch(_){}
   chatNoteSync();
 }
+function chatClearSync(){
+  try{const b=document.getElementById("chatClearAll");if(b)b.hidden=!(IS_ADMIN&&!PV);
+  const cf=document.getElementById("chatClearConfirm");if(cf&&!(IS_ADMIN&&!PV))cf.hidden=true}catch(_){}
+}
 function openChat(){
   if(!chatEl)chatEl=buildChat();
-  chatNoteSync();chatCfgLoad();
+  chatNoteSync();chatClearSync();chatCfgLoad();
   chatEl.hidden=false;chatListen();chatScroll();
   if(!navigator.onLine){chatCacheRender();const nt0=document.getElementById("chatNt");if(nt0)nt0.textContent="You are offline. You can still write messages \u2014 they will send automatically when internet returns."}
   chatFlush();
@@ -10715,8 +10740,47 @@ function buildChat(){
   dl.appendChild(box);
   const hd=el("div");hd.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 16px;background:linear-gradient(145deg,#FFF3C4 0%,#F7D25C 45%,#0E7C7B 100%);color:#073B3A;border-bottom:2px solid #084F4E";
   hd.appendChild(el("b","","💬 Friendly Chat"));
-  const cl=el("button","btn","Close");cl.type="button";cl.onclick=()=>{dl.hidden=true;chatOff()};hd.appendChild(cl);
+  const hdBtns=el("span");hdBtns.style.cssText="display:flex;gap:6px;align-items:center";
+  /* BUILD 180: Clear all chat — sirf admin/manager (student preview me bhi nahi) */
+  const clr=el("button","btn","\u{1F5D1} Clear all chat");clr.type="button";clr.id="chatClearAll";clr.hidden=!(IS_ADMIN&&!PV);
+  clr.style.cssText="background:#B3261E;color:#fff;font-weight:800;border:none";
+  const cl=el("button","btn","Close");cl.type="button";cl.onclick=()=>{dl.hidden=true;chatOff()};
+  hdBtns.append(clr,cl);hd.appendChild(hdBtns);
   box.appendChild(hd);
+  const clrCf=el("div");clrCf.id="chatClearConfirm";clrCf.hidden=true;
+  clrCf.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#FDECEA;border-bottom:1.5px solid #B3261E;color:#5F1410;font:700 13.5px/1.4 sans-serif";
+  clrCf.appendChild(el("span","","Clear all chat? This cannot be undone."));
+  const clrYes=el("button","btn","Yes, clear all");clrYes.type="button";clrYes.id="chatClearYes";
+  clrYes.style.cssText="background:#B3261E;color:#fff;font-weight:800;border:none";
+  const clrNo=el("button","btn","Cancel");clrNo.type="button";
+  clrCf.append(clrYes,clrNo);box.appendChild(clrCf);
+  clr.onclick=()=>{if(!(IS_ADMIN&&!PV))return;clrCf.hidden=false};
+  clrNo.onclick=()=>{clrCf.hidden=true};
+  clrYes.onclick=async()=>{
+    if(!(IS_ADMIN&&!PV))return;
+    clrYes.disabled=true;clr.disabled=true;
+    const nt2=document.getElementById("chatNt");
+    try{
+      let total=0;
+      for(;;){
+        const snap=await getDocs(query(collection(db,"chat"),limit(400)));
+        if(snap.empty)break;
+        const bt=writeBatch(db);snap.forEach(d=>bt.delete(d.ref));
+        await bt.commit();total+=snap.size;
+        if(nt2)nt2.textContent="Clearing chat\u2026 "+total+" messages deleted.";
+        if(snap.size<400)break;
+      }
+      try{localStorage.removeItem("eg23chatCache");localStorage.removeItem("eg23chatOut")}catch(_){}
+      clrCf.hidden=true;
+      const lst2=document.getElementById("chatLst");
+      if(lst2){lst2.textContent="";lst2.appendChild(el("div","mtempty","Hi! Be the first to send a message 🙂"))}
+      if(nt2)nt2.textContent="\u2713 All chat cleared ("+total+" messages deleted).";
+      chatListen();
+    }catch(e){
+      if(nt2)nt2.textContent="Chat could not be cleared: "+((e&&(e.code||e.message))||e);
+    }
+    clrYes.disabled=false;clr.disabled=false;
+  };
   const note=el("div","label");note.style.cssText="padding:8px 14px 0";
   note.textContent="All users can chat here. Only the username is shown — nobody can see your email. Please keep the chat respectful 🙂";
   box.appendChild(note);
@@ -10783,7 +10847,7 @@ function chatListen(){
   try{
     chatUn=onSnapshot(query(collection(db,"chat"),orderBy("ts","desc"),limit(60)),snap=>{
       const arr=[];
-      snap.forEach(d=>arr.push(d.data()));
+      snap.forEach(d=>arr.push(Object.assign({_id:d.id},d.data())));
       arr.reverse();
       var __cr=window.__chatRoom||"General";for(var __i=arr.length-1;__i>=0;__i--){if((arr[__i].room||"General")!==__cr)arr.splice(__i,1)}
       lst.textContent="";
@@ -10795,6 +10859,21 @@ function chatListen(){
         b.appendChild(el("span","cn",me?"You":(m.name||"User")));
         b.appendChild(document.createTextNode(String(m.txt||"")));
         b.appendChild(el("span","ct",m.ts&&m.ts.toDate?m.ts.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):""));
+        /* BUILD 180: ek ek message delete — sirf admin/manager, student preview me nahi */
+        if(IS_ADMIN&&!PV&&m._id){
+          const del=el("button","","\u{1F5D1}");del.type="button";del.title="Delete this message";del.setAttribute("aria-label","Delete this message");
+          del.style.cssText="display:block;margin:4px 0 0 auto;background:transparent;border:none;color:#B3261E;font:700 13px sans-serif;cursor:pointer;padding:2px 4px";
+          let armed=false,armT=null;
+          del.onclick=async()=>{
+            if(!armed){armed=true;del.textContent="Delete? Tap again";del.style.background="#FDECEA";del.style.borderRadius="8px";
+              armT=setTimeout(()=>{armed=false;del.textContent="\u{1F5D1}";del.style.background="transparent"},4000);return}
+            clearTimeout(armT);del.disabled=true;del.textContent="Deleting\u2026";
+            try{await deleteDoc(doc(db,"chat",m._id));b.remove()}
+            catch(e){del.disabled=false;armed=false;del.textContent="\u{1F5D1}";del.style.background="transparent";
+              const nt4=document.getElementById("chatNt");if(nt4)nt4.textContent="Message could not be deleted: "+((e&&(e.code||e.message))||e)}
+          };
+          b.appendChild(del);
+        }
         lst.appendChild(b);
       });
       chatCacheSave(arr);chatRenderPending();chatScroll();
@@ -11673,7 +11752,8 @@ var HIST=[
  {at:D(2026,11,20,19,35),t:"fix",title:"Paper Mode slip is simpler",body:"The Paper Mode start slip no longer asks for your name or photo - your account name and photo already appear on the exam slip. You can also choose the MCQs Range now: pick how many MCQs, then choose which block to attempt - for example 1-100 first time and 101-200 next time. The ranges adjust automatically to the number of MCQs you select, and you can also write your own From and To numbers - for example MCQs 35 to 80. After the result, tap Paper of Wrong MCQs to attempt only the questions you got wrong again, with the same time per MCQ and negative marking."},
  {at:D(2026,11,20,19,45),t:"fix",title:"One edit updates the MCQ everywhere",body:"When an admin or manager corrects an MCQ - its statement, options or correct answer - every copy of that same question across the whole website is updated at once: Civil years, Most Important folders, Past Papers and every other place it appears. No old copy is left behind."},
  {at:D(2026,11,22,19,10),t:"fix",title:"Classic opens smoothly, Paper options shuffle, PDF fits the page",body:"Classic mode now opens once, smoothly, without flickering or reopening. In Paper Mode the options of every MCQ are shuffled in every paper, so the correct answer is not always in the same place - marking and the Wrong MCQs paper stay exact. Record with MCQs (PDF) now fits the page properly: questions and options stay inside the page, long text wraps, and nothing is cut off."},
- {at:D(2026,11,20,19,55),t:"fix",title:"Paper Mode range check fixed",body:"If you write an invalid MCQs range in Paper Mode - for example From 80 and To 35 - the paper will no longer start with a wrong count. The slip clearly shows the range error and takes you back to the From and To boxes so you can fix the numbers first."}
+ {at:D(2026,11,20,19,55),t:"fix",title:"Paper Mode range check fixed",body:"If you write an invalid MCQs range in Paper Mode - for example From 80 and To 35 - the paper will no longer start with a wrong count. The slip clearly shows the range error and takes you back to the From and To boxes so you can fix the numbers first."},
+ {at:D(2026,11,22,19,15),t:"new",title:"Every Premium option: 3 free uses for students",body:"Every Premium option now gives students 3 free uses first - Paper Mode, Study Mode, New Template, Listen Mode, Challenge a Friend, Snap & Solve, Record with MCQs (PDF), Only Record (PDF), Share Record, Full MCQs (PDF), the Searched + Solved folders, premium folders and subjects, and Web.Assist (AI Tutor). AI Urdu, AI Hint, Ask AI and E23 AI Search keep their 10 free MCQs. The website shows your free uses left each time, a use counts only when you actually use the option (for Paper Mode, when the paper starts), and after the free uses the Premium VIP sheet appears as before. While the Premium lock is OFF, everything stays free for everyone as it is now. Admins and managers also get a Clear all chat button and a delete button on every message inside Friendly Chat, each after confirming."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -15431,8 +15511,8 @@ function chalPlay(pool,ch){
 }
 function chalCreate(){
   if(!window.__quizPool||!window.__quizBox)return;
-  if(window.__useGate&&!window.__useGate("challenge","Challenge a Friend"))return;
   var pool=window.__quizPool(10);if(!pool.length)return;
+  if(window.__useGate&&!window.__useGate("challenge","Challenge a Friend"))return;
   var ch={v:1,mine:true,by:myName(),sc:null,total:pool.length,qs:pool.map(function(x){return x.q})};
   chalPlay(pool,ch);
 }
@@ -17386,7 +17466,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=179;window.__EG_BUILD=BUILD;
+  var BUILD=180;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
