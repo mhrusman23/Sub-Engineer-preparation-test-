@@ -2068,10 +2068,10 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     ];
     function clamp(v,a,b,d){v=parseFloat(v);if(!isFinite(v))return d;return Math.min(b,Math.max(a,v))}
     function norm(s){s=s||{};var o={theme:String(s.theme||DEF.theme),cols:Math.round(clamp(s.cols,1,3,DEF.cols)),per:Math.round(clamp(s.per,4,30,DEF.per)),font:clamp(s.font,8.5,20,DEF.font),line:clamp(s.line,1.1,1.8,DEF.line),gap:clamp(s.gap,0,16,DEF.gap),margin:clamp(s.margin,5,20,DEF.margin),style:["compact","card","clean"].indexOf(s.style)>=0?s.style:"compact"};return o}
-    function fitFont(s){var rows=Math.max(1,Math.ceil(s.per/s.cols));var lines=s.cols===1?6:(s.cols===2?7:8.5);var f=(920/rows-s.gap*2)/(lines*s.line);f=Math.min(17,Math.max(8.5,f));return Math.round(f*2)/2}
+    function fitFont(s){var rows=Math.max(1,Math.ceil(s.per/s.cols));var lines=s.cols===1?6:(s.cols===2?7:8.5);var f=(950/rows-s.gap*2)/(lines*s.line);f=Math.min(17,Math.max(8.5,f));return Math.round(f*2)/2}
     function saved(){try{var s=JSON.parse(localStorage.getItem("eg23print")||"null");if(s)return norm(s)}catch(e){}return norm(DEF)}
     function save(s){try{localStorage.setItem("eg23print",JSON.stringify(norm(s)))}catch(e){}}
-    function isAdmin(){try{if(localStorage.getItem("eg23pv")==="1")return false;var p=window.__PROFILE;return !!(p&&(p.role==="Admin"||p.role==="Manager"))}catch(e){return false}}
+    function isAdmin(){try{if(localStorage.getItem("eg23pv")==="1")return false;var p=window.__PROFILE;return !!(p&&/admin|manager/i.test(p.role||""))}catch(e){return false}}
     function applyStyle(s){
       s=norm(s);
       var old=document.getElementById("egPrintSetCss");if(old)old.remove();
@@ -2089,20 +2089,20 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         +"#egPaperPrint .egpRev{font-size:"+a+"px}"
         +"#egPaperPrint .egp2c td{padding:"+g+"px 10px "+g+"px 0;"+cell+"}"
         +"#egPaperPrint .egp2c td+td{padding:"+g+"px 0 "+g+"px 10px}"
-        +"@media print{@page{margin:15mm "+s.margin+"mm 13mm;@bottom-right{content:\"Page \" counter(page);font:600 10px system-ui,sans-serif;color:#66738C}}}";
+        +"@media print{@page{size:A4 portrait;margin:11mm "+s.margin+"mm 11mm;@bottom-right{content:\"Page \" counter(page);font:600 10px system-ui,sans-serif;color:#66738C}}html,body{width:auto!important;margin:0!important;padding:0!important}#egPrint,#egPaperPrint{width:100%!important;max-width:100%!important;box-sizing:border-box!important}.eg2c,.egp2c{width:100%!important;max-width:100%!important;table-layout:fixed!important;box-sizing:border-box!important}.eg2c td,.egp2c td{box-sizing:border-box!important;overflow-wrap:anywhere!important;word-break:break-word!important}.eg2q,.eg2o,.eg2a,.egpQ .t,.egpOpt,.egpRev,.egsImp{overflow-wrap:anywhere!important;word-break:break-word!important;max-width:100%!important;white-space:normal!important}}";
       document.head.appendChild(st);
       window.addEventListener("afterprint",function(){setTimeout(function(){var n=document.getElementById("egPrintSetCss");if(n)n.remove()},80)},{once:true});
       return s;
     }
-    function pick(cb){
+    function pick(cb,total){total=+total||0;
       if(!isAdmin()){cb(applyStyle(DEF));return}
       var cur=saved();
       var old=document.getElementById("egPrintPick");if(old)old.remove();
       var ov=document.createElement("div");ov.id="egPrintPick";
-      ov.style.cssText="position:fixed;inset:0;z-index:3200;background:rgba(4,20,30,.62);overflow-y:auto;padding:14px 10px 30px;font-family:system-ui,Arial,sans-serif";
-      var th=THEMES.map(function(t){return '<button type="button" class="egppTheme" data-id="'+t.id+'" style="display:block;width:100%;text-align:left;margin:0 0 8px;padding:11px 13px;border-radius:12px;border:2px solid #D7E3E0;background:#fff;cursor:pointer"><b style="font-size:14.5px;color:#0A2E2D">'+t.name+'</b><span style="display:block;font-size:12px;color:#5F7373;margin-top:2px">'+t.desc+'</span></button>'}).join("");
-      var colChips=[1,2,3].map(function(c){return '<button type="button" class="egppCol" data-c="'+c+'" style="flex:1;padding:10px 4px;border-radius:11px;border:2px solid #D7E3E0;background:#fff;font-weight:800;font-size:13.5px;cursor:pointer">'+c+(c===1?" Column":" Columns")+'</button>'}).join("");
-      var perChips=[6,8,10,12,14,16,18,20].map(function(n){return '<button type="button" class="egppPer" data-n="'+n+'" style="padding:9px 13px;border-radius:99px;border:2px solid #D7E3E0;background:#fff;font-weight:800;font-size:13px;cursor:pointer">'+n+'</button>'}).join("");
+      ov.style.cssText="position:fixed;inset:0;z-index:100050;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:rgba(4,20,30,.62);overflow-y:auto;padding:14px 10px 30px;font-family:system-ui,Arial,sans-serif";
+      var th=THEMES.map(function(t){return '<button type="button" class="egppTheme" data-id="'+t.id+'" style="display:block;width:100%;text-align:left;margin:0 0 8px;padding:15px 14px;min-height:56px;border-radius:12px;border:2.5px solid #D7E3E0;background:#fff;cursor:pointer;touch-action:manipulation"><b style="font-size:14.5px;color:#0A2E2D">'+t.name+'</b><span style="display:block;font-size:12px;color:#5F7373;margin-top:2px">'+t.desc+'</span></button>'}).join("");
+      var colChips=[1,2,3].map(function(c){return '<button type="button" class="egppCol" data-c="'+c+'" style="flex:1;padding:14px 4px;min-height:52px;border-radius:11px;border:2.5px solid #D7E3E0;touch-action:manipulation;background:#fff;font-weight:800;font-size:13.5px;cursor:pointer">'+c+(c===1?" Column":" Columns")+'</button>'}).join("");
+      var perChips=[6,8,10,12,14,16,18,20].map(function(n){return '<button type="button" class="egppPer" data-n="'+n+'" style="padding:12px 16px;min-height:46px;border-radius:99px;border:2.5px solid #D7E3E0;touch-action:manipulation;background:#fff;font-weight:800;font-size:13px;cursor:pointer">'+n+'</button>'}).join("");
       function num(id,label,val,step){return '<label style="flex:1 1 30%;min-width:92px;font-size:12px;font-weight:700;color:#41527A">'+label+'<input id="'+id+'" type="number" step="'+step+'" value="'+val+'" style="display:block;width:100%;margin-top:4px;padding:9px;border:1.5px solid #C9D6E2;border-radius:10px;font-size:15px;font-weight:700;box-sizing:border-box"></label>'}
       ov.innerHTML='<div style="max-width:560px;margin:0 auto;background:#FFFDF6;border-radius:16px;padding:16px 15px 14px;box-shadow:0 18px 44px rgba(0,0,0,.35);color:#14202E">'
         +'<div style="font-size:17px;font-weight:900;color:#0A2E2D">\u{1F5A8} Print Settings</div>'
@@ -2115,18 +2115,32 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         +num("egppFont","Font size (px)",cur.font,"0.5")+num("egppPerM","MCQs per page",cur.per,"1")+num("egppColsM","Columns (1-3)",cur.cols,"1")
         +num("egppMargin","Page margin (mm)",cur.margin,"1")+num("egppGap","MCQ spacing (px)",cur.gap,"1")+num("egppLine","Line spacing",cur.line,"0.05")
         +'</div>'
+        +'<div style="font-size:12px;font-weight:900;letter-spacing:.06em;color:#0B6B6A;margin:16px 0 7px">\u{1F441} PREVIEW \u2014 FIRST PAGE (as it will print)</div><div id="egppPrev" style="background:#fff;border:1.5px solid #C9D6E2;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14);aspect-ratio:210/297;overflow:hidden;padding:10px 9px;box-sizing:border-box"></div>'
         +'<div id="egppSum" style="margin-top:13px;background:#EFF8F7;border:1.5px solid #BFE0DD;border-radius:11px;padding:10px 12px;font-size:13.5px;font-weight:800;color:#0A4A48;text-align:center"></div>'
         +'<div style="display:flex;gap:8px;margin-top:13px"><button type="button" id="egppReset" style="padding:12px 14px;border-radius:12px;border:2px solid #D7E3E0;background:#fff;font-weight:800;cursor:pointer">Reset</button>'
         +'<button type="button" id="egppCancel" style="padding:12px 14px;border-radius:12px;border:2px solid #D7E3E0;background:#fff;font-weight:800;cursor:pointer">Cancel</button>'
         +'<button type="button" id="egppGo" style="flex:1;padding:12px;border-radius:12px;border:0;background:linear-gradient(135deg,#5FB5B3,#0E7C7B);color:#fff;font-weight:900;font-size:15px;cursor:pointer">Print / PDF</button></div></div>';
       document.body.appendChild(ov);
       function paint(){
-        ov.querySelectorAll(".egppTheme").forEach(function(b){var on=b.getAttribute("data-id")===cur.theme;b.style.borderColor=on?"#0E7C7B":"#D7E3E0";b.style.background=on?"#EFF8F7":"#fff"});
+        ov.querySelectorAll(".egppTheme").forEach(function(b){var on=b.getAttribute("data-id")===cur.theme;b.style.borderColor=on?"#0E7C7B":"#D7E3E0";b.style.background=on?"#DFF3F1":"#fff";b.style.boxShadow=on?"0 0 0 2px #0E7C7B inset":"none";var bb=b.querySelector("b");if(bb){var t0=bb.getAttribute("data-t")||bb.textContent.replace(/^\u2713 /,"");bb.setAttribute("data-t",t0);bb.textContent=(on?"\u2713 ":"")+t0}});
         ov.querySelectorAll(".egppCol").forEach(function(b){var on=+b.getAttribute("data-c")===cur.cols;b.style.borderColor=on?"#0E7C7B":"#D7E3E0";b.style.background=on?"#0E7C7B":"#fff";b.style.color=on?"#fff":"#14202E"});
         ov.querySelectorAll(".egppPer").forEach(function(b){var on=+b.getAttribute("data-n")===cur.per;b.style.borderColor=on?"#0E7C7B":"#D7E3E0";b.style.background=on?"#0E7C7B":"#fff";b.style.color=on?"#fff":"#14202E"});
         var set=function(id,v){var n=document.getElementById(id);if(n&&document.activeElement!==n)n.value=v};
         set("egppFont",cur.font);set("egppPerM",cur.per);set("egppColsM",cur.cols);set("egppMargin",cur.margin);set("egppGap",cur.gap);set("egppLine",cur.line);
-        var sm=document.getElementById("egppSum");if(sm)sm.textContent=cur.cols+(cur.cols===1?" Column":" Columns")+" \u00B7 "+cur.per+" MCQs per page \u00B7 Font "+cur.font+"px";
+        var sm=document.getElementById("egppSum");var _tn=(THEMES.filter(function(x){return x.id===cur.theme})[0]||{}).name||"Manual setting";if(sm)sm.textContent="\u2713 Selected: "+_tn+(total?" \u00B7 Total MCQs: "+total:"")+" \u00B7 "+cur.cols+(cur.cols===1?" Column":" Columns")+" \u00B7 "+cur.per+" MCQs per page \u00B7 Font "+cur.font+"px";
+        var pv=document.getElementById("egppPrev");
+        if(pv){var _sc=0.44,_fq=Math.max(5,cur.font*_sc),_fo=Math.max(4.6,(cur.font-0.5)*_sc),_fa=Math.max(4.2,(cur.font-1.5)*_sc),_gp=Math.max(1,cur.gap*_sc);
+          var _samples=["A surface parallel to mean spherical surface of earth is called.","The instrument having such a telescope with three horizontal cross hairs is called","Function of keeping the plane table in a fixed direction is known as","Determining the depth of water is termed as","Vertical distance between centroid of filling is termed as","Multiplying constant of tacheometer is","An arbitrary assumed level of a point to which all the levels are referred is known as","No need of measuring angles in this survey","Boundary line of still water in lake shows.","A plane tangential to the level surface at a point is called.","Instrument used for orientation in plane table surveying is","The vertical distance between two consecutive contours is called"];
+          var _opts=[["Level Surface","Curved surface","Plane Surface","None of these"],["Dumpy level","Tacheometer","Auto level","Theodolite"],["Intersection","Radiation","Orientation","Traversing"],["Boating","Sounding","Sighting","All of these"]];
+          var _cards=[];for(var _i2=0;_i2<cur.per;_i2++){var _q=_samples[_i2%_samples.length],_o=_opts[_i2%_opts.length];
+            _cards.push('<div style="font-size:'+_fq+'px;font-weight:700;line-height:'+cur.line+';color:#14202E;overflow-wrap:anywhere;word-break:break-word"><b style="color:#0E7C7B">Q.'+(_i2+1)+'</b> '+_q+'</div>'
+            +(_i2===2?'<div style="background:linear-gradient(90deg,#C81E3A,#E5484D);color:#fff;font-weight:800;font-size:'+_fa+'px;padding:2px 5px;border-radius:4px;margin:2px 0;overflow-wrap:anywhere;white-space:normal">\u{1F525} IMPORTANT \u2014 asked 2 times in past papers</div>':"")
+            +'<div style="font-size:'+_fo+'px;line-height:'+cur.line+';margin:1px 0 0 7px;color:#26313D;overflow-wrap:anywhere;word-break:break-word">'+_o.map(function(x,j){return '<div'+(j===1?' style="background:#DFF5E3;font-weight:700;border-radius:3px;padding:0 2px"':"")+'>'+String.fromCharCode(65+j)+") "+x+(j===1?" \u2713":"")+"</div>"}).join("")+'</div>'
+            +'<div style="font-size:'+_fa+'px;margin:1px 0 0 7px;color:#5F7373;overflow-wrap:anywhere">Your answer: Skipped \u00B7 Correct answer: B. '+_o[1]+'</div>')}
+          var _rows="";for(var _r=0;_r<_cards.length;_r+=cur.cols){_rows+="<tr>";for(var _c=0;_c<cur.cols;_c++)_rows+='<td style="width:'+(100/cur.cols)+'%;box-sizing:border-box;vertical-align:top;padding:'+_gp+'px '+( _c<cur.cols-1?5:0)+'px '+_gp+'px '+(_c?5:0)+'px;border-bottom:1px solid #E7DFC8'+(_c?';border-left:1px solid #D7E3E0':"")+'">'+(_cards[_r+_c]||"")+"</td>";_rows+="</tr>"}
+          pv.innerHTML='<div style="display:flex;align-items:center;gap:6px;border-bottom:2px solid #E9B93C;padding-bottom:5px;margin-bottom:5px"><b style="font:900 11px Georgia,serif;color:#17264C">Engrgroup<span style="color:#0E7C7B">23</span></b><span style="font-size:6.5px;letter-spacing:1.2px;color:#8A94A8">FREE &amp; PAID PAST PAPERS</span><span style="margin-left:auto;font:800 8.5px system-ui,sans-serif;color:#0A5F5E;background:#EFF8F7;border:1px solid #BFE0DD;border-radius:99px;padding:2px 7px;white-space:nowrap">Total MCQs: '+(total||cur.per)+'</span></div>'
+            +'<table style="width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;box-sizing:border-box">'+_rows+"</table>"
+            +'<div style="text-align:center;border-top:1px solid #E3E9F4;margin-top:5px;padding-top:4px;font-size:7.5px;color:#66738C"><b style="color:#1B5FBF">ppscengr.com</b> \u2014 Engrgroup23 \u00B7 Free &amp; Paid Past Papers &amp; Solved MCQs</div>';}
       }
       function upd(auto){cur=norm(cur);if(auto)cur.font=fitFont(cur);save(cur);paint()}
       ov.querySelectorAll(".egppTheme").forEach(function(b){b.addEventListener("click",function(){var t=THEMES.filter(function(x){return x.id===b.getAttribute("data-id")})[0];if(!t)return;cur={theme:t.id,cols:t.cols,per:t.per,font:0,line:t.line,gap:t.gap,margin:t.margin,style:t.style};upd(true)})});
@@ -2277,7 +2291,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +".egpLeft{width:126px;flex:none;display:flex;flex-direction:column;align-items:center}"
 +".egpSt1{width:98px;height:98px;margin-top:10px;transform:rotate(-11deg);opacity:.92;mix-blend-mode:multiply;pointer-events:none}"
 +".egpSheet>*{position:relative;z-index:1}"
-+".egpWmT{position:fixed;top:300px;left:-70px;right:-70px;bottom:-70px;z-index:0;pointer-events:none;transform:rotate(-18deg);display:flex;flex-wrap:wrap;gap:105px 85px;justify-content:center;align-content:flex-start}.egpWmTi{width:112px;height:112px;opacity:.18;flex:none}.egpWmTi svg{width:100%;height:100%;display:block}.egpWmTi:nth-child(6n+2){filter:hue-rotate(55deg) brightness(1.7) saturate(.6)}.egpWmTi:nth-child(6n+3){filter:hue-rotate(130deg) brightness(1.6) saturate(.55)}.egpWmTi:nth-child(6n+4){filter:hue-rotate(190deg) brightness(1.55) saturate(.6)}.egpWmTi:nth-child(6n+5){filter:hue-rotate(260deg) brightness(1.7) saturate(.5)}.egpWmTi:nth-child(6n){filter:hue-rotate(320deg) brightness(1.65) saturate(.55)}"
++".egpWmT{position:fixed;inset:0;z-index:0;pointer-events:none;display:flex;align-items:center;justify-content:center}.egpWmTi{width:190px;height:190px;opacity:.07;flex:none}.egpWmTi:not(:first-child){display:none}.egpWmTi svg{width:100%;height:100%;display:block}.egpWmTi:nth-child(6n+2){filter:hue-rotate(55deg) brightness(1.7) saturate(.6)}.egpWmTi:nth-child(6n+3){filter:hue-rotate(130deg) brightness(1.6) saturate(.55)}.egpWmTi:nth-child(6n+4){filter:hue-rotate(190deg) brightness(1.55) saturate(.6)}.egpWmTi:nth-child(6n+5){filter:hue-rotate(260deg) brightness(1.7) saturate(.5)}.egpWmTi:nth-child(6n){filter:hue-rotate(320deg) brightness(1.65) saturate(.55)}"
 +"#egsList{position:relative;z-index:1}"
 +"#egStudy>.egsWm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:290px;height:290px;opacity:.04;z-index:0;pointer-events:none}"
 +"@media print{body>*{display:none!important}body>#egPaper:not(.egpOff){display:block!important;position:static!important;overflow:visible!important;background:#fff}body>#egPaperPrint{display:block!important;position:static!important}.egpBar{display:none!important}.egpSheet{box-shadow:none!important;margin:0!important;max-width:none!important}}"
@@ -2288,19 +2302,19 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 +".egpLockCard .t2{font-size:13.5px;color:#C7D2EA;line-height:1.55;margin-top:6px}"
 +".egpLockCard .lkb{margin-top:12px;background:linear-gradient(180deg,#F5C542,#E9B93C);border:2px solid #0B6B6A;color:#4A3503;font:900 14.5px system-ui,sans-serif;border-radius:999px;padding:11px 20px;cursor:pointer}"
 +".egpPHd,.egpPFt{display:none}"
-+".egp2c{width:100%;border-collapse:collapse;table-layout:fixed;position:relative;z-index:1}"
-+".egp2c td{width:50%;vertical-align:top;padding:5px 10px 5px 0;border-bottom:1px solid #E7DFC8}"
++".egp2c{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;position:relative;z-index:1;box-sizing:border-box}.egp2c thead{display:table-header-group}.egp2c tfoot{display:table-footer-group}.egp2c thead td,.egp2c tfoot td{width:auto!important;border-bottom:none!important;border-left:none!important}.egpPHdIn{display:flex;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:6px}.egpPHdIn svg{width:26px;height:26px;flex:none}.egpPFtIn{text-align:center;border-top:1.5px solid #E3E9F4;padding-top:5px;font-size:10px;color:#66738C}"
++".egp2c td{vertical-align:top;padding:5px 10px 5px 0;border-bottom:1px solid #E7DFC8;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word}"
 +".egp2c td+td{padding:5px 0 5px 10px;border-left:1px solid #D7E3E0}"
 +".egp2c tr{page-break-inside:avoid;break-inside:avoid}"
 +".egp2col .egpQ{margin-bottom:2px}"
-+".egp2col .egpQ .t{font-size:12.5px;line-height:1.38;font-weight:700;overflow-wrap:break-word}"
++".egp2col .egpQ .t{font-size:12.5px;line-height:1.38;font-weight:700;overflow-wrap:anywhere;word-break:break-word;max-width:100%}"
 +".egp2col .egpOs{display:block;margin:2px 0 0 14px}"
-+".egp2col .egpOpt{display:block;font-size:12px;line-height:1.42;padding:0;overflow-wrap:break-word}"
++".egp2col .egpOpt{display:block;font-size:12px;line-height:1.42;padding:0;overflow-wrap:anywhere;word-break:break-word;max-width:100%;white-space:normal}"
 +".egp2col .egpOpt .bb{display:none}"
-+".egp2col .egpRev{font-size:11px;color:#5F7373;margin:2px 0 0 14px}"
++".egp2col .egpRev{font-size:11px;color:#5F7373;margin:2px 0 0 14px;overflow-wrap:anywhere;word-break:break-word;max-width:100%}"
 +".egpBrandRow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap}"
 +".egpBrandRow p{margin-top:0}"
-+"@media print{#egPaperPrint .egpSheet{padding:6px 2px!important}#egPaperPrint .egpCand,#egPaperPrint .egpRes{page-break-inside:avoid;break-inside:avoid}.egpPHd{display:flex;position:fixed;top:2mm;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:3mm;background:#fff;z-index:5}.egpPHd svg{width:30px;height:30px;flex:none}.egpPHdTx{line-height:1.15}.egpPHdTx b{font:900 14.5px Georgia,serif;color:#17264C}.egpPHdTx b i{color:#0E7C7B;font-style:normal}.egpPHdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8;font-family:system-ui,sans-serif}.egpPHdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}.egpPFt{display:block;position:fixed;bottom:2mm;left:0;right:0;text-align:center;border-top:1.5px solid #E3E9F4;padding-top:2.5mm;font-size:10.5px;color:#66738C;background:#fff;z-index:5}.egpPFt b{color:#1B5FBF}.egpWmT{top:56mm}.egpLockCard .lkb{display:none!important}@page{margin:16mm 11mm 15mm;@bottom-right{content:\"Page \" counter(page);font:600 10px system-ui,sans-serif;color:#66738C}}}";
++"@media print{#egPaperPrint.egpSheet{padding:4px 0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}#egPaperPrint .egpCand,#egPaperPrint .egpRes{page-break-inside:avoid;break-inside:avoid}#egPaperPrint .egsImp{font-size:10px;padding:4px 7px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%;box-sizing:border-box}#egPaperPrint .egsSeal{display:none!important}.egpPHd{display:none!important}.egpPHd svg{width:30px;height:30px;flex:none}.egpPHdTx{line-height:1.15}.egpPHdTx b{font:900 14.5px Georgia,serif;color:#17264C}.egpPHdTx b i{color:#0E7C7B;font-style:normal}.egpPHdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8;font-family:system-ui,sans-serif}.egpPHdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}.egpPFt{display:none!important}.egpPFt b{color:#1B5FBF}.egpLockCard .lkb{display:none!important}@page{size:A4 portrait;margin:11mm 9mm 11mm;@bottom-right{content:\"Page \" counter(page);font:600 10px system-ui,sans-serif;color:#66738C}}}";
     document.head.appendChild(_st)}
     function wmTiles(){var s="";for(var i=0;i<12;i++)s+='<span class="egpWmTi">'+logoSvg("egpWmI")+"</span>";return '<div class="egpWmT">'+s+"</div>"}
     function logoSvg(cls){
@@ -2406,7 +2420,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function ppBar(){var _a=ppCount(),_tot=PP.total||PP.qs.length,_t="Answered "+_a+" / "+_tot+" \u00b7 Remaining "+Math.max(0,_tot-_a);var c=document.getElementById("egpCnt");if(c)c.textContent=_t;var f=document.getElementById("egpFootC");if(f)f.textContent=_t}
     function ppPrint(){
       if(PP._recOnly||!window.__egPrintSet){ppPrintGo(null);return}
-      window.__egPrintSet.pick(function(s){ppPrintGo(s)});
+      window.__egPrintSet.pick(function(s){ppPrintGo(s)},(PP.qs||[]).length);
     }
     function ppPrintGo(PS){
       try{
@@ -2418,13 +2432,15 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         if(PP._recOnly)cl.querySelectorAll(".egpQ").forEach(function(x){x.remove()});
         else{/* BUILD 187: Paper Print theme columns + MCQs-per-page chunks (table, print-safe) */
           var _qs=Array.prototype.slice.call(cl.querySelectorAll(".egpQ"));
-          if(_qs.length>1){var _cols=(PS&&PS.cols)||2,_per=(PS&&PS.per)||14;
-            for(var _c0=0;_c0<_qs.length;_c0+=_per){var _tb=document.createElement("table");_tb.className="egp2c";
-              if(_c0+_per<_qs.length)_tb.style.pageBreakAfter="always";
-              for(var _i=_c0;_i<Math.min(_c0+_per,_qs.length);_i+=_cols){var _tr=document.createElement("tr");
-                for(var _j=0;_j<_cols;_j++){var _td=document.createElement("td");_td.style.width=(100/_cols)+"%";if(_qs[_i+_j])_td.appendChild(_qs[_i+_j]);_tr.appendChild(_td)}
-                _tb.appendChild(_tr)}
-              cl.appendChild(_tb)}
+          if(_qs.length>1){var _cols=(PS&&PS.cols)||2;
+            var _tb=document.createElement("table");_tb.className="egp2c";
+            var _th=document.createElement("thead");_th.innerHTML='<tr><td colspan="'+_cols+'"><div class="egpPHdIn">'+logoSvg("egpPHdLg")+'<div class="egpPHdTx"><b>Engrgroup<i>23</i></b><span>FREE &amp; PAID PAST PAPERS</span></div><div class="egpPHdLink">ppscengr.com</div><span style="font:800 11px system-ui,sans-serif;color:#0A5F5E;background:#EFF8F7;border:1.5px solid #BFE0DD;border-radius:99px;padding:3px 10px;white-space:nowrap">Total MCQs: '+_qs.length+'</span></div></td></tr>';_th.innerHTML=_th.innerHTML;_tb.appendChild(_th);
+            var _tf=document.createElement("tfoot");_tf.innerHTML='<tr><td colspan="'+_cols+'"><div class="egpPFtIn"><b>ppscengr.com</b> \u2014 Engrgroup23 \u00B7 Free &amp; Paid Past Papers &amp; Solved MCQs</div></td></tr>';_tb.appendChild(_tf);
+            var _tbd=document.createElement("tbody");
+            for(var _i=0;_i<_qs.length;_i+=_cols){var _tr=document.createElement("tr");
+              for(var _j=0;_j<_cols;_j++){var _td=document.createElement("td");_td.style.width=(100/_cols)+"%";if(_qs[_i+_j])_td.appendChild(_qs[_i+_j]);_tr.appendChild(_td)}
+              _tbd.appendChild(_tr)}
+            _tb.appendChild(_tbd);cl.appendChild(_tb);
             cl.classList.add("egp2col")}}
         /* BUILD 186: header logo beside name, one line */
         var _br=cl.querySelector(".egpBrand");if(_br)_br.classList.add("egpBrandRow");
@@ -11984,7 +12000,8 @@ var HIST=[
  {at:D(2026,11,22,19,25),t:"fix",title:"Paper Mode shows all MCQs",body:"Paper Mode now shows all your selected MCQs on one page - scroll through the full paper with every question and its options, before and after you start. Choose All to see every MCQ of the subject, or pick a count and range and exactly those MCQs stay on the page. Timer, Answered count, shuffled options and negative marking work as before."},
  {at:D(2026,11,22,21,30),t:"fix",title:"Paper Mode: questions appear after Start, shuffle fixed",body:"In Paper Mode the questions no longer show below the Start button - you see only the exam slip and settings first, and all your selected MCQs appear on one page after you tap Start Paper. The Shuffle MCQs option now truly shuffles the question order when the paper starts (inside your selected range), along with the shuffled options, so every paper is different. Turn Shuffle OFF to attempt the questions in order."},
  {at:D(2026,11,22,21,35),t:"fix",title:"PDFs now print in two neat columns",body:"Record with MCQs (PDF), Full MCQs (PDF) and Paper Print now use the new two-column compact page: MCQs fill the full page in two columns like a proper exam paper, the logo sits beside the Engrgroup23 name in one line, and nothing is cut off at the top or bottom - every MCQ, header and footer prints complete, with page numbers."},
- {at:D(2026,11,22,21,45),t:"new",title:"Print themes and manual print settings for Admin and Manager",body:"Before printing Record with MCQs (PDF), Full MCQs (PDF) or Paper Print, admins and managers now get Print Settings: 5 print themes (Two Columns 14 per page, 1 Column Large Font, Clean Exam Sheet, Compact Two Columns about 20 per page, and Large Print), 1, 2 or 3 Columns (how many MCQs sit in one row), MCQs per page chips, and a Manual Setting where they can write their own font size, MCQs per page, columns, page margin, MCQ spacing and line spacing, with a Reset button. The choice is remembered on that device and the page adjusts to fit, with the header, footer and page number complete and nothing cut off. Students do not see these settings - they always get the default two-column print."}
+ {at:D(2026,11,22,21,45),t:"new",title:"Print themes and manual print settings for Admin and Manager",body:"Before printing Record with MCQs (PDF), Full MCQs (PDF) or Paper Print, admins and managers now get Print Settings: 5 print themes (Two Columns 14 per page, 1 Column Large Font, Clean Exam Sheet, Compact Two Columns about 20 per page, and Large Print), 1, 2 or 3 Columns (how many MCQs sit in one row), MCQs per page chips, and a Manual Setting where they can write their own font size, MCQs per page, columns, page margin, MCQ spacing and line spacing, with a Reset button. The choice is remembered on that device and the page adjusts to fit, with the header, footer and page number complete and nothing cut off. Students do not see these settings - they always get the default two-column print."},
+ {at:D(2026,11,22,22,0),t:"fix",title:"Print page fixed - nothing cut, full page, preview added",body:"PDF and Paper Print pages are fixed: the right column no longer cuts off, the header no longer covers questions on later pages, pages fill completely instead of staying half empty, the watermark is now one light mark per page, and not even one word of any MCQ, option, answer line or IMPORTANT badge is cut - long text wraps inside the page. Print Settings theme tapping is clearer with a big selected tick, and admins and managers now see a live Preview of the first printed page while choosing a theme, columns, MCQs per page or manual values, so they can confirm before printing. The total number of MCQs now shows clearly in the Preview and on every printed page header, and all MCQs print - matching the total, none missing."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -14958,15 +14975,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <style id="egPrintCss">
 #egPrint{display:none}
-#egPrint .egwmT{position:fixed;top:78mm;left:-60px;right:-60px;bottom:-60px;z-index:0;pointer-events:none;transform:rotate(-18deg);display:flex;flex-wrap:wrap;gap:105px 85px;justify-content:center;align-content:flex-start}
-#egPrint .egwmTi{width:112px;height:112px;opacity:.17;flex:none}
+#egPrint .egwmT{position:fixed;inset:0;z-index:0;pointer-events:none;display:flex;align-items:center;justify-content:center}
+#egPrint .egwmTi{width:190px;height:190px;opacity:.07;flex:none}
+#egPrint .egwmTi:not(:first-child){display:none}
 #egPrint .egwmTi img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 #egPrint .egwmTi:nth-child(6n+2){filter:hue-rotate(55deg) brightness(1.25) saturate(.75)}
 #egPrint .egwmTi:nth-child(6n+3){filter:hue-rotate(130deg) brightness(1.2) saturate(.7)}
 #egPrint .egwmTi:nth-child(6n+4){filter:hue-rotate(190deg) brightness(1.2) saturate(.75)}
 #egPrint .egwmTi:nth-child(6n+5){filter:hue-rotate(260deg) brightness(1.25) saturate(.65)}
 #egPrint .egwmTi:nth-child(6n){filter:hue-rotate(320deg) brightness(1.25) saturate(.7)}
-#egPrint .egwmTx{width:200px;font:800 32px Georgia,serif;white-space:nowrap;display:flex;align-items:center;justify-content:center}
+#egPrint .egwmTx{width:auto;font:800 30px Georgia,serif;white-space:normal;display:flex;align-items:center;justify-content:center;text-align:center}
 #egPrint .egpfoot{position:fixed;bottom:2mm;left:0;right:0;text-align:center;font:600 10.5px system-ui,sans-serif;color:rgba(90,107,130,.9);z-index:0}
 #egPrint .egphd{display:none}
 #egPrint .egphd img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
@@ -14975,24 +14993,34 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 #egPrint .egphdTx span{display:block;font-size:8.5px;letter-spacing:1.6px;color:#8A94A8}
 #egPrint .egphdLink{margin-left:auto;font:700 12px system-ui,sans-serif;color:#1B5FBF}
 #egPrint .egcontent{position:relative;z-index:1}
-#egPrint .eg2c{width:100%;border-collapse:collapse;table-layout:fixed}
-#egPrint .eg2c td{width:50%;vertical-align:top;padding:5px 10px 5px 0;border-bottom:1px solid #E7DFC8}
+#egPrint .eg2c{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed;box-sizing:border-box}
+#egPrint .eg2c thead{display:table-header-group}
+#egPrint .eg2c tfoot{display:table-footer-group}
+#egPrint .eg2c thead td,#egPrint .eg2c tfoot td{width:auto!important;border-bottom:none!important;border-left:none!important;padding:0 0 6px!important}
+#egPrint .eg2c tfoot td{padding:6px 0 0!important}
+#egPrint .eghdIn{display:flex;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:6px}
+#egPrint .eghdIn img{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}
+#egPrint .egftIn{text-align:center;border-top:1.5px solid #E3E9F4;padding-top:5px;font-size:10px;color:#66738C}
+#egPrint .eg2c td{vertical-align:top;padding:5px 10px 5px 0;border-bottom:1px solid #E7DFC8;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word}
 #egPrint .eg2c td+td{padding:5px 0 5px 10px;border-left:1px solid #D7E3E0}
 #egPrint .eg2c tr{page-break-inside:avoid;break-inside:avoid}
-#egPrint .eg2q{font-size:12.5px;font-weight:700;line-height:1.38;color:#14202E;overflow-wrap:break-word}
+#egPrint .eg2q{font-size:12.5px;font-weight:700;line-height:1.38;color:#14202E;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 #egPrint .eg2q b{color:#0E7C7B}
-#egPrint .eg2o{font-size:12px;line-height:1.42;margin:1px 0 0 14px;color:#26313D;overflow-wrap:break-word}
+#egPrint .eg2o{font-size:12px;line-height:1.42;margin:1px 0 0 14px;color:#26313D;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 #egPrint .eg2o b{color:#8A6D00}
 #egPrint .eg2o .ok{background:#DFF5E3;font-weight:700;border-radius:4px;padding:0 3px}
 #egPrint .eg2o .bad{background:#FBE3DF;font-weight:700;border-radius:4px;padding:0 3px}
-#egPrint .eg2a{font-size:11px;margin:2px 0 0 14px;color:#5F7373}
+#egPrint .eg2a{font-size:11px;margin:2px 0 0 14px;color:#5F7373;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 #egPrint .egqr svg{width:100%;height:100%;display:block}
 @media print{
   body>*{display:none!important}
   body>#egPrint{display:block!important}
   #egPrint *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #egPrint .egphd{display:flex;position:fixed;top:2mm;left:0;right:0;align-items:center;gap:8px;border-bottom:2.5px solid #E9B93C;padding-bottom:3mm;background:#fff;z-index:5}
-  @page{margin:15mm 9mm 13mm;@bottom-right{content:"Page " counter(page);font:600 10px system-ui,sans-serif;color:#66738C}}
+  #egPrint .egphd,#egPrint .egpfoot{display:none!important}
+  #egPrint{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+  #egPrint .egsImp{font-size:10px;padding:4px 7px;white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%;box-sizing:border-box}
+  #egPrint .egsSeal{display:none!important}
+  @page{size:A4 portrait;margin:11mm 9mm 11mm;@bottom-right{content:"Page " counter(page);font:600 10px system-ui,sans-serif;color:#66738C}}
 }
 </style>
 <script type="text/plain" data-lz="1">
@@ -15035,7 +15063,11 @@ function qrBlock(title){
 }
 function row(k,v){return '<div style="display:flex;gap:8px;margin-top:9px;font-size:13.5px"><span style="color:#5F7373;min-width:118px">'+k+':</span><b>'+esc(v)+'</b></div>'}
 /* BUILD 186: Two Column Compact PDF (Usman pick option 2) — table pairs, mobile-print safe */
-function mcqTable(cards,PS){var cols=(PS&&PS.cols)||2,per=(PS&&PS.per)||14,h="";for(var c0=0;c0<cards.length;c0+=per){h+='<table class="eg2c"'+(c0+per<cards.length?' style="page-break-after:always"':"")+">";for(var i=c0;i<Math.min(c0+per,cards.length);i+=cols){h+="<tr>";for(var j=0;j<cols;j++)h+='<td style="width:'+(100/cols)+'%">'+(cards[i+j]||"")+"</td>";h+="</tr>"}h+="</table>"}return h}
+function mcqTable(cards,PS){var cols=(PS&&PS.cols)||2,L=logoSrc(),site=(window.__siteName?window.__siteName():"Engrgroup23");
+  var h='<table class="eg2c"><thead><tr><td colspan="'+cols+'"><div class="eghdIn">'+(L?'<img src="'+L+'" alt="">':"")+'<div class="egphdTx"><b>'+esc(site)+'</b><span>FREE &amp; PAID PAST PAPERS</span></div><div class="egphdLink">ppscengr.com</div><span style="font:800 11px system-ui,sans-serif;color:#0A5F5E;background:#EFF8F7;border:1.5px solid #BFE0DD;border-radius:99px;padding:3px 10px;white-space:nowrap">Total MCQs: '+cards.length+'</span></div></td></tr></thead>'
+  +'<tfoot><tr><td colspan="'+cols+'"><div class="egftIn"><b>ppscengr.com</b> \u2014 '+esc(site)+' \u00B7 Free &amp; Paid Past Papers &amp; Solved MCQs</div></td></tr></tfoot><tbody>';
+  for(var i=0;i<cards.length;i+=cols){h+="<tr>";for(var j=0;j<cols;j++)h+='<td style="width:'+(100/cols)+'%">'+(cards[i+j]||"")+"</td>";h+="</tr>"}
+  return h+"</tbody></table>"}
 function build(cfg,withMcqs,hist,PS){
   var pass=cfg.pct>=50,L=logoSrc();
   var site=(window.__siteName?window.__siteName():"Engrgroup23");
@@ -15074,7 +15106,7 @@ function build(cfg,withMcqs,hist,PS){
       h+='</table></div>';
     }
   }else{
-    h+='<div style="background:linear-gradient(90deg,#0E7C7B,#5FB5B3);border-radius:10px;padding:10px 16px;margin-top:12px;font-weight:700;font-size:14px;color:#052E2D;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center"><span>'+esc(cfg.title)+(cfg.course?" \u2014 "+esc(cfg.course):"")+'</span><span>\u00b7 '+fdate(cfg.ts)+'</span><span>\u00b7 Time '+fmts(cfg.secs)+'</span><span>\u00b7 Score '+cfg.pct+'%</span><span style="background:'+(pass?"#12994F":"#D33A2C")+';color:#fff;padding:2px 12px;border-radius:999px;font-size:12px">'+(pass?"\u2713 PASS":"\u2717 FAIL")+'</span></div>';
+    h+='<div style="background:linear-gradient(90deg,#0E7C7B,#5FB5B3);border-radius:10px;padding:10px 16px;margin-top:12px;font-weight:700;font-size:14px;color:#052E2D;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center"><span>'+esc(cfg.title)+(cfg.course?" \u2014 "+esc(cfg.course):"")+'</span><span>\u00b7 '+fdate(cfg.ts)+'</span><span>\u00b7 Time '+fmts(cfg.secs)+'</span><span>\u00b7 Total MCQs: '+(cfg.items||[]).length+'</span><span>\u00b7 Score '+cfg.pct+'%</span><span style="background:'+(pass?"#12994F":"#D33A2C")+';color:#fff;padding:2px 12px;border-radius:999px;font-size:12px">'+(pass?"\u2713 PASS":"\u2717 FAIL")+'</span></div>';
     h+='<div style="font-family:Georgia,serif;font-size:17px;color:#0A5F5E;font-weight:700;margin:14px 0 2px;border-bottom:2px solid #5FB5B3;padding-bottom:5px">MCQ REVIEW</div>';
     var _cards=(cfg.items||[]).map(function(it,i){
       var ok=it.mine!=null&&it.mine===it.ans;
@@ -15104,7 +15136,7 @@ window.__egPdf=function(cfg,withMcqs){
     if(window.__hxGetHist){window.__hxGetHist().then(function(l){go(Array.isArray(l)?l:[],PS)}).catch(function(){go([],PS)})}
     else go([],PS);
   };
-  if(withMcqs&&window.__egPrintSet)window.__egPrintSet.pick(start);else start(null);
+  if(withMcqs&&window.__egPrintSet)window.__egPrintSet.pick(start,(cfg.items||[]).length);else start(null);
 };
 function printHtml(htmlStr){
   var host=document.getElementById("egPrint");
@@ -15168,7 +15200,7 @@ window.__egCert=function(cfg){
 window.__egFullPdf=function(name,course){
   var qs=[];try{qs=window.__bankQsByName?window.__bankQsByName(name):[]}catch(e){}
   if(!qs||!qs.length){alert("No MCQs found for this subject yet.");return}
-  if(window.__egPrintSet)window.__egPrintSet.pick(function(PS){printHtml(buildFull(name,course,qs,PS))});
+  if(window.__egPrintSet)window.__egPrintSet.pick(function(PS){printHtml(buildFull(name,course,qs,PS))},qs.length);
   else printHtml(buildFull(name,course,qs));
 };
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
@@ -17705,7 +17737,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=187;window.__EG_BUILD=BUILD;
+  var BUILD=188;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
