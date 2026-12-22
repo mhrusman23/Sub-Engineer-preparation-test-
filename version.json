@@ -1,6 +1,6 @@
 {
- "web": 181,
+ "web": 183,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 181: Subject 3-dot Transfer to other folder (chapters+MCQs move, GS protected, publish rollback). Folder card 3-dot Rename/Delete; delete never deletes MCQs - subjects move to same-course folder with counts in confirm."
+ "note": "BUILD 183: Paper Mode shows all selected MCQs on one page."
 }

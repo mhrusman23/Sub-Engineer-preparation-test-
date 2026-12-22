@@ -1335,7 +1335,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
 #yearView .hcard.cexam .hname small{color:#5F7373!important;font-weight:600}
 #yearView .hcard.cexam .mt{background:#E0F0EF!important;color:#073B3A!important;border:none!important;border-radius:999px;padding:3px 10px;font-weight:800}
 #yearView .cexamNo{font-weight:800;color:#0E7C7B;min-width:30px;text-align:right}
-#egPaper.egpWait .egpQ,#egPaper.egpWait .egpFoot{display:none}
+#egPaper.egpWait .egpFoot{display:none}/* BUILD 183: Paper Mode me saray selected MCQs show hon - start se pehle bhi list nazar aye */
 #egPaper .egpStartCard{background:#fff;border:1.5px solid #BFE6E4;border-left:6px solid #0E7C7B;border-radius:14px;padding:16px;margin:14px 0;color:#073B3A}
 #egPaper .egpStartCard h3{margin:0 0 8px;font-size:18px}
 #egPaper .egpStartCard ul{margin:8px 0 12px;padding-left:20px;line-height:1.65;font-size:14px}
@@ -1926,7 +1926,9 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
   var __pendingBank=null,__pendingTimer=null;
   function bankBusy(){
     var t=$("#test"),r=$("#result"),e=$("#editor");
-    return !!((t&&!t.hidden)||(r&&!r.hidden)||(e&&!e.hidden));
+    /* BUILD 182: Paper/Study Mode khula ho to live bank swap ruk jaye - paper ke
+       MCQs start par freeze hain, beech me naye MCQs paper me nahi ane chahiye */
+    return !!((t&&!t.hidden)||(r&&!r.hidden)||(e&&!e.hidden)||document.getElementById("egPaper")||document.getElementById("egStudy"));
   }
   function bankSwap(nb){
     if(!nb||!Array.isArray(nb.S)||!Array.isArray(nb.SUB)||!Array.isArray(nb.Q0))return false;
@@ -2296,7 +2298,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
     function ppFmt(s){s=Math.max(0,s);var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
     function ppCount(){var c=0;for(var k in PP.ans)c++;return c}
     function ppPaint(qi){var box=document.querySelector('#egPaper .egpQ[data-i="'+qi+'"]');if(!box)return;box.querySelectorAll(".egpOpt").forEach(function(o,j){o.classList.toggle("sel",PP.ans[qi]===j)})}
-    function ppBar(){var _a=ppCount(),_t="Answered "+_a+" / "+PP.qs.length+" \u00b7 Remaining "+(PP.qs.length-_a);var c=document.getElementById("egpCnt");if(c)c.textContent=_t;var f=document.getElementById("egpFootC");if(f)f.textContent=_t}
+    function ppBar(){var _a=ppCount(),_tot=PP.total||PP.qs.length,_t="Answered "+_a+" / "+_tot+" \u00b7 Remaining "+Math.max(0,_tot-_a);var c=document.getElementById("egpCnt");if(c)c.textContent=_t;var f=document.getElementById("egpFootC");if(f)f.textContent=_t}
     function ppPrint(){
       try{
         var ov=document.getElementById("egPaper");if(!ov||(ov.classList.contains("egpLock")&&!PP._recOnly)){window.print();return}
@@ -2313,11 +2315,11 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
         window.print();
       }catch(e){window.print()}
     }
-    function ppSubmit(auto){if(PP.sub)return;var un=PP.qs.length-ppCount();if(!auto&&un>0&&!PP.arm){PP.arm=true;var b1=document.getElementById("egpSub");if(b1)b1.textContent="Submit anyway? ("+un+" unanswered)";var b2=document.getElementById("egpSub2");if(b2)b2.textContent="Submit anyway? ("+un+" unanswered) \u279C";return}PP.sub=true;if(window.__egPaperT){clearInterval(window.__egPaperT);window.__egPaperT=null}
+    function ppSubmit(auto){if(PP.sub||!PP.started)return;var un=(PP.total||PP.qs.length)-ppCount();if(!auto&&un>0&&!PP.arm){PP.arm=true;var b1=document.getElementById("egpSub");if(b1)b1.textContent="Submit anyway? ("+un+" unanswered)";var b2=document.getElementById("egpSub2");if(b2)b2.textContent="Submit anyway? ("+un+" unanswered) \u279C";return}PP.sub=true;if(window.__egPaperT){clearInterval(window.__egPaperT);window.__egPaperT=null}
       var cor=0,wr=0;PP.qs.forEach(function(q,qi){if(PP.ans[qi]==null)return;if(PP.ans[qi]===q.ans)cor++;else wr++});
       var wrongQs=PP.qs.filter(function(q,qi){return PP.ans[qi]!=null&&PP.ans[qi]!==q.ans});
       PP.res={cor:cor,wr:wr};
-      var net=cor-wr*0.25,total=PP.qs.length,pct=total?Math.round(cor/total*100):0,used=Math.round((Date.now()-PP.t0)/1000);
+      var net=cor-wr*0.25,total=PP.total||PP.qs.length,pct=total?Math.round(cor/total*100):0,used=Math.round((Date.now()-PP.t0)/1000);
       document.querySelectorAll("#egPaper .egpQ").forEach(function(box,qi){var q=PP.qs[qi];box.querySelectorAll(".egpOpt").forEach(function(o,j){o.classList.remove("sel");if(j===q.ans)o.classList.add("good");else if(PP.ans[qi]===j)o.classList.add("bad")});
         var rv=document.createElement("div");rv.className="egpRev";
         rv.textContent="Your answer: "+(PP.ans[qi]==null?"Skipped":((L4[PP.ans[qi]]||(PP.ans[qi]+1))+". "+(q.opts[PP.ans[qi]]||"")))+" \u00b7 Correct answer: "+((L4[q.ans]||(q.ans+1))+". "+(q.opts[q.ans]||""));
@@ -2395,7 +2397,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       +'<label>MCQs Range</label><div class="egpSel" id="egpRange"></div>'
       +'<label>Or write your own range</label><div class="egpRangeCustom"><span>From</span><input type="number" id="egpFromIn" min="1" max="'+qs.length+'" value="1"><span>To</span><input type="number" id="egpToIn" min="1" max="'+qs.length+'" value="'+qs.length+'"></div><div class="egpRangeErr" id="egpRangeErr"></div>'
       +'<label>Time per MCQ</label><div class="egpSel" id="egpSelT">'+tchips+'</div>'
-      +'<ul><li>Answer all questions. Skipped questions get no marks.</li><li>The timer starts when you tap Start Paper and the paper submits itself when time ends.</li><li>Options are shuffled in every paper.</li><li>No AI help during the paper \u2014 full exam style.</li><li>Tap Submit Paper at the end to see your detailed result.</li></ul>'
+      +'<ul><li>Answer all questions. Skipped questions get no marks.</li><li>The timer starts when you tap Start Paper and the paper submits itself when time ends.</li><li>Options are shuffled in every paper.</li><li>All selected MCQs are shown below on this page - scroll to see the full paper.</li><li>No AI help during the paper \u2014 full exam style.</li><li>Tap Submit Paper at the end to see your detailed result.</li></ul>'
       +'<button type="button" class="egpStartBtn" id="egpStartBtn">Start Paper \u279C</button></div>'
       +qh
       +'<div class="egpFoot"><span id="egpFootC">Answered 0 / '+qs.length+'</span><button type="button" class="sb2" id="egpSub2">Submit Paper \u279C</button></div></div>';
@@ -2403,7 +2405,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       document.getElementById("egpX").addEventListener("click",function(){closeModes()});
       document.getElementById("egpSub").addEventListener("click",function(){ppSubmit(false)});
       document.getElementById("egpSub2").addEventListener("click",function(){ppSubmit(false)});
-      ov.querySelector(".egpSheet").addEventListener("click",function(ev){var o=ev.target&&ev.target.closest?ev.target.closest(".egpOpt"):null;if(!o||PP.sub)return;var qbox=o.parentNode&&o.parentNode.parentNode;if(!qbox)return;var qi=+qbox.getAttribute("data-i"),j=+o.getAttribute("data-j");if(PP.ans[qi]===j)delete PP.ans[qi];else PP.ans[qi]=j;ppPaint(qi);ppBar()});
+      ov.querySelector(".egpSheet").addEventListener("click",function(ev){var o=ev.target&&ev.target.closest?ev.target.closest(".egpOpt"):null;if(!o||PP.sub||!PP.started)return;var qbox=o.parentNode&&o.parentNode.parentNode;if(!qbox)return;var qi=+qbox.getAttribute("data-i"),j=+o.getAttribute("data-j");if(!(qi>=0&&qi<(PP.total||PP.qs.length)&&PP.qs[qi]&&j>=0&&j<PP.qs[qi].opts.length))return;if(PP.ans[qi]===j)delete PP.ans[qi];else PP.ans[qi]=j;ppPaint(qi);ppBar()});
       var _rows=ov.querySelectorAll(".egpDet .row");if(_rows.length)_rows[_rows.length-1].querySelector(".vl").id="egpTotVl";
       function ppUpd(){
         if(rangeBad){
@@ -2412,9 +2414,12 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
           PP.left=0;var tm0=document.getElementById("egpTm");if(tm0)tm0.textContent="\u23F1 --:--";
           var ct0=document.getElementById("egpCnt");if(ct0)ct0.textContent="Answered 0 / \u2014";
           var fc0=document.getElementById("egpFootC");if(fc0)fc0.textContent="Answered 0 / \u2014";
+          ov.querySelectorAll(".egpQ").forEach(function(box){box.style.display=""});
           return;
         }
         var selTo=Math.min(qs.length,selFrom+spanN-1),aN=selTo-selFrom+1;
+        /* BUILD 183: selected range ke saray MCQs ek hi page par show hon */
+        ov.querySelectorAll(".egpQ").forEach(function(box){var di=+box.getAttribute("data-i");box.style.display=(di>=selFrom-1&&di<selTo)?"":"none"});
         var totMin=aN*selT/60,totTxt=(totMin%1?totMin.toFixed(1):totMin),perTxt=selT<60?selT+" sec":(selT/60)+" min";
         var sm=document.getElementById("egpSum");if(sm)sm.innerHTML="<b>"+aN+" MCQs</b> (MCQs "+selFrom+"\u2013"+selTo+") \u00b7 <b>"+aN+" marks</b> \u00b7 <b>"+totTxt+" minutes</b> ("+perTxt+" per MCQ) \u00b7 Negative marking <b>\u22120.25</b> per wrong answer";
         var tv=document.getElementById("egpTotVl");if(tv)tv.textContent=aN+" \u00b7 MCQs "+selFrom+"\u2013"+selTo+" \u00b7 Time "+totTxt+" min \u00b7 Marks "+aN;
@@ -2474,6 +2479,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       })});
       document.getElementById("egpStartBtn").addEventListener("click",function(){
         function beginPaper(){
+          if(PP.started)return;
           if(!ppCustomRange()){
             var er2=document.getElementById("egpRangeErr"),fi2=document.getElementById("egpFromIn"),ti2=document.getElementById("egpToIn");
             if(er2&&er2.scrollIntoView)er2.scrollIntoView({behavior:"smooth",block:"center"});
@@ -2483,8 +2489,8 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
           }
           if(!(customQs&&customQs.length)&&window.__useGate&&!window.__useGate("paperMode","Paper Mode"))return;
           var selTo=Math.min(qs.length,selFrom+spanN-1),aN=selTo-selFrom+1;
-          PP.qs=PP.qs.slice(selFrom-1,selTo);PP.left=aN*selT;PP.selT=selT;
-          var _keep=0;ov.querySelectorAll(".egpQ").forEach(function(box){var di=+box.getAttribute("data-i");if(di<selFrom-1||di>=selTo)box.remove();else box.setAttribute("data-i",_keep++)});
+          PP.qs=PP.qs.slice(selFrom-1,selTo);PP.total=PP.qs.length;PP.started=true;PP.left=aN*selT;PP.selT=selT;
+          var _keep=0;ov.querySelectorAll(".egpQ").forEach(function(box){var di=+box.getAttribute("data-i");if(di<selFrom-1||di>=selTo)box.remove();else{box.setAttribute("data-i",_keep++);box.style.display=""}});
           var sc=document.getElementById("egpStartCard");if(sc)sc.remove();
           ov.classList.remove("egpWait");PP.t0=Date.now();
           window.__egPaperT=setInterval(function(){PP.left--;var t=document.getElementById("egpTm");if(t)t.textContent="\u23F1 "+ppFmt(PP.left);if(PP.left<=0)ppSubmit(true)},1000);
@@ -4349,6 +4355,7 @@ try{fetch("https://firestore.googleapis.com/v1/projects/engrgroup23/databases/(d
       }catch(e){try{tmpClean()}catch(_){}return false}
     };
     window.__aiAppend=function(list){
+      if(document.getElementById("egPaper"))return 0; /* BUILD 182: practice live-fill Paper Mode me leak na ho */
       if(!TMP||!TMP.ai||finished||AIC<0||!S[AIC])return 0;
       var from=Q.length,n=aiAdd(list);
       for(var i=from;i<Q.length;i++)order.push(i);
@@ -11829,7 +11836,9 @@ var HIST=[
  {at:D(2026,11,22,19,10),t:"fix",title:"Classic opens smoothly, Paper options shuffle, PDF fits the page",body:"Classic mode now opens once, smoothly, without flickering or reopening. In Paper Mode the options of every MCQ are shuffled in every paper, so the correct answer is not always in the same place - marking and the Wrong MCQs paper stay exact. Record with MCQs (PDF) now fits the page properly: questions and options stay inside the page, long text wraps, and nothing is cut off."},
  {at:D(2026,11,20,19,55),t:"fix",title:"Paper Mode range check fixed",body:"If you write an invalid MCQs range in Paper Mode - for example From 80 and To 35 - the paper will no longer start with a wrong count. The slip clearly shows the range error and takes you back to the From and To boxes so you can fix the numbers first."},
  {at:D(2026,11,22,19,15),t:"new",title:"Every Premium option: 3 free uses for students",body:"Every Premium option now gives students 3 free uses first - Paper Mode, Study Mode, New Template, Listen Mode, Challenge a Friend, Snap & Solve, Record with MCQs (PDF), Only Record (PDF), Share Record, Full MCQs (PDF), the Searched + Solved folders, premium folders and subjects, and Web.Assist (AI Tutor). AI Urdu, AI Hint, Ask AI and E23 AI Search keep their 10 free MCQs. The website shows your free uses left each time, a use counts only when you actually use the option (for Paper Mode, when the paper starts), and after the free uses the Premium VIP sheet appears as before. While the Premium lock is OFF, everything stays free for everyone as it is now. Admins and managers also get a Clear all chat button and a delete button on every message inside Friendly Chat, each after confirming."},
- {at:D(2026,11,22,19,20),t:"new",title:"Transfer subjects and manage folders from the 3-dot menu",body:"Admins and managers can now transfer any subject - with all its chapters and MCQs - to another folder from the subject's 3-dot menu, and rename or delete a folder from the folder's own 3-dot menu. Deleting a folder never deletes MCQs: its subjects move safely to another folder of the same course, with the subject and MCQ count shown before you confirm. Searched topics stay protected in the Searched folder."}
+ {at:D(2026,11,22,19,20),t:"fix",title:"Paper Mode MCQs stay fixed",body:"In Paper Mode, tapping an option now only selects your answer - no new MCQs are added during the paper and the total stays exactly as you selected it on the slip. Live bank updates also wait until you close the paper, so your paper never changes in the middle."},
+ {at:D(2026,11,22,19,20),t:"new",title:"Transfer subjects and manage folders from the 3-dot menu",body:"Admins and managers can now transfer any subject - with all its chapters and MCQs - to another folder from the subject's 3-dot menu, and rename or delete a folder from the folder's own 3-dot menu. Deleting a folder never deletes MCQs: its subjects move safely to another folder of the same course, with the subject and MCQ count shown before you confirm. Searched topics stay protected in the Searched folder."},
+ {at:D(2026,11,22,19,25),t:"fix",title:"Paper Mode shows all MCQs",body:"Paper Mode now shows all your selected MCQs on one page - scroll through the full paper with every question and its options, before and after you start. Choose All to see every MCQ of the subject, or pick a count and range and exactly those MCQs stay on the page. Timer, Answered count, shuffled options and negative marking work as before."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function isAdm(){try{return !!IS_ADMIN}catch(e){return false}}
@@ -17542,7 +17551,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=181;window.__EG_BUILD=BUILD;
+  var BUILD=183;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
