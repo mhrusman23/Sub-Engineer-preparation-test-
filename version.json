@@ -1,6 +1,6 @@
 {
- "web": 188,
+ "web": 189,
  "apk": 1,
  "apkUrl": "/engrgroup23.apk",
- "note": "BUILD 188: Print page fixed - right column no cut, header no overlap (repeating table header/footer), full pages, one light watermark, no word cut, clearer theme select with live first-page Preview in Print Settings."
+ "note": "BUILD 189: Mock/subject test total stays fixed - tapping an option no longer adds new MCQs; live new MCQs only in AI Practice."
 }

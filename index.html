@@ -10032,16 +10032,22 @@ window.__aiPlayBankSub=async function(label,course,own){
     if(!first.length&&old.length)first=old.splice(0,10);
     if(!first.length){if(siri)siri.hide();alert("The AI is busy right now. Please try again in a minute.");return}
     aiqMarkS(first);
+    /* BUILD 189 (owner 2026-12-27): click/submit par naye 3-7 MCQs sirf AI Practice
+       me ayen. Jis subject/test ke apne MCQs hain (Mock Test, subject practice,
+       Searched practice) wahan total fix rahega - koi naya MCQ beech me nahi ayega.
+       Sirf jis subject ke apne MCQs hi nahi (AI placeholder) wahan live-fill chalega. */
+    const liveFill=!mine.length;
     let busy=false;
-    const more=async n=>{
-      if(busy)return;busy=true;
+    const more=async (n,force)=>{
+      if((!liveFill&&!force)||busy)return;busy=true;
       try{const r=keepNew(await wt(aiqLive(n||20,subject),45000));buf.push(...r);aiqPoolSave(r,subject)}catch(_){}
       busy=false;
     };
     window.__aiqNext=()=>{};
     window.__aiqDone=()=>{
+      if(!liveFill)return;
       if(buf.length<3&&old.length)buf.push(...old.splice(0,10));
-      const add=buf.splice(0,3+Math.floor(Math.random()*5));aiqMarkS(add);/* 3-7 naye MCQs har submit par (2026-11-22) */
+      const add=buf.splice(0,3+Math.floor(Math.random()*5));aiqMarkS(add);/* 3-7 naye MCQs har submit par - sirf AI Practice/placeholder */
       if(add.length&&window.__aiAppend)window.__aiAppend(add.map(toQ));
       if(buf.length<10)more();
     };
@@ -10049,11 +10055,11 @@ window.__aiPlayBankSub=async function(label,course,own){
     if(siri)siri.hide();
     /* top up to 10 in the background, then keep a few in reserve */
     if(restNeed>0)setTimeout(async()=>{
-      await more(restNeed);
+      await more(restNeed,true); /* sirf opening par 10 tak poora karna, click par naye nahi */
       const add=buf.splice(0,restNeed);aiqMarkS(add);
       if(add.length&&window.__aiAppend)window.__aiAppend(add.map(toQ));
     },1200);
-    else if(buf.length<10)setTimeout(more,3000);
+    else if(liveFill&&buf.length<10)setTimeout(more,3000);
   }catch(e){
     if(siri)siri.hide();
     alert("Could not open this subject right now. Please try again.");
@@ -12001,6 +12007,7 @@ var HIST=[
  {at:D(2026,11,22,21,30),t:"fix",title:"Paper Mode: questions appear after Start, shuffle fixed",body:"In Paper Mode the questions no longer show below the Start button - you see only the exam slip and settings first, and all your selected MCQs appear on one page after you tap Start Paper. The Shuffle MCQs option now truly shuffles the question order when the paper starts (inside your selected range), along with the shuffled options, so every paper is different. Turn Shuffle OFF to attempt the questions in order."},
  {at:D(2026,11,22,21,35),t:"fix",title:"PDFs now print in two neat columns",body:"Record with MCQs (PDF), Full MCQs (PDF) and Paper Print now use the new two-column compact page: MCQs fill the full page in two columns like a proper exam paper, the logo sits beside the Engrgroup23 name in one line, and nothing is cut off at the top or bottom - every MCQ, header and footer prints complete, with page numbers."},
  {at:D(2026,11,22,21,45),t:"new",title:"Print themes and manual print settings for Admin and Manager",body:"Before printing Record with MCQs (PDF), Full MCQs (PDF) or Paper Print, admins and managers now get Print Settings: 5 print themes (Two Columns 14 per page, 1 Column Large Font, Clean Exam Sheet, Compact Two Columns about 20 per page, and Large Print), 1, 2 or 3 Columns (how many MCQs sit in one row), MCQs per page chips, and a Manual Setting where they can write their own font size, MCQs per page, columns, page margin, MCQ spacing and line spacing, with a Reset button. The choice is remembered on that device and the page adjusts to fit, with the header, footer and page number complete and nothing cut off. Students do not see these settings - they always get the default two-column print."},
+ {at:D(2026,11,27,15,10),t:"fix",title:"Test total stays fixed - new MCQs only in AI Practice",body:"In Mock Tests and subject tests the total now stays exactly fixed while you answer - tapping an option no longer adds 3-7 new MCQs to the test. New MCQs keep coming only in AI Practice, as before."},
  {at:D(2026,11,22,22,0),t:"fix",title:"Print page fixed - nothing cut, full page, preview added",body:"PDF and Paper Print pages are fixed: the right column no longer cuts off, the header no longer covers questions on later pages, pages fill completely instead of staying half empty, the watermark is now one light mark per page, and not even one word of any MCQ, option, answer line or IMPORTANT badge is cut - long text wraps inside the page. Print Settings theme tapping is clearer with a big selected tick, and admins and managers now see a live Preview of the first printed page while choosing a theme, columns, MCQs per page or manual values, so they can confirm before printing. The total number of MCQs now shows clearly in the Preview and on every printed page header, and all MCQs print - matching the total, none missing."}
 ];
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -17737,7 +17744,7 @@ body.egBarOn #webAssist{bottom:102px}
    DONO aik sath barhane hain. */
 (function(){
   "use strict";
-  var BUILD=188;window.__EG_BUILD=BUILD;
+  var BUILD=189;window.__EG_BUILD=BUILD;
   var latest={web:0,apk:0,apkUrl:"/engrgroup23.apk",note:""};
   function vis(e){return !!e&&!e.hidden&&getComputedStyle(e).display!=="none"&&e.getClientRects().length>0}
   function blocked(){
